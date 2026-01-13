@@ -15,6 +15,12 @@ export default function GroupListScreen({ navigation }: any) {
         title="Add Expense"
         onPress={() => navigation.navigate("AddExpense")}
       />
+
+      <Button
+        title="User Profile (Tài khoản)"
+        color="#3B82F6"
+        onPress={() => navigation.navigate("Profile")}
+      />
     </View>
   );
 }
