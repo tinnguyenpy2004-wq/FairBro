@@ -1,0 +1,24 @@
+export const Colors = {
+  light: {
+    background: '#F8F9FB',
+    card: '#FFFFFF',
+    text: '#1E293B',
+    subText: '#94A3B8',
+    primary: '#3B82F6',
+    input: '#F1F5F9',
+    border: '#E2E8F0',
+    expense: '#1E293B',
+    settlement: '#10B981',
+  },
+  dark: {
+    background: '#0F172A',
+    card: '#1E293B',
+    text: '#F8FAFC',
+    subText: '#94A3B8',
+    primary: '#60A5FA',
+    input: '#334155',
+    border: '#334155',
+    expense: '#F8FAFC',
+    settlement: '#34D399',
+  }
+};

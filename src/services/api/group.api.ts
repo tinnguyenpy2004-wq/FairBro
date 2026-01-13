@@ -27,13 +27,13 @@ export interface GroupDetailResponse {
 
 export const getGroupDetailApi = async (id: string): Promise<GroupDetailResponse> => {
   // Thay bằng URL API thật của bạn
-  const response = await axios.get(`https://api.fairbro.com/api/v1/groups/${id}`);
+  const response = await axios.get(`/api/v1/groups/${id}`);
   return response.data;
 };
 
 // Thêm hàm update vào file api của bạn
 export const updateGroupApi = async (id: string, data: { name?: string; status?: 'active' | 'closed' }) => {
-  const response = await axios.patch(`https://api.fairbro.com/api/v1/groups/${id}`, data);
+  const response = await axios.patch(`/api/v1/groups/${id}`, data);
   return response.data;
 };
 
@@ -74,5 +74,17 @@ export const getTransactionsApi = async (groupId: string, page = 1) => {
 };
 export const getTransactionDetailApi = async (transactionId: string) => {
   const response = await axios.get(`/api/v1/transactions/${transactionId}`);
+  return response.data;
+};
+export interface CreateGroupPayload {
+  name: string;
+  description: string;
+  group_type: 'trip' | 'home' | 'couple' | 'other';
+  currency: string;
+  budget: number;
+}
+
+export const createGroupApi = async (payload: CreateGroupPayload) => {
+  const response = await axios.post('/api/v1/groups', payload);
   return response.data;
 };

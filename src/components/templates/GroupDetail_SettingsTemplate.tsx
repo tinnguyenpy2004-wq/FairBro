@@ -17,7 +17,6 @@ interface Props {
   groupData?: GroupInfo;
   members?: GroupMember[];
   onLeave: () => void;
-  // Sửa từ status?: string thành kiểu cụ thể này:
   onUpdateGroup: (payload: { name?: string; status?: 'active' | 'closed' }) => Promise<void>; 
   onNavigate: (name: string) => void;
 }
@@ -41,7 +40,7 @@ export function GroupDetail_SettingsTemplate({
   return (
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
       
-      {/* 1. Group Profile Header - Gradient như ảnh mẫu */}
+      {/* 1. Group Profile Header  */}
       <View style={styles.groupHeaderCard}>
         <LinearGradient
           colors={['#818cf8', '#c084fc']}
