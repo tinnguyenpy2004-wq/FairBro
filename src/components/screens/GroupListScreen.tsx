@@ -15,6 +15,11 @@ export default function GroupListScreen({ navigation }: any) {
         title="Add Expense"
         onPress={() => navigation.navigate("AddExpense")}
       />
+
+      <Button
+        title="Test Forgot Password"
+        onPress={() => navigation.navigate("ForgotPassword")}
+      />
     </View>
   );
 }

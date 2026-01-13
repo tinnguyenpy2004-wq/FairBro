@@ -4,6 +4,7 @@ import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import GroupNavigator from "./GroupNavigator";
 import { DebtDetailScreen } from "../components/screens/DebtDetailScreen";
+import { ForgotPasswordScreen } from "../components/screens/ForgotPasswordScreen";
 
 const Stack = createNativeStackNavigator();
 
@@ -21,6 +22,11 @@ export default function AppNavigator() {
             headerStyle: { backgroundColor: "#121225" },
             headerTintColor: "#fff",
           }}
+        />
+        <Stack.Screen
+          name="ForgotPassword"
+          component={ForgotPasswordScreen}
+          options={{ headerShown: false }}
         />
       </Stack.Navigator>
     </NavigationContainer>
