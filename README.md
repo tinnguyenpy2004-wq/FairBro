@@ -135,7 +135,6 @@ git push -u origin feat/ten-tinh-nang
 **Quy tắc:**
 - ✅ Luôn tạo branch từ `dev`
 - ✅ PR phải qua review của lead
-- ✅ Chạy `make test` và `make lint` trước khi push
 - ❌ Không push trực tiếp lên `main` hoặc `dev`
 
 Chi tiết: [docs/git-workflow.md](docs/git-workflow.md)
