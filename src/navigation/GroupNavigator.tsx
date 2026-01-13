@@ -6,6 +6,7 @@ import { Ionicons } from "@expo/vector-icons";
 import GroupListScreen from "@/components/screens/GroupListScreen";
 import GroupDetailScreen from "@/components/screens/GroupDetailScreen";
 import AddExpenseScreen from "@/components/screens/AddExpenseScreen";
+import { ThemeSelectionScreen } from "@/components/screens/ThemeSelectionScreen";
 
 const Tab = createBottomTabNavigator();
 
@@ -100,7 +101,7 @@ export default function GroupNavigator() {
       {/* Cài đặt */}
       <Tab.Screen
         name="Settings"
-        component={GroupDetailScreen}
+        component={ThemeSelectionScreen}
         options={{
           tabBarLabel: "Cài đặt",
           tabBarIcon: ({ focused, size }) => (
