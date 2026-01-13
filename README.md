@@ -117,7 +117,8 @@ main (protected)
 ```
 
 **Quy trình phát triển:**
-```
+
+```bash
 # 1. Tạo branch từ dev
 git checkout dev
 git pull origin dev
