@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, Image } from 'react-native';
 
 interface ForgotPasswordFormProps {
   email: string;
@@ -21,8 +21,10 @@ export const ForgotPasswordForm: React.FC<ForgotPasswordFormProps> = ({
       {/* Icon Circle */}
       <View style={styles.iconContainer}>
         <View style={styles.iconCircle}>
-          {/* Thay thế bằng Icon SVG hoặc Image từ assets nếu có */}
-          <Text style={{ fontSize: 24 }}>🔒</Text>
+          <Image
+            source={require('../../../assets/lock-recover.png')}
+            style={styles.iconImage}
+          />
         </View>
       </View>
 
@@ -158,5 +160,10 @@ const styles = StyleSheet.create({
   backButtonText: {
     color: '#A0A0B0',
     fontSize: 14,
+  },
+  iconImage: {
+    width: 32,
+    height: 32,
+    resizeMode: 'contain',
   },
 });
