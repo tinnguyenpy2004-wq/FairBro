@@ -80,10 +80,13 @@ Xem chi tiết: [Atomic Design](PatternDesign_ATOMIC-DESIGN.txt)
 
 ## 🔱 MVVM implementation
 
-Screen: Bind navigation + ViewModel
-ViewModel: State, gọi API, xử lý logic
-Service: Giao tiếp backend / store
-Domain: Business logic thuần
+| Layer      | Trách nhiệm                                   |
+|------------|-----------------------------------------------|
+| Screen     | Bind navigation + ViewModel                   |
+| ViewModel  | Quản lý state, gọi API, xử lý logic            |
+| Service    | Giao tiếp backend / store                     |
+| Domain     | Business logic thuần                          |
+
 
 Mỗi `Screen` bắt buộc có `ViewModel` tương ứng.
 
