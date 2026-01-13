@@ -12,7 +12,16 @@ export default function AppNavigator() {
     <NavigationContainer>
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         <Stack.Screen name="Main" component={GroupNavigator} />
-        <Stack.Screen name="DebtDetail" component={DebtDetailScreen} />
+        <Stack.Screen
+          name="DebtDetail"
+          component={DebtDetailScreen}
+          options={{
+            headerShown: true,
+            title: "Chi tiết nợ",
+            headerStyle: { backgroundColor: "#121225" },
+            headerTintColor: "#fff",
+          }}
+        />
       </Stack.Navigator>
     </NavigationContainer>
   );
