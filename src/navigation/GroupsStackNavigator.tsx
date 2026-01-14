@@ -7,7 +7,7 @@ const Stack = createNativeStackNavigator();
 
 export default function GroupsStackNavigator() {
   return (
-    <Stack.Navigator>
+    <Stack.Navigator screenOptions={{ headerShown: false }}>
       <Stack.Screen name="GroupList" component={GroupListScreen} />
       <Stack.Screen name="GroupDetail" component={GroupDetailScreen} />
     </Stack.Navigator>

@@ -1,61 +1,63 @@
 import { useState } from "react";
-import { authApi } from "@/services/api/auth.api";
+import { useNavigation } from "@react-navigation/native";
 import { useAuthStore } from "@/services/store/auth.store";
 
-type LoginResult = {
-  success: boolean;
-  message?: string;
-};
-
 export function useLogin() {
-  const setAuth = useAuthStore((s) => s.setAuth);
-  const [loading, setLoading] = useState(false);
+  const navigation = useNavigation<any>();
 
-  const validateAccount = (account: string) => {
-    if (!account || account.trim().length === 0) return false;
-    // require gmail only
-    const trimmed = account.trim().toLowerCase();
-    const re = /^[^\s@]+@gmail\.com$/;
-    return re.test(trimmed);
-  };
+  const loginStore = useAuthStore((s) => s.login);
+  const loginAsGuestStore = useAuthStore((s) => s.loginAsGuest);
 
-  const login = async (
-    account: string,
-    password: string
-  ): Promise<LoginResult> => {
-    // Development shortcut: allow test account without calling API
-    // Only active in dev mode to avoid leaking credentials in production
-    // Use: test@gmail.com / 123456
-    if (typeof __DEV__ !== "undefined" && __DEV__) {
-      if (account === "test@gmail.com" && password === "123456") {
-        setAuth("dev-token", { id: "dev", email: account });
-        return { success: true };
-      }
-    }
-    if (!validateAccount(account)) {
-      return { success: false, message: "Sai tài khoản" };
-    }
-    if (!password) {
-      return { success: false, message: "Sai mật khẩu" };
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+
+  const handleLogin = async () => {
+    if (!email.includes("@")) {
+      setError("Email phải chứa ký tự @");
+      return;
     }
 
-    setLoading(true);
+    if (password.length < 10) {
+      setError("Mật khẩu phải ít nhất 10 ký tự");
+      return;
+    }
+
     try {
-      const res = await authApi.login({ email: account, password });
-      setAuth(res.access_token, res.user);
-      return { success: true };
-    } catch (err: any) {
-      // map common errors
-      const status = err?.response?.status;
-      if (status === 401) {
-        // show only wrong password message on auth failure
-        return { success: false, message: "Sai mật khẩu" };
-      }
-      return { success: false, message: err?.message || "Lỗi khi đăng nhập" };
-    } finally {
-      setLoading(false);
+      setError("");
+      await loginStore(email, password);
+
+      // ✅ LOGIN OK → VÀO APP
+      navigation.replace("Main");
+    } catch {
+      setError("Đăng nhập thất bại");
     }
   };
 
-  return { login, loading };
+  const handleLoginAsGuest = () => {
+    loginAsGuestStore();
+
+    // ✅ GUEST → VÀO APP
+    navigation.replace("Main");
+  };
+
+  return {
+    email,
+    password,
+    error,
+
+    setEmail,
+    setPassword,
+
+    login: handleLogin,
+    loginAsGuest: handleLoginAsGuest,
+
+    loginWithGoogle: () => {
+      console.log("LOGIN GOOGLE");
+    },
+
+    loginWithFacebook: () => {
+      console.log("LOGIN FACEBOOK");
+    },
+  };
 }

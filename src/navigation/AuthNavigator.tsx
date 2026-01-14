@@ -1,4 +1,4 @@
-// src/navigation/AuthNavigator.tsx
+import React from "react";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import LoginScreen from "@/components/screens/LoginScreen";
 import SignUpScreen from "@/components/screens/SignUpScreen";

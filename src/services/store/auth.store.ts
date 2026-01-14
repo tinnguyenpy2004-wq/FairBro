@@ -1,31 +1,30 @@
 import { create } from "zustand";
+import { loginApi } from "@/services/api/auth.api";
 import { User } from "@/domain/models/User";
 
 type AuthState = {
-  token: string | null;
-  user: User | null;
-  isAuthenticated: boolean;
+  user?: User;
 
-  setAuth: (token: string, user: User) => void;
+  login: (email: string, password: string) => Promise<void>;
+  loginAsGuest: () => void;
   logout: () => void;
 };
 
 export const useAuthStore = create<AuthState>((set) => ({
-  token: null,
-  user: null,
-  isAuthenticated: false,
+  user: undefined,
 
-  setAuth: (token, user) =>
+  login: async (email, password) => {
+    const user = await loginApi(email, password);
+    set({ user });
+  },
+
+  loginAsGuest: () =>
     set({
-      token,
-      user,
-      isAuthenticated: true,
+      user: {
+        id: "guest",
+        name: "Guest",
+      },
     }),
 
-  logout: () =>
-    set({
-      token: null,
-      user: null,
-      isAuthenticated: false,
-    }),
+  logout: () => set({ user: undefined }),
 }));
