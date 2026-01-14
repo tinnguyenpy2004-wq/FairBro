@@ -1,11 +1,38 @@
-// src/navigation/GroupNavigator.tsx
 import React from "react";
-import { View, TouchableOpacity, StyleSheet } from "react-native";
+import { View, TouchableOpacity, StyleSheet, Text } from "react-native";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { Ionicons } from "@expo/vector-icons";
+import { useNavigation } from "@react-navigation/native";
+import { useAuthStore } from "@/services/store/auth.store";
+
+function AvatarBadge() {
+  const navigation = useNavigation<any>();
+  const user = useAuthStore((s) => s.user);
+  // Hide badge for guest sessions
+  if (!user || user.id === "guest") return null;
+
+  const initials = (user.name || "")
+    .split(" ")
+    .map((n) => n[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+
+  return (
+    <TouchableOpacity
+      style={{ marginRight: 12 }}
+      onPress={() => navigation.navigate("Settings")}
+    >
+      <View style={styles.avatar}>
+        <Text style={styles.avatarText}>{initials || "U"}</Text>
+      </View>
+    </TouchableOpacity>
+  );
+}
 
 import GroupsStackNavigator from "./GroupsStackNavigator";
 import GroupDetailScreen from "@/components/screens/GroupDetailScreen";
+import SettingsScreen from "@/components/screens/SettingsScreen";
 import AddExpenseScreen from "@/components/screens/AddExpenseScreen";
 
 const Tab = createBottomTabNavigator();
@@ -34,7 +61,10 @@ export default function GroupNavigator() {
   return (
     <Tab.Navigator
       screenOptions={{
-        headerShown: false,
+        headerShown: true,
+        headerStyle: { backgroundColor: "#fff" },
+        headerTitle: "FairBro",
+        headerRight: () => <AvatarBadge />,
         tabBarStyle: styles.tabBar,
         tabBarLabelStyle: styles.label,
       }}
@@ -101,7 +131,7 @@ export default function GroupNavigator() {
       {/* Cài đặt */}
       <Tab.Screen
         name="Settings"
-        component={GroupDetailScreen}
+        component={SettingsScreen}
         options={{
           tabBarLabel: "Cài đặt",
           tabBarIcon: ({ focused, size }) => (
@@ -143,4 +173,13 @@ const styles = StyleSheet.create({
     alignItems: "center",
     elevation: 6,
   },
+  avatar: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: "#E0E7FF",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  avatarText: { color: "#1E40AF", fontWeight: "700" },
 });

@@ -1,30 +1,19 @@
-import { apiClient } from "./client";
-import { User } from "@/domain/models/User";
+import { User } from "src/domain/models/User";
 
-export type LoginPayload = {
-  email: string;
-  password: string;
-};
+export async function loginApi(
+  account: string,
+  password: string
+): Promise<User> {
+  // fake delay
+  await new Promise((r) => setTimeout(r, 800));
 
-export type AuthResponse = {
-  access_token: string;
-  user: User;
-};
+  if (account === "admin" && password === "123456") {
+    return {
+      id: "1",
+      name: "Admin",
+      email: "admin@fairbro.app",
+    };
+  }
 
-export const authApi = {
-  login: async (payload: LoginPayload): Promise<AuthResponse> => {
-    const res = await apiClient.post("/auth/login", payload);
-    return res as AuthResponse;
-  },
-
-  register: async (payload: LoginPayload): Promise<AuthResponse> => {
-    const res = await apiClient.post("/auth/register", payload);
-    return res as AuthResponse;
-  },
-
-  // Google login: backend may accept an id_token or full profile
-  googleLogin: async (payload: any): Promise<AuthResponse> => {
-    const res = await apiClient.post("/auth/google", payload);
-    return res as AuthResponse;
-  },
-};
+  throw new Error("Invalid credentials");
+}

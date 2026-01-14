@@ -2,30 +2,44 @@ import { create } from "zustand";
 import { User } from "@/domain/models/User";
 
 type AuthState = {
-  token: string | null;
-  user: User | null;
-  isAuthenticated: boolean;
+  user?: User;
 
-  setAuth: (token: string, user: User) => void;
+  login: (email: string, password: string) => Promise<void>;
+  loginAsGuest: () => void;
+  loginWithGoogle: () => void; // ✅ mock GG
   logout: () => void;
 };
 
 export const useAuthStore = create<AuthState>((set) => ({
-  token: null,
-  user: null,
-  isAuthenticated: false,
+  user: undefined,
 
-  setAuth: (token, user) =>
+  login: async (email, password) => {
+    // MOCK LOGIN EMAIL
     set({
-      token,
-      user,
-      isAuthenticated: true,
+      user: {
+        id: "email_001",
+        name: email,
+        email,
+      },
+    });
+  },
+
+  loginAsGuest: () =>
+    set({
+      user: {
+        id: "guest",
+        name: "Guest",
+      },
     }),
 
-  logout: () =>
+  loginWithGoogle: () =>
     set({
-      token: null,
-      user: null,
-      isAuthenticated: false,
+      user: {
+        id: "google_001",
+        name: "Nguyen Van Google",
+        email: "google.test@gmail.com",
+      },
     }),
+
+  logout: () => set({ user: undefined }),
 }));
