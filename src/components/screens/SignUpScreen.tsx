@@ -1,33 +1,20 @@
 import React from "react";
-import { View, Text, Button, StyleSheet } from "react-native";
+import SignUpTemplate from "@/components/templates/SignUpTemplate";
+import { useSignUp } from "@/viewmodels/useSignUp";
+import { useNavigation } from "@react-navigation/native";
 
-export default function SignUpScreen({ navigation }: any) {
+export default function SignUpScreen() {
+  const { signUp } = useSignUp();
+  const navigation = useNavigation<any>();
+
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>📋 Sign Up Screen</Text>
-
-      <Button
-        title="Go to Group Detail"
-        onPress={() => navigation.navigate("GroupDetail")}
-      />
-
-      <Button
-        title="Add Expense"
-        onPress={() => navigation.navigate("AddExpense")}
-      />
-    </View>
+    <SignUpTemplate
+      onSignUp={async (name, email, password) => {
+        const res = await signUp(name, email, password);
+        if (res.success) navigation.replace("Main");
+        return res;
+      }}
+      onGoLogin={() => navigation.navigate("Login")}
+    />
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 12,
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: "bold",
-  },
-});

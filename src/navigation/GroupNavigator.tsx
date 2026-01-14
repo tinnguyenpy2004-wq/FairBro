@@ -1,15 +1,19 @@
-// src/navigation/GroupNavigator.tsx
 import React from "react";
-import { View, TouchableOpacity, Platform } from "react-native";
+import { View, TouchableOpacity, Platform, Text, StyleSheet } from "react-native";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useColorScheme } from "nativewind";
+import { useNavigation } from "@react-navigation/native";
+import { useAuthStore } from "@/services/store/auth.store";
+import { useLanguageStore } from "@/services/store/language.store";
 
 import GroupsStackNavigator from "./GroupsStackNavigator";
 import GroupDetailScreen from "@/components/screens/GroupDetailScreen";
-import AddExpenseScreen from "@/components/screens/AddExpenseScreen";
+// import AddExpenseScreen from "@/components/screens/AddExpenseScreen"; // Replaced by CreateGroupScreen
 import BalanceScreen from "@/components/screens/BalanceScreen";
+import SettingsScreen from "@/components/screens/SettingsScreen";
+import { CreateGroupScreen } from "@/components/screens/CreateGroupScreen";
 
 const Tab = createBottomTabNavigator();
 
@@ -19,18 +23,23 @@ const COLORS = {
     inactive: "#94A3B8",
     background: "#FFFFFF",
     border: "#E5E7EB",
+    color: "#0F172A", // Slate 900
   },
   dark: {
     primary: "#3B82F6",
-    inactive: "#FFFFFF",
-    background: "#1E293B",
+    inactive: "#94A3B8", // Changed to match light for consistency or keep white? Let's use simpler gray
+    background: "#1E293B", // Slate 800
     border: "#334155",
+    color: "#FFFFFF",
   }
 };
+
+/* ================= FAB ================= */
 
 type FabButtonProps = {
   children: React.ReactNode;
   onPress?: (event?: any) => void;
+  borderColor?: string;
 };
 
 function FabButton({ children, onPress, borderColor }: FabButtonProps) {
@@ -44,7 +53,7 @@ function FabButton({ children, onPress, borderColor }: FabButtonProps) {
         className="w-[60px] h-[60px] rounded-full bg-blue-500 items-center justify-center border-4 shadow-sm"
         style={{ 
           borderColor: borderColor || '#fff',
-          elevation: 5, // NativeWind shadow utilities sometimes tricky on Android elevation, keeping explicit style for safety
+          elevation: 5,
           shadowColor: "#3B82F6",
           shadowOffset: { width: 0, height: 4 },
           shadowOpacity: 0.3,
@@ -57,10 +66,39 @@ function FabButton({ children, onPress, borderColor }: FabButtonProps) {
   );
 }
 
+/* ================= AVATAR ================= */
+
+function AvatarBadge() {
+  const navigation = useNavigation<any>();
+  const user = useAuthStore((s) => s.user);
+  if (!user || user.id === "guest") return null;
+
+  const initials = (user.name || "")
+    .split(" ")
+    .map((n) => n[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+
+  return (
+    <TouchableOpacity
+      style={{ marginRight: 12 }}
+      onPress={() => navigation.navigate("Settings")}
+    >
+      <View style={styles.avatar}>
+        <Text style={styles.avatarText}>{initials}</Text>
+      </View>
+    </TouchableOpacity>
+  );
+}
+
+/* ================= NAV ================= */
+
 export default function GroupNavigator() {
   const insets = useSafeAreaInsets();
   const { colorScheme } = useColorScheme();
   const theme = colorScheme === 'dark' ? COLORS.dark : COLORS.light;
+  const t = useLanguageStore((s) => s.t);
   
   // Calculate dynamic tab bar height and padding based on safe area
   const tabBarHeight = 60 + (Platform.OS === 'ios' ? insets.bottom : insets.bottom + 12);
@@ -69,7 +107,17 @@ export default function GroupNavigator() {
   return (
     <Tab.Navigator
       screenOptions={{
-        headerShown: false,
+        headerShown: true, // Enable header as per testdev
+        headerTitle: "FairBro",
+        headerRight: () => <AvatarBadge />,
+        headerStyle: {
+          backgroundColor: theme.background,
+          elevation: 0, // Remove shadow on Android to look cleaner or keep it
+          shadowOpacity: 0, // Remove shadow on iOS
+          borderBottomWidth: 0.5,
+          borderBottomColor: theme.border,
+        },
+        headerTintColor: theme.color, // We need to add 'color' to COLORS or use a hardcoded value based on scheme
         tabBarStyle: {
             height: tabBarHeight,
             paddingBottom: paddingBottom,
@@ -93,12 +141,13 @@ export default function GroupNavigator() {
         tabBarInactiveTintColor: theme.inactive,
       }}
     >
+
       {/* Hóa đơn (Expenses) */}
       <Tab.Screen
         name="GroupsTab"
         component={GroupsStackNavigator}
         options={{
-          tabBarLabel: "Hóa đơn",
+          tabBarLabel: t.navigation.expenses,
           tabBarIcon: ({ focused, size }) => (
             <Ionicons
               name="receipt-outline"
@@ -114,7 +163,7 @@ export default function GroupNavigator() {
         name="Balance"
         component={BalanceScreen}
         options={{
-          tabBarLabel: "Số dư",
+          tabBarLabel: t.navigation.balance,
           tabBarIcon: ({ focused, size }) => (
             <Ionicons
               name="wallet-outline"
@@ -125,10 +174,10 @@ export default function GroupNavigator() {
         }}
       />
 
-      {/* FAB - Thêm */}
+      {/* ===== FAB ===== Creation via CreateGroupScreen */}
       <Tab.Screen
-        name="AddExpense"
-        component={AddExpenseScreen}
+        name="CreateGroup"
+        component={CreateGroupScreen}
         options={{
           tabBarLabel: "",
           // Empty icon to not mess up spacing, button is rendered by tabBarButton
@@ -137,12 +186,12 @@ export default function GroupNavigator() {
         }}
       />
 
-      {/* Ảnh (Photos) - Placeholder using GroupDetailScreen for now */}
+      {/* Ảnh (Photos) */}
       <Tab.Screen
         name="Photos"
         component={GroupDetailScreen}
         options={{
-          tabBarLabel: "Ảnh",
+          tabBarLabel: t.navigation.photos,
           tabBarIcon: ({ focused, size }) => (
             <Ionicons
               name="images-outline"
@@ -152,8 +201,40 @@ export default function GroupNavigator() {
           ),
         }}
       />
+
+      {/* Cài đặt (Settings) - From testdev */}
+      <Tab.Screen
+        name="Settings"
+        component={SettingsScreen}
+        options={{
+          tabBarLabel: t.navigation.settings,
+          tabBarIcon: ({ focused, size }) => (
+            <Ionicons
+              name="settings-outline"
+              size={size}
+              color={focused ? theme.primary : theme.inactive}
+            />
+          ),
+        }}
+      />
+
     </Tab.Navigator>
   );
 }
 
-
+/* ================= STYLES ================= */
+// Keeping only necessary styles that are not easily handled by inline/nativewind dynamic logic
+const styles = StyleSheet.create({
+  avatar: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: "#E0E7FF",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  avatarText: {
+    color: "#1E40AF",
+    fontWeight: "700",
+  },
+});

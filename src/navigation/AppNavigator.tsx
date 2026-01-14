@@ -1,27 +1,34 @@
 import React from "react";
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
-import { useAuthStore } from "@/services/store/auth.store";
-import LoginScreen from "@/components/screens/LoginScreen";
-import SignUpScreen from "@/components/screens/SignUpScreen";
+
+import AuthNavigator from "./AuthNavigator";
 import GroupNavigator from "./GroupNavigator";
+import AddExpenseScreen from "@/components/screens/AddExpenseScreen";
+import { CreateGroupScreen } from "@/components/screens/CreateGroupScreen";
+
+export type RootStackParamList = {
+  Auth: undefined;
+  Main: undefined;
+  AddExpense: undefined;
+  CreateGroup: undefined;
+};
 
 const Stack = createNativeStackNavigator();
 
 export default function AppNavigator() {
-  const isAuth = useAuthStore((s) => s.isAuthenticated);
-
   return (
     <NavigationContainer>
       <Stack.Navigator screenOptions={{ headerShown: false }}>
-        {!isAuth ? (
-          <>
-            <Stack.Screen name="Login" component={LoginScreen} />
-            <Stack.Screen name="SignUp" component={SignUpScreen} />
-          </>
-        ) : (
-          <Stack.Screen name="Main" component={GroupNavigator} />
-        )}
+        {/* Auth flow */}
+        <Stack.Screen name="Auth" component={AuthNavigator} />
+
+        {/* Bottom Tabs */}
+        <Stack.Screen name="Main" component={GroupNavigator} />
+
+        {/* ===== FULL SCREEN – NO TAB ===== */}
+        <Stack.Screen name="AddExpense" component={AddExpenseScreen} />
+        <Stack.Screen name="CreateGroup" component={CreateGroupScreen} />
       </Stack.Navigator>
     </NavigationContainer>
   );
