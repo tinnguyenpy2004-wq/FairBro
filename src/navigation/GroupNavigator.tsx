@@ -1,3 +1,4 @@
+// src/navigation/GroupNavigator.tsx
 import React from "react";
 import { View, TouchableOpacity, Platform } from "react-native";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
@@ -5,7 +6,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useColorScheme } from "nativewind";
 
-import GroupListScreen from "@/components/screens/GroupListScreen";
+import GroupsStackNavigator from "./GroupsStackNavigator";
 import GroupDetailScreen from "@/components/screens/GroupDetailScreen";
 import AddExpenseScreen from "@/components/screens/AddExpenseScreen";
 import BalanceScreen from "@/components/screens/BalanceScreen";
@@ -29,8 +30,7 @@ const COLORS = {
 
 type FabButtonProps = {
   children: React.ReactNode;
-  onPress?: (e?: any) => void;
-  borderColor?: string;
+  onPress?: (event?: any) => void;
 };
 
 function FabButton({ children, onPress, borderColor }: FabButtonProps) {
@@ -95,8 +95,8 @@ export default function GroupNavigator() {
     >
       {/* Hóa đơn (Expenses) */}
       <Tab.Screen
-        name="Expenses"
-        component={GroupDetailScreen}
+        name="GroupsTab"
+        component={GroupsStackNavigator}
         options={{
           tabBarLabel: "Hóa đơn",
           tabBarIcon: ({ focused, size }) => (
@@ -155,3 +155,31 @@ export default function GroupNavigator() {
     </Tab.Navigator>
   );
 }
+
+const styles = StyleSheet.create({
+  tabBar: {
+    height: 64,
+    backgroundColor: "#fff",
+    borderTopWidth: 0,
+    elevation: 8,
+  },
+  label: {
+    fontSize: 12,
+    marginBottom: 6,
+  },
+  fabWrapper: {
+    top: -28,
+    justifyContent: "center",
+    alignItems: "center",
+    flex: 1,
+  },
+  fab: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: PRIMARY,
+    justifyContent: "center",
+    alignItems: "center",
+    elevation: 6,
+  },
+});
