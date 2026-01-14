@@ -1,7 +1,7 @@
 import React from "react";
-import { View, TouchableOpacity, StyleSheet, Text } from "react-native";
+import { View, TouchableOpacity, StyleSheet, Text, Platform } from "react-native";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
-import { Ionicons } from "@expo/vector-icons";
+import { Ionicons, MaterialCommunityIcons, AntDesign } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useColorScheme } from "nativewind";
 import { useNavigation } from "@react-navigation/native";
@@ -10,7 +10,6 @@ import { useLanguageStore } from "@/services/store/language.store";
 
 import GroupsStackNavigator from "./GroupsStackNavigator";
 import GroupDetailScreen from "@/components/screens/GroupDetailScreen";
-// import AddExpenseScreen from "@/components/screens/AddExpenseScreen"; // Replaced by CreateGroupScreen
 import BalanceScreen from "@/components/screens/BalanceScreen";
 import SettingsScreen from "@/components/screens/SettingsScreen";
 import { CreateGroupScreen } from "@/components/screens/CreateGroupScreen";
@@ -23,32 +22,38 @@ const COLORS = {
     inactive: "#94A3B8",
     background: "#FFFFFF",
     border: "#E5E7EB",
-    color: "#0F172A", // Slate 900
+    color: "#0F172A",
   },
   dark: {
     primary: "#3B82F6",
-    inactive: "#94A3B8", // Changed to match light for consistency or keep white? Let's use simpler gray
-    background: "#1E293B", // Slate 800
+    inactive: "#94A3B8",
+    background: "#1E293B",
     border: "#334155",
     color: "#FFFFFF",
   }
 };
 
-/* ================= MATERIAL FAB TAB ================= */
+/* ================= CUSTOM FAB ================= */
 
 function FabButton({ children, onPress }: any) {
+  const { colorScheme } = useColorScheme();
+  const theme = colorScheme === 'dark' ? COLORS.dark : COLORS.light;
+
   return (
     <TouchableOpacity
       style={styles.fabWrapper}
       onPress={onPress}
-      style={styles.materialFabWrapper}
+      activeOpacity={0.9}
     >
-      <View style={styles.fab}>{children}</View>
+      {/* Floating Button with Shadow and Dynamic Border */}
+      <View style={[styles.fab, { borderColor: theme.background }]}>
+        {children}
+      </View>
     </TouchableOpacity>
   );
 }
 
-/* ================= AVATAR ================= */
+/* ================= HEADER AVATAR ================= */
 
 function AvatarBadge() {
   const navigation = useNavigation<any>();
@@ -74,7 +79,7 @@ function AvatarBadge() {
   );
 }
 
-/* ================= MAIN NAV ================= */
+/* ================= MAIN NAVIGATOR ================= */
 
 export default function GroupNavigator() {
   const insets = useSafeAreaInsets();
@@ -82,7 +87,6 @@ export default function GroupNavigator() {
   const theme = colorScheme === 'dark' ? COLORS.dark : COLORS.light;
   const t = useLanguageStore((s) => s.t);
   
-  // Calculate dynamic tab bar height and padding based on safe area
   const tabBarHeight = 60 + (Platform.OS === 'ios' ? insets.bottom : insets.bottom + 12);
   const paddingBottom = Platform.OS === 'ios' ? 0 : insets.bottom + 8;
 
@@ -92,82 +96,89 @@ export default function GroupNavigator() {
         headerShown: true,
         headerTitle: "FairBro",
         headerRight: () => <AvatarBadge />,
-        tabBarStyle: styles.tabBar,
-        tabBarLabelStyle: styles.label,
+        headerStyle: {
+            backgroundColor: theme.background,
+            elevation: 0,
+            shadowOpacity: 0,
+            borderBottomWidth: 0.5,
+            borderBottomColor: theme.border,
+        },
+        headerTintColor: theme.color,
+        tabBarStyle: {
+            height: tabBarHeight,
+            paddingBottom: paddingBottom,
+            backgroundColor: theme.background,
+            borderTopWidth: 0.5,
+            borderTopColor: theme.border,
+            elevation: 8,
+            shadowColor: "#000",
+            shadowOffset: { width: 0, height: -2 },
+            shadowOpacity: 0.1,
+            shadowRadius: 4,
+            paddingTop: 8,
+        },
+        tabBarLabelStyle: {
+            fontSize: 11,
+            marginBottom: 6,
+            fontWeight: "600",
+        },
+        tabBarActiveTintColor: theme.primary,
+        tabBarInactiveTintColor: theme.inactive,
       }}
     >
 
-      {/* Hóa đơn (Expenses) */}
       <Tab.Screen
         name="GroupsTab"
         component={GroupsStackNavigator}
         options={{
-          tabBarLabel: "Nhóm",
+          tabBarLabel: t.navigation.expenses,
           tabBarIcon: ({ focused, size }) => (
-            <Ionicons
-              name="people-outline"
-              size={size}
-              color={focused ? PRIMARY : INACTIVE}
-            />
+            <Ionicons name="receipt-outline" size={size} color={focused ? theme.primary : theme.inactive} />
           ),
         }}
       />
 
-      {/* Số dư (Balance) */}
       <Tab.Screen
         name="Balance"
         component={BalanceScreen}
         options={{
-          tabBarLabel: "Số dư",
+          tabBarLabel: t.navigation.balance,
           tabBarIcon: ({ focused, size }) => (
-            <Ionicons
-              name="wallet-outline"
-              size={size}
-              color={focused ? PRIMARY : INACTIVE}
-            />
+            <Ionicons name="wallet-outline" size={size} color={focused ? theme.primary : theme.inactive} />
           ),
         }}
       />
 
-      {/* ===== FAB ===== */}
+      {/* FAB - Create Group */}
       <Tab.Screen
         name="CreateGroup"
         component={CreateGroupScreen}
         options={{
           tabBarLabel: "",
-          tabBarIcon: () => <Ionicons name="add" size={32} color="#fff" />,
+          // Added marginTop to optically center the icon in the circle
+          tabBarIcon: () => <AntDesign name="plus" size={28} color="#fff" style={{ marginTop: 2 }} />,
           tabBarButton: (props) => <FabButton {...props} />,
         }}
       />
 
-      {/* Ảnh (Photos) */}
       <Tab.Screen
         name="Photos"
         component={GroupDetailScreen}
         options={{
-          tabBarLabel: "Hóa đơn",
+          tabBarLabel: t.navigation.photos,
           tabBarIcon: ({ focused, size }) => (
-            <Ionicons
-              name="receipt-outline"
-              size={size}
-              color={focused ? PRIMARY : INACTIVE}
-            />
+            <Ionicons name="images-outline" size={size} color={focused ? theme.primary : theme.inactive} />
           ),
         }}
       />
 
-      {/* Cài đặt (Settings) - From testdev */}
       <Tab.Screen
         name="Settings"
         component={SettingsScreen}
         options={{
-          tabBarLabel: "Cài đặt",
+          tabBarLabel: t.navigation.settings,
           tabBarIcon: ({ focused, size }) => (
-            <Ionicons
-              name="settings-outline"
-              size={size}
-              color={focused ? PRIMARY : INACTIVE}
-            />
+            <Ionicons name="settings-outline" size={size} color={focused ? theme.primary : theme.inactive} />
           ),
         }}
       />
@@ -176,44 +187,41 @@ export default function GroupNavigator() {
   );
 }
 
-/* ================= STYLES ================= */
-// Keeping only necessary styles that are not easily handled by inline/nativewind dynamic logic
 const styles = StyleSheet.create({
-  tabBar: {
-    height: 64,
-    backgroundColor: "#fff",
-    elevation: 8,
-  },
-  label: {
-    fontSize: 12,
-    marginBottom: 6,
-  },
   fabWrapper: {
-    top: -28,
+    top: -24, // Balanced floating position
     justifyContent: "center",
     alignItems: "center",
-    flex: 1,
   },
   fab: {
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: PRIMARY,
+    backgroundColor: COLORS.light.primary,
     justifyContent: "center",
     alignItems: "center",
-    elevation: 6,
+    
+    // Nice Shadow
+    shadowColor: COLORS.light.primary,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 6,
+    elevation: 8,
+    
+    // Border for cutout effect
+    borderWidth: 4, // Thicker border for better cutout
   },
   avatar: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: "#E0E7FF",
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: "#EFF6FF",
     justifyContent: "center",
     alignItems: "center",
   },
-
   avatarText: {
     fontSize: 12,
     fontWeight: "700",
+    color: "#1E40AF",
   },
 });
