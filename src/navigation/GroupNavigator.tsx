@@ -1,5 +1,10 @@
 import React from "react";
-import { View, TouchableOpacity, StyleSheet, Text } from "react-native";
+import {
+  View,
+  TouchableOpacity,
+  StyleSheet,
+  Text,
+} from "react-native";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
@@ -15,16 +20,20 @@ const Tab = createBottomTabNavigator();
 const PRIMARY = "#3B82F6";
 const INACTIVE = "#94A3B8";
 
-/* ================= FAB ================= */
+/* ================= MATERIAL FAB TAB ================= */
 
-function FabButton({ children, onPress }: any) {
+function MaterialFabButton({ onPress }: any) {
   return (
     <TouchableOpacity
-      style={styles.fabWrapper}
+      activeOpacity={0.9}
       onPress={onPress}
-      activeOpacity={0.85}
+      style={styles.materialFabWrapper}
     >
-      <View style={styles.fab}>{children}</View>
+      <View style={styles.fab}>
+        {/* Dấu + vẽ tay – không lệch */}
+        <View style={styles.plusH} />
+        <View style={styles.plusV} />
+      </View>
     </TouchableOpacity>
   );
 }
@@ -45,7 +54,7 @@ function AvatarBadge() {
 
   return (
     <TouchableOpacity
-      style={{ marginRight: 12 }}
+      style={{ marginRight: 15 }}
       onPress={() => navigation.navigate("Settings")}
     >
       <View style={styles.avatar}>
@@ -55,17 +64,18 @@ function AvatarBadge() {
   );
 }
 
-/* ================= NAV ================= */
+/* ================= MAIN NAV ================= */
 
 export default function GroupNavigator() {
   return (
     <Tab.Navigator
       screenOptions={{
-        headerShown: true,
         headerTitle: "FairBro",
         headerRight: () => <AvatarBadge />,
         tabBarStyle: styles.tabBar,
         tabBarLabelStyle: styles.label,
+        tabBarActiveTintColor: PRIMARY,
+        tabBarInactiveTintColor: INACTIVE,
       }}
     >
       <Tab.Screen
@@ -73,11 +83,11 @@ export default function GroupNavigator() {
         component={GroupsStackNavigator}
         options={{
           tabBarLabel: "Nhóm",
-          tabBarIcon: ({ focused, size }) => (
+          tabBarIcon: ({ focused, color }) => (
             <Ionicons
-              name="people-outline"
-              size={size}
-              color={focused ? PRIMARY : INACTIVE}
+              name={focused ? "people" : "people-outline"}
+              size={24}
+              color={color}
             />
           ),
         }}
@@ -88,24 +98,23 @@ export default function GroupNavigator() {
         component={GroupDetailScreen}
         options={{
           tabBarLabel: "Số dư",
-          tabBarIcon: ({ focused, size }) => (
+          tabBarIcon: ({ focused, color }) => (
             <Ionicons
-              name="wallet-outline"
-              size={size}
-              color={focused ? PRIMARY : INACTIVE}
+              name={focused ? "wallet" : "wallet-outline"}
+              size={24}
+              color={color}
             />
           ),
         }}
       />
 
-      {/* ===== FAB ===== */}
+      {/* FAB ở giữa */}
       <Tab.Screen
         name="CreateGroup"
         component={CreateGroupScreen}
         options={{
           tabBarLabel: "",
-          tabBarIcon: () => <Ionicons name="add" size={32} color="#fff" />,
-          tabBarButton: (props) => <FabButton {...props} />,
+          tabBarButton: (props) => <MaterialFabButton {...props} />,
         }}
       />
 
@@ -114,11 +123,11 @@ export default function GroupNavigator() {
         component={GroupDetailScreen}
         options={{
           tabBarLabel: "Hóa đơn",
-          tabBarIcon: ({ focused, size }) => (
+          tabBarIcon: ({ focused, color }) => (
             <Ionicons
-              name="receipt-outline"
-              size={size}
-              color={focused ? PRIMARY : INACTIVE}
+              name={focused ? "receipt" : "receipt-outline"}
+              size={24}
+              color={color}
             />
           ),
         }}
@@ -129,11 +138,11 @@ export default function GroupNavigator() {
         component={SettingsScreen}
         options={{
           tabBarLabel: "Cài đặt",
-          tabBarIcon: ({ focused, size }) => (
+          tabBarIcon: ({ focused, color }) => (
             <Ionicons
-              name="settings-outline"
-              size={size}
-              color={focused ? PRIMARY : INACTIVE}
+              name={focused ? "settings" : "settings-outline"}
+              size={24}
+              color={color}
             />
           ),
         }}
@@ -148,18 +157,19 @@ const styles = StyleSheet.create({
   tabBar: {
     height: 64,
     backgroundColor: "#fff",
-    elevation: 8,
   },
+
   label: {
-    fontSize: 12,
-    marginBottom: 6,
+    fontSize: 11,
+    fontWeight: "600",
   },
-  fabWrapper: {
-    top: -28,
+
+  materialFabWrapper: {
+    flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    flex: 1,
   },
+
   fab: {
     width: 56,
     height: 56,
@@ -167,18 +177,37 @@ const styles = StyleSheet.create({
     backgroundColor: PRIMARY,
     justifyContent: "center",
     alignItems: "center",
+    transform: [{ translateY: -16 }],
     elevation: 6,
   },
+
+  plusH: {
+    position: "absolute",
+    width: 24,
+    height: 3,
+    backgroundColor: "#fff",
+    borderRadius: 2,
+  },
+
+  plusV: {
+    position: "absolute",
+    width: 3,
+    height: 24,
+    backgroundColor: "#fff",
+    borderRadius: 2,
+  },
+
   avatar: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 34,
+    height: 34,
+    borderRadius: 17,
     backgroundColor: "#E0E7FF",
     justifyContent: "center",
     alignItems: "center",
   },
+
   avatarText: {
-    color: "#1E40AF",
+    fontSize: 12,
     fontWeight: "700",
   },
 });
