@@ -13,7 +13,7 @@ export default function GroupListScreen({ navigation }: any) {
 
       <Button
         title="Go to Group Detail"
-        onPress={() => navigation.navigate("GroupDetail")}
+        onPress={() => navigation.navigate("AddExpense")}
       />
 
       <Button

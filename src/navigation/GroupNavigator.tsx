@@ -5,10 +5,35 @@ import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import { useAuthStore } from "@/services/store/auth.store";
 
+import GroupsStackNavigator from "./GroupsStackNavigator";
+import GroupDetailScreen from "@/components/screens/GroupDetailScreen";
+import SettingsScreen from "@/components/screens/SettingsScreen";
+import { CreateGroupScreen } from "@/components/screens/CreateGroupScreen";
+
+const Tab = createBottomTabNavigator();
+
+const PRIMARY = "#3B82F6";
+const INACTIVE = "#94A3B8";
+
+/* ================= FAB ================= */
+
+function FabButton({ children, onPress }: any) {
+  return (
+    <TouchableOpacity
+      style={styles.fabWrapper}
+      onPress={onPress}
+      activeOpacity={0.85}
+    >
+      <View style={styles.fab}>{children}</View>
+    </TouchableOpacity>
+  );
+}
+
+/* ================= AVATAR ================= */
+
 function AvatarBadge() {
   const navigation = useNavigation<any>();
   const user = useAuthStore((s) => s.user);
-  // Hide badge for guest sessions
   if (!user || user.id === "guest") return null;
 
   const initials = (user.name || "")
@@ -24,52 +49,25 @@ function AvatarBadge() {
       onPress={() => navigation.navigate("Settings")}
     >
       <View style={styles.avatar}>
-        <Text style={styles.avatarText}>{initials || "U"}</Text>
+        <Text style={styles.avatarText}>{initials}</Text>
       </View>
     </TouchableOpacity>
   );
 }
 
-import GroupsStackNavigator from "./GroupsStackNavigator";
-import GroupDetailScreen from "@/components/screens/GroupDetailScreen";
-import SettingsScreen from "@/components/screens/SettingsScreen";
-import AddExpenseScreen from "@/components/screens/AddExpenseScreen";
-
-const Tab = createBottomTabNavigator();
-
-const PRIMARY = "#3B82F6";
-const INACTIVE = "#94A3B8";
-
-type FabButtonProps = {
-  children: React.ReactNode;
-  onPress?: (event?: any) => void;
-};
-
-function FabButton({ children, onPress }: FabButtonProps) {
-  return (
-    <TouchableOpacity
-      style={styles.fabWrapper}
-      onPress={onPress}
-      activeOpacity={0.85}
-    >
-      <View style={styles.fab}>{children}</View>
-    </TouchableOpacity>
-  );
-}
+/* ================= NAV ================= */
 
 export default function GroupNavigator() {
   return (
     <Tab.Navigator
       screenOptions={{
         headerShown: true,
-        headerStyle: { backgroundColor: "#fff" },
         headerTitle: "FairBro",
         headerRight: () => <AvatarBadge />,
         tabBarStyle: styles.tabBar,
         tabBarLabelStyle: styles.label,
       }}
     >
-      {/* Nhóm */}
       <Tab.Screen
         name="GroupsTab"
         component={GroupsStackNavigator}
@@ -85,7 +83,6 @@ export default function GroupNavigator() {
         }}
       />
 
-      {/* Số dư */}
       <Tab.Screen
         name="Balance"
         component={GroupDetailScreen}
@@ -101,10 +98,10 @@ export default function GroupNavigator() {
         }}
       />
 
-      {/* FAB - Thêm */}
+      {/* ===== FAB ===== */}
       <Tab.Screen
-        name="AddExpense"
-        component={AddExpenseScreen}
+        name="CreateGroup"
+        component={CreateGroupScreen}
         options={{
           tabBarLabel: "",
           tabBarIcon: () => <Ionicons name="add" size={32} color="#fff" />,
@@ -112,7 +109,6 @@ export default function GroupNavigator() {
         }}
       />
 
-      {/* Hóa đơn */}
       <Tab.Screen
         name="Expenses"
         component={GroupDetailScreen}
@@ -128,7 +124,6 @@ export default function GroupNavigator() {
         }}
       />
 
-      {/* Cài đặt */}
       <Tab.Screen
         name="Settings"
         component={SettingsScreen}
@@ -147,11 +142,12 @@ export default function GroupNavigator() {
   );
 }
 
+/* ================= STYLES ================= */
+
 const styles = StyleSheet.create({
   tabBar: {
     height: 64,
     backgroundColor: "#fff",
-    borderTopWidth: 0,
     elevation: 8,
   },
   label: {
@@ -181,5 +177,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-  avatarText: { color: "#1E40AF", fontWeight: "700" },
+  avatarText: {
+    color: "#1E40AF",
+    fontWeight: "700",
+  },
 });

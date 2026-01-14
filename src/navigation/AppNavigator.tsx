@@ -1,23 +1,34 @@
 import React from "react";
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
+
 import AuthNavigator from "./AuthNavigator";
 import GroupNavigator from "./GroupNavigator";
+import AddExpenseScreen from "@/components/screens/AddExpenseScreen";
+import { CreateGroupScreen } from "@/components/screens/CreateGroupScreen";
 
 export type RootStackParamList = {
   Auth: undefined;
   Main: undefined;
+  AddExpense: undefined;
+  CreateGroup: undefined;
 };
 
-const Stack = createNativeStackNavigator<RootStackParamList>();
+const Stack = createNativeStackNavigator();
 
 export default function AppNavigator() {
   return (
     <NavigationContainer>
       <Stack.Navigator screenOptions={{ headerShown: false }}>
-        {/* 🚨 LUÔN VÀO AUTH TRƯỚC */}
+        {/* Auth flow */}
         <Stack.Screen name="Auth" component={AuthNavigator} />
+
+        {/* Bottom Tabs */}
         <Stack.Screen name="Main" component={GroupNavigator} />
+
+        {/* ===== FULL SCREEN – NO TAB ===== */}
+        <Stack.Screen name="AddExpense" component={AddExpenseScreen} />
+        <Stack.Screen name="CreateGroup" component={CreateGroupScreen} />
       </Stack.Navigator>
     </NavigationContainer>
   );
