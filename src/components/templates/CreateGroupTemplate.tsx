@@ -106,7 +106,7 @@ export function CreateGroupTemplate({
 const styles = StyleSheet.create({
   container: { flex: 1 },
   scrollContent: { padding: 20 },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 40, marginBottom: 20 },
+  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 10, marginBottom: 20 },
   headerTitle: { fontSize: 18, fontWeight: '700' },
   form: { marginTop: 10 },
   label: { fontSize: 13, fontWeight: '600', marginBottom: 6 },
