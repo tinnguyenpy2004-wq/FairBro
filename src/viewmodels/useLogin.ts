@@ -7,37 +7,36 @@ export function useLogin() {
 
   const loginStore = useAuthStore((s) => s.login);
   const loginAsGuestStore = useAuthStore((s) => s.loginAsGuest);
+  const loginWithGoogleStore = useAuthStore((s) => s.loginWithGoogle);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
 
-  const handleLogin = async () => {
+  const login = async () => {
+    // ✅ chỉ check email
     if (!email.includes("@")) {
-      setError("Email phải chứa ký tự @");
-      return;
-    }
-
-    if (password.length < 10) {
-      setError("Mật khẩu phải ít nhất 10 ký tự");
+      setError("Email không hợp lệ");
       return;
     }
 
     try {
       setError("");
-      await loginStore(email, password);
-
-      // ✅ LOGIN OK → VÀO APP
+      await loginStore(email, password); // mock: LUÔN OK
       navigation.replace("Main");
-    } catch {
+    } catch (e) {
+      // 🔥 sau này backend trả lỗi sẽ vào đây
       setError("Đăng nhập thất bại");
     }
   };
 
-  const handleLoginAsGuest = () => {
+  const loginAsGuest = () => {
     loginAsGuestStore();
+    navigation.replace("Main");
+  };
 
-    // ✅ GUEST → VÀO APP
+  const loginWithGoogle = () => {
+    loginWithGoogleStore();
     navigation.replace("Main");
   };
 
@@ -45,19 +44,15 @@ export function useLogin() {
     email,
     password,
     error,
-
     setEmail,
     setPassword,
 
-    login: handleLogin,
-    loginAsGuest: handleLoginAsGuest,
-
-    loginWithGoogle: () => {
-      console.log("LOGIN GOOGLE");
-    },
+    login,
+    loginAsGuest,
+    loginWithGoogle,
 
     loginWithFacebook: () => {
-      console.log("LOGIN FACEBOOK");
+      console.log("TODO: Facebook");
     },
   };
 }

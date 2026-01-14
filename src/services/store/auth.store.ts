@@ -1,5 +1,4 @@
 import { create } from "zustand";
-import { loginApi } from "@/services/api/auth.api";
 import { User } from "@/domain/models/User";
 
 type AuthState = {
@@ -7,6 +6,7 @@ type AuthState = {
 
   login: (email: string, password: string) => Promise<void>;
   loginAsGuest: () => void;
+  loginWithGoogle: () => void; // ✅ mock GG
   logout: () => void;
 };
 
@@ -14,8 +14,14 @@ export const useAuthStore = create<AuthState>((set) => ({
   user: undefined,
 
   login: async (email, password) => {
-    const user = await loginApi(email, password);
-    set({ user });
+    // MOCK LOGIN EMAIL
+    set({
+      user: {
+        id: "email_001",
+        name: email,
+        email,
+      },
+    });
   },
 
   loginAsGuest: () =>
@@ -23,6 +29,15 @@ export const useAuthStore = create<AuthState>((set) => ({
       user: {
         id: "guest",
         name: "Guest",
+      },
+    }),
+
+  loginWithGoogle: () =>
+    set({
+      user: {
+        id: "google_001",
+        name: "Nguyen Van Google",
+        email: "google.test@gmail.com",
       },
     }),
 
