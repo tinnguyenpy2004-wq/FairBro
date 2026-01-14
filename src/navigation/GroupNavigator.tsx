@@ -156,30 +156,4 @@ export default function GroupNavigator() {
   );
 }
 
-const styles = StyleSheet.create({
-  tabBar: {
-    height: 64,
-    backgroundColor: "#fff",
-    borderTopWidth: 0,
-    elevation: 8,
-  },
-  label: {
-    fontSize: 12,
-    marginBottom: 6,
-  },
-  fabWrapper: {
-    top: -28,
-    justifyContent: "center",
-    alignItems: "center",
-    flex: 1,
-  },
-  fab: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: PRIMARY,
-    justifyContent: "center",
-    alignItems: "center",
-    elevation: 6,
-  },
-});
+
