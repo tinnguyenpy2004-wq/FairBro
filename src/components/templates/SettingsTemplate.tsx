@@ -1,0 +1,152 @@
+import React, { useState } from "react";
+import { View, Text, Switch, TouchableOpacity, Image, Modal, TouchableWithoutFeedback } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { ColorSchemeName } from "react-native";
+import { Language } from "@/i18n/translations";
+
+type Props = {
+  name?: string;
+  email?: string;
+  onSignInEmail: () => void;
+  onToggleNotifications: (v: boolean) => void;
+  notificationsEnabled: boolean;
+  onLogout: () => void;
+  onContinueAsGuest?: () => void;
+  colorScheme: ColorSchemeName;
+  onToggleTheme: () => void;
+  language: Language;
+  onSelectLanguage: (lang: Language) => void;
+  t: any; // Type this properly if possible, but 'any' is safe for quick iteration
+};
+
+export default function SettingsTemplate(props: Props) {
+  const isDark = props.colorScheme === 'dark';
+  const [modalVisible, setModalVisible] = useState(false);
+  const { t } = props;
+
+  return (
+    <View className="flex-1 bg-gray-50 dark:bg-slate-900 p-4">
+      {/* Profile Card */}
+      <View className="flex-row items-center bg-white dark:bg-slate-800 p-4 rounded-xl shadow-sm mb-4 border border-gray-100 dark:border-slate-700">
+        <View className="w-16 h-16 rounded-full bg-indigo-50 dark:bg-slate-700 items-center justify-center overflow-hidden">
+            <Text className="text-indigo-600 dark:text-indigo-400 font-bold text-xl">
+            {(props.name || "")
+              .split(" ")
+              .map((n) => n[0])
+              .join("")
+              .slice(0, 2)
+              .toUpperCase() || "U"}
+            </Text>
+        </View>
+        <View className="ml-3 flex-1">
+          <Text className="text-lg font-bold text-slate-900 dark:text-white">{props.name || t.common.guest}</Text>
+          <Text className="text-slate-500 dark:text-slate-400 text-sm">{props.email || t.common.not_logged_in}</Text>
+        </View>
+      </View>
+
+      {/* Settings Section */}
+      <View className="bg-white dark:bg-slate-800 rounded-xl border border-gray-100 dark:border-slate-700 overflow-hidden mb-6">
+        
+        {!props.email && (
+            <TouchableOpacity className="flex-row items-center p-4 border-b border-gray-100 dark:border-slate-700 active:bg-gray-50 dark:active:bg-slate-700" onPress={props.onSignInEmail}>
+            <Ionicons name="mail-outline" size={22} color={isDark ? "#D1D5DB" : "#1F2937"} />
+            <Text className="ml-3 text-base text-slate-700 dark:text-gray-200">{t.settings.sign_in_email}</Text>
+            </TouchableOpacity>
+        )}
+
+        {/* Language Selection */}
+        <TouchableOpacity 
+          className="flex-row items-center justify-between p-4 border-b border-gray-100 dark:border-slate-700 active:bg-gray-50 dark:active:bg-slate-700"
+          onPress={() => setModalVisible(true)}
+        >
+          <View className="flex-row items-center">
+             <Ionicons name="globe-outline" size={22} color={isDark ? "#D1D5DB" : "#1F2937"} />
+             <Text className="ml-3 text-base text-slate-700 dark:text-gray-200">{t.settings.language}</Text>
+          </View>
+          <View className="flex-row items-center">
+             <Text className="mr-2 text-slate-500 dark:text-slate-400">{props.language === 'vi' ? 'Tiếng Việt' : 'English'}</Text>
+             <Ionicons name="chevron-forward" size={16} color={isDark ? "#6B7280" : "#9CA3AF"} />
+          </View>
+        </TouchableOpacity>
+
+        {/* Notifications */}
+        <View className="flex-row items-center justify-between p-4 border-b border-gray-100 dark:border-slate-700">
+          <View className="flex-row items-center">
+             <Ionicons name="notifications-outline" size={22} color={isDark ? "#D1D5DB" : "#1F2937"} />
+             <Text className="ml-3 text-base text-slate-700 dark:text-gray-200">{t.settings.notifications}</Text>
+          </View>
+          <Switch
+            value={props.notificationsEnabled}
+            onValueChange={props.onToggleNotifications}
+            trackColor={{ false: '#E2E8F0', true: '#3B82F6' }}
+            thumbColor={'#FFFFFF'}
+          />
+        </View>
+
+        {/* Dark Mode */}
+         <View className="flex-row items-center justify-between p-4 border-b border-gray-100 dark:border-slate-700">
+          <View className="flex-row items-center">
+             <Ionicons name="moon-outline" size={22} color={isDark ? "#D1D5DB" : "#1F2937"} />
+             <Text className="ml-3 text-base text-slate-700 dark:text-gray-200">{t.settings.dark_mode}</Text>
+          </View>
+          <Switch
+            value={isDark}
+            onValueChange={props.onToggleTheme}
+            trackColor={{ false: '#E2E8F0', true: '#3B82F6' }}
+            thumbColor={'#FFFFFF'}
+          />
+        </View>
+
+        {props.onContinueAsGuest && (
+          <TouchableOpacity className="flex-row items-center p-4 active:bg-gray-50 dark:active:bg-slate-700" onPress={props.onContinueAsGuest}>
+            <Ionicons name="person-circle-outline" size={22} color={isDark ? "#D1D5DB" : "#1F2937"} />
+            <Text className="ml-3 text-base text-slate-700 dark:text-gray-200">{t.settings.guest_continue}</Text>
+          </TouchableOpacity>
+        )}
+      </View>
+
+      {/* Footer / Logout */}
+      <TouchableOpacity 
+        className="bg-white dark:bg-slate-800 p-4 rounded-xl border border-red-100 dark:border-red-900/30 items-center active:bg-red-50 dark:active:bg-red-900/10" 
+        onPress={props.onLogout}
+      >
+        <Text className="text-red-500 font-bold text-base">{t.settings.logout}</Text>
+      </TouchableOpacity>
+
+      {/* Language Modal */}
+      <Modal
+        animationType="fade"
+        transparent={true}
+        visible={modalVisible}
+        onRequestClose={() => setModalVisible(false)}
+      >
+        <TouchableOpacity 
+          style={{flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', alignItems: 'center'}}
+          activeOpacity={1}
+          onPress={() => setModalVisible(false)}
+        >
+          <TouchableWithoutFeedback>
+            <View className="bg-white dark:bg-slate-800 w-4/5 rounded-2xl p-4 shadow-lg border border-gray-100 dark:border-slate-700">
+              <Text className="text-lg font-bold text-slate-900 dark:text-white mb-4 text-center">{t.settings.select_language}</Text>
+              
+              <TouchableOpacity 
+                className="py-3 border-b border-gray-100 dark:border-slate-700"
+                onPress={() => { props.onSelectLanguage('vi'); setModalVisible(false); }}
+              >
+                <Text className={`text-center font-medium text-base ${props.language === 'vi' ? 'text-blue-500' : 'text-slate-700 dark:text-gray-200'}`}>Tiếng Việt</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity 
+                className="py-3"
+                onPress={() => { props.onSelectLanguage('en'); setModalVisible(false); }}
+              >
+                <Text className={`text-center font-medium text-base ${props.language === 'en' ? 'text-blue-500' : 'text-slate-700 dark:text-gray-200'}`}>English</Text>
+              </TouchableOpacity>
+            </View>
+          </TouchableWithoutFeedback>
+        </TouchableOpacity>
+      </Modal>
+
+    </View>
+  );
+}

@@ -1,7 +1,6 @@
-export interface User {
+export type User = {
   id: string;
-  email: string;
-  name?: string;
-}
-
-export default User;
+  name: string;
+  email?: string;
+  isGuest?: boolean;
+};

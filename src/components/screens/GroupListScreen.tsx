@@ -1,83 +1,131 @@
-import React, { useEffect } from "react";
-import { View, Text, Button, StyleSheet, Alert, Platform } from "react-native";
-import { useAuth } from "@/viewmodels/useAuth";
-import * as WebBrowser from "expo-web-browser";
-import * as Google from "expo-auth-session/providers/google";
+// import { useEffect, useState } from "react";
+// import { ActivityIndicator, View, StyleSheet } from "react-native";
+// import { getGroups, Group } from "@/services/api/group.api";
+// import { GroupListTemplate } from "@/components/templates/GroupListTemplate";
 
-WebBrowser.maybeCompleteAuthSession();
+// export function GroupListScreen() {
+//   const [groups, setGroups] = useState<Group[]>([]);
+//   const [loading, setLoading] = useState(true);
 
-export default function GroupListScreen({ navigation }: any) {
-  const { handleGoogleLogin } = useAuth();
+//   useEffect(() => {
+//     let mounted = true; // 👈 chặn memory leak
 
-  // Configure Google auth request. Replace client IDs with your own in app.json or environment.
-  const [request, response, promptAsync] = Google.useAuthRequest({
-    expoClientId: process.env.EXPO_GOOGLE_CLIENT_ID,
-    iosClientId: process.env.IOS_GOOGLE_CLIENT_ID,
-    androidClientId: process.env.ANDROID_GOOGLE_CLIENT_ID,
-    webClientId: process.env.WEB_GOOGLE_CLIENT_ID,
-  });
+//     const loadGroups = async () => {
+//       console.log("🚀 loadGroups start");
 
-  useEffect(() => {
-    if (response?.type === "success") {
-      const { authentication } = response;
-      // authentication.idToken is recommended to verify on backend
-      handleGoogleLogin({
-        id_token: authentication?.idToken,
-        token: authentication?.accessToken,
-      });
-      Alert.alert("Signed in", `Welcome`);
-    } else if (response?.type === "error") {
-      Alert.alert("Sign-in failed", "Google login cancelled or failed");
-    }
-  }, [response]);
+//       try {
+//         const res = await Promise.race([
+//           getGroups("ACCESS_TOKEN"),
+//           new Promise<Group[]>((_, reject) =>
+//             setTimeout(() => reject("TIMEOUT"), 5000)
+//           ),
+//         ]);
+
+//         console.log("✅ API success", res);
+//         if (mounted) setGroups(res);
+//       } catch (err) {
+//         console.log("❌ API fail → dùng MOCK", err);
+
+//         if (mounted) {
+//           setGroups([
+//             {
+//               id: "g1",
+//               name: "Da Lat Trip 2024",
+//               group_type: "trip",
+//               role: "owner",
+//               member_count: 4,
+//               your_balance: 150000,
+//               currency: "VND",
+//             },
+//             {
+//               id: "g2",
+//               name: "Tiền nhà tháng 1",
+//               group_type: "home",
+//               role: "member",
+//               member_count: 2,
+//               your_balance: -2000000,
+//               currency: "VND",
+//             },
+//           ]);
+//         }
+//       } finally {
+//         console.log("🧹 setLoading(false)");
+//         if (mounted) setLoading(false);
+//       }
+//     };
+
+//     loadGroups();
+
+//     return () => {
+//       mounted = false;
+//     };
+//   }, []);
+
+//   if (loading) {
+//     console.log("⏳ loading...");
+//     return (
+//       <View style={styles.loading}>
+//         <ActivityIndicator size="large" />
+//       </View>
+//     );
+//   }
+
+//   const totalBalance = groups.reduce(
+//     (sum, g) => sum + g.your_balance,
+//     0
+//   );
+
+//   return (
+//     <GroupListTemplate
+//       groups={groups}
+//       totalBalance={totalBalance}
+//     />
+//   );
+// }
+
+// const styles = StyleSheet.create({
+//   loading: {
+//     flex: 1,
+//     justifyContent: "center",
+//     alignItems: "center",
+//   },
+// });
+import { View, StyleSheet } from "react-native";
+import { GroupListTemplate } from "@/components/templates/GroupListTemplate";
+import { Group } from "@/services/api/group.api";
+
+export function GroupListScreen() {
+  const groups: Group[] = [
+    {
+      id: "g1",
+      name: "Da Lat Trip 2024",
+      group_type: "trip",
+      role: "owner",
+      member_count: 4,
+      your_balance: 150000,
+      currency: "VND",
+    },
+    {
+      id: "g2",
+      name: "Tiền nhà tháng 1",
+      group_type: "home",
+      role: "member",
+      member_count: 2,
+      your_balance: -2000000,
+      currency: "VND",
+    },
+  ];
+
+  const totalBalance = groups.reduce(
+    (sum, g) => sum + g.your_balance,
+    0
+  );
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>📋 Group List Screen</Text>
-
-      <Button
-        title="Go to Group Detail"
-        onPress={() => navigation.navigate("GroupDetail")}
-      />
-
-      <Button
-        title="Add Expense"
-        onPress={() => navigation.navigate("AddExpense")}
-      />
-
-      <Button
-        title={
-          request ? "Sign in with Google" : "Sign in with Google (unavailable)"
-        }
-        onPress={() => {
-          if (!request) {
-            // Fallback to quick demo if auth request is not configured
-            const googleUser = {
-              user_id: "u001-1111-2222-3333",
-              email: "nam.nguyen@example.com",
-              full_name: "Nam Nguyen",
-              token:
-                "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.PayloadString.SignatureString",
-              expires_at: "2024-02-01T10:00:00Z",
-            };
-            handleGoogleLogin({
-              token: googleUser.token,
-              user_id: googleUser.user_id,
-              email: googleUser.email,
-              full_name: googleUser.full_name,
-              expires_at: googleUser.expires_at,
-            })
-              .then(() =>
-                Alert.alert("Signed in", `Welcome ${googleUser.full_name}`)
-              )
-              .catch((e) =>
-                Alert.alert("Sign-in failed", e?.message || "Unknown error")
-              );
-            return;
-          }
-
-          promptAsync({ useProxy: Platform.OS !== "web" });
-        }}
+      <GroupListTemplate
+        groups={groups}
+        totalBalance={totalBalance}
       />
     </View>
   );
@@ -85,13 +133,7 @@ export default function GroupListScreen({ navigation }: any) {
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 12,
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: "bold",
+    flex: 1,                 // 🔥 BẮT BUỘC
+    backgroundColor: "#F8FAFC",
   },
 });

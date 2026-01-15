@@ -1,16 +1,30 @@
 import { useState } from "react";
-import { authApi } from "@/services/api/auth.api";
 import { useAuthStore } from "@/services/store/auth.store";
 
+type SignUpResult = { success: boolean; message?: string };
+
 export function useSignUp() {
-  const setAuth = useAuthStore((s) => s.setAuth);
+  const login = useAuthStore((s) => s.login);
   const [loading, setLoading] = useState(false);
 
-  const signUp = async (email: string, password: string) => {
+  const signUp = async (
+    name: string,
+    email: string,
+    password: string
+  ): Promise<SignUpResult> => {
     setLoading(true);
     try {
-      const res = await authApi.register({ email, password });
-      setAuth(res.access_token, res.user);
+      // fake register success
+      await new Promise((r) => setTimeout(r, 800));
+
+      await login(email, password);
+
+      return { success: true };
+    } catch (err: any) {
+      return {
+        success: false,
+        message: err?.message || "Signup failed",
+      };
     } finally {
       setLoading(false);
     }
