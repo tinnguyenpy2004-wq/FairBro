@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-// Định nghĩa các Tab hợp lệ để dùng chung cho toàn App
+
 export type TabType = 'expense' | 'balance' | 'setting';
 
 export interface GroupInfo {
@@ -87,4 +87,23 @@ export interface CreateGroupPayload {
 export const createGroupApi = async (payload: CreateGroupPayload) => {
   const response = await axios.post('/api/v1/groups', payload);
   return response.data;
+};
+
+export interface Group {
+  id: string;
+  name: string;
+  group_type: 'trip' | 'home' | 'other';
+  role: 'owner' | 'member';
+  member_count: number;
+  your_balance: number;
+  currency: 'VND';
+}
+
+export const getGroups = async (token: string): Promise<Group[]> => {
+  const res = await axios.get(`/api/v1/groups`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+  return res.data;
 };

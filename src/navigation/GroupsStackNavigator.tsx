@@ -1,6 +1,6 @@
 // src/navigation/GroupsStackNavigator.tsx
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
-import GroupListScreen from "@/components/screens/GroupListScreen";
+import {GroupListScreen} from "@/components/screens/GroupListScreen";
 import AddExpenseScreen from "@/components/screens/AddExpenseScreen";
 
 const Stack = createNativeStackNavigator();

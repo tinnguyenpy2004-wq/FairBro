@@ -1,40 +1,37 @@
-import React, { useEffect } from "react";
-import { View, Text, Button, StyleSheet, Alert } from "react-native";
-import { useAuth } from "@/viewmodels/useAuth";
+import React, { useEffect, useState } from 'react';
+import { ActivityIndicator } from 'react-native';
+import { GroupListTemplate } from '@/components/templates/GroupListTemplate';
+import { getGroups, Group } from '@/services/api/group.api';
 
-export default function GroupListScreen({ navigation }: any) {
-  const {
-    /* handleGoogleLogin */
-  } = useAuth();
+export const GroupListScreen = () => {
+  const [groups, setGroups] = useState<Group[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchGroups = async () => {
+      try {
+        const data = await getGroups('ACCESS_TOKEN_HERE');
+        setGroups(data);
+      } catch (err) {
+        console.log(err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchGroups();
+  }, []);
+
+  const totalBalance = groups.reduce(
+    (sum, g) => sum + g.your_balance,
+    0
+  );
+
+  if (loading) return <ActivityIndicator size="large" />;
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>📋 Group List Screen</Text>
-
-      <Button
-        title="Go to Group Detail"
-        onPress={() => navigation.navigate("AddExpense")}
-      />
-
-      <Button
-        title="Add Expense"
-        onPress={() => navigation.navigate("AddExpense")}
-      />
-
-      {/* Google sign-in removed */}
-    </View>
+    <GroupListTemplate
+      groups={groups}
+      totalBalance={totalBalance}
+    />
   );
-}
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 12,
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: "bold",
-  },
-});
+};
