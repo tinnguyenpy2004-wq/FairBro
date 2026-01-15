@@ -11,6 +11,11 @@ export default function GroupDetailScreen({ navigation }: any) {
         onPress={() => navigation.navigate("AddExpense")}
       />
 
+      <Button
+        title="Chi tiết nợ (Debt Detail)"
+        onPress={() => navigation.navigate("DebtDetail")}
+      />
+
       <Button title="Back to Group List" onPress={() => navigation.goBack()} />
     </View>
   );
