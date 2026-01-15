@@ -110,7 +110,22 @@ const styles = StyleSheet.create({
   headerTitle: { fontSize: 18, fontWeight: '700' },
   form: { marginTop: 10 },
   label: { fontSize: 13, fontWeight: '600', marginBottom: 6 },
-  typeGrid: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 5 },
-  typeCard: { width: '23%', padding: 10, borderRadius: 12, borderWidth: 1.5, alignItems: 'center' },
+  typeGrid: {
+  flexDirection: 'row',
+  flexWrap: 'wrap',
+  justifyContent: 'space-between',
+  rowGap: 12,
+},
+
+  typeCard: {
+  width: '48%',
+  height: 90,
+  padding: 10,
+  borderRadius: 12,
+  borderWidth: 1.5,
+  alignItems: 'center',
+  justifyContent: 'center',
+},
+
   currencyBox: { height: 50, borderRadius: 12, justifyContent: 'center', alignItems: 'center' }
 });

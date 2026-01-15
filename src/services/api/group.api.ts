@@ -58,4 +58,4 @@ export const getGroups = async (token: string): Promise<Group[]> => {
   return res.data;
 };
 
-export { Group, GroupInfo, GroupMember };
+export { Group, GroupInfo, GroupMember, TransactionPayload };

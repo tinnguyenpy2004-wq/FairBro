@@ -1,14 +1,9 @@
-import { FlatList } from "react-native";
+import { FlatList, View, Text } from "react-native";
 import { Group } from "@/services/api/group.api";
-
 import { useNavigation } from "@react-navigation/native";
 import { GroupItem } from "@/components/molecules/GroupItem/GroupItem";
 
-interface Props {
-  groups: Group[];
-}
-
-export function GroupList({ groups }: Props) {
+export function GroupList({ groups }: { groups: Group[] }) {
   const navigation = useNavigation<any>();
 
   return (
@@ -19,11 +14,31 @@ export function GroupList({ groups }: Props) {
         <GroupItem
           group={item}
           onPress={() =>
-            navigation.navigate("GroupDetail", { groupId: item.id })
+            navigation.navigate("AddExpense", {
+  groupId: item.id,})
           }
         />
       )}
       showsVerticalScrollIndicator={false}
+
+      /* 🔥 FIX CHÍ MẠNG */
+      style={{ flex: 1 }}
+      contentContainerStyle={{
+        flexGrow: 1,
+        paddingBottom: 88, // chừa tabBar + FAB
+      }}
+
+      ListEmptyComponent={
+        <View
+          style={{
+            flex: 1,
+            justifyContent: "center",
+            alignItems: "center",
+          }}
+        >
+          <Text>Chưa có nhóm nào</Text>
+        </View>
+      }
     />
   );
 }

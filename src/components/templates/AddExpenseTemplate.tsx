@@ -1,19 +1,12 @@
 import React, { useState } from 'react';
-import { 
-  View, 
-  StyleSheet, 
-  FlatList, 
-  TextInput, 
-  Alert, 
-  useColorScheme 
-} from 'react-native';
+import { View, StyleSheet, FlatList, TextInput, Alert, useColorScheme } from 'react-native';
 import { Text } from '../atoms/Text/Text';
 import { Button } from '../atoms/Button/Button';
 import { Input } from '../atoms/Input/Input';
 import { PickerRow } from '../molecules/PickerRow/PickerRow';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { GroupMember, Transaction, TransactionPayload } from '../../services/api/group.api';
+import { GroupMember, TransactionPayload } from '../../services/api/group.api';
 import { Colors } from '../../constants/Colors';
+import { Transaction } from '@/viewmodels/useGroupDetail';
 
 interface Props {
   expenses: Transaction[];
