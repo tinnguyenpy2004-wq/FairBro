@@ -1,70 +1,43 @@
-import React from 'react';
-import { View, StyleSheet, Image } from 'react-native';
-import { Text } from '@/components/atoms/Text/Text';
-import { Group } from '@/services/api/group.api';
-
+import { View, Text, Image, TouchableOpacity } from "react-native";
+import { Group } from "@/services/api/group.api";
 
 interface Props {
   group: Group;
+  onPress?: () => void;
 }
 
-export const GroupItem: React.FC<Props> = ({ group }) => {
-  const isPositive = group.your_balance >= 0;
+export function GroupItem({ group, onPress }: Props) {
+  const positive = group.your_balance >= 0;
 
   return (
-    <View style={styles.container}>
-      <Image
-        source={{ uri: 'https://picsum.photos/80' }}
-        style={styles.avatar}
-      />
+    <TouchableOpacity onPress={onPress} activeOpacity={0.8}>
+      <View className="flex-row items-center bg-white rounded-2xl p-4 mb-3">
+        {/* Avatar / Cover */}
+        <Image
+          source={{ uri: "https://picsum.photos/80" }}
+          className="w-14 h-14 rounded-xl mr-4"
+        />
 
-      <View style={{ flex: 1 }}>
-        <Text style={styles.name}>{group.name}</Text>
+        {/* Info */}
+        <View className="flex-1">
+          <Text className="text-base font-semibold text-slate-900">
+            {group.name}
+          </Text>
+          <Text className="text-xs text-slate-500 mt-1">
+            {group.member_count} thành viên
+          </Text>
+        </View>
 
-        <Text style={styles.members}>
-          {group.member_count} thành viên
+        {/* Balance */}
+        <Text
+          className={`text-sm font-bold ${
+            positive ? "text-green-500" : "text-red-500"
+          }`}
+        >
+          {positive ? "+" : ""}
+          {(group.your_balance / 1000).toFixed(0)}k
         </Text>
       </View>
-
-      <Text
-        style={[
-          styles.balance,
-          { color: isPositive ? '#22C55E' : '#EF4444' },
-        ]}
-      >
-        {isPositive ? '+' : ''}
-        {(group.your_balance / 1000).toFixed(0)}k
-      </Text>
-    </View>
+    </TouchableOpacity>
   );
-};
-
-const styles = StyleSheet.create({
-  container: {
-    flexDirection: 'row',
-    padding: 14,
-    backgroundColor: '#fff',
-    borderRadius: 14,
-    marginBottom: 12,
-    alignItems: 'center',
-  },
-  avatar: {
-    width: 56,
-    height: 56,
-    borderRadius: 12,
-    marginRight: 12,
-  },
-  name: {
-    fontSize: 16,
-    fontWeight: '600',
-  },
-  members: {
-    fontSize: 12,
-    color: '#64748B',
-    marginTop: 4,
-  },
-  balance: {
-    fontSize: 14,
-    fontWeight: '700',
-  },
-});
+}

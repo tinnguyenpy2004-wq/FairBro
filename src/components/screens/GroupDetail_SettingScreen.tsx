@@ -11,14 +11,11 @@ interface Props {
 }
 
 export function GroupDetail_SettingScreen({ groupData, members, onRefresh }: Props) {
-  
-  // 1. Logic cập nhật thông tin nhóm (PATCH)
-  // FIX: Thay đổi kiểu dữ liệu của status từ string thành union type cụ thể
+
   const handleUpdateGroup = async (payload: { name?: string; status?: 'active' | 'closed' }) => {
     if (!groupData?.id) return;
 
     try {
-      // Ép kiểu 'as any' ở đây là cách nhanh nhất nếu bạn không muốn sửa file API
       await updateGroupApi(groupData.id, payload as any);
       
       Alert.alert("Thành công", "Thông tin nhóm đã được cập nhật.");
@@ -52,7 +49,6 @@ export function GroupDetail_SettingScreen({ groupData, members, onRefresh }: Pro
       groupData={groupData}
       members={members}
       onLeave={handleLeaveGroup}
-      // Đảm bảo ở file Template, prop onUpdateGroup cũng nhận kiểu tương ứng
       onUpdateGroup={handleUpdateGroup} 
       onNavigate={(name) => console.log("Điều hướng tới:", name)}
     />
