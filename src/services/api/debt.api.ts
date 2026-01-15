@@ -1,12 +1,12 @@
 import { Debt } from "@/domain/models/Debt";
 
-// Mock data based on the provided image
+
 const MOCK_DEBTS: Debt[] = [
   {
     id: "1",
     debtorName: "Thịnh",
     creditorName: "Nguyễn Minh Thành (bạn)",
-    amount: 198500,
+    amount: 150000,
     currency: "VND",
     status: "pending",
   },
@@ -14,7 +14,7 @@ const MOCK_DEBTS: Debt[] = [
     id: "2",
     debtorName: "Thắng",
     creditorName: "Nguyễn Minh Thành (bạn)",
-    amount: 98500,
+    amount: 150000,
     currency: "VND",
     status: "pending",
   },
@@ -22,7 +22,7 @@ const MOCK_DEBTS: Debt[] = [
     id: "3",
     debtorName: "Tín",
     creditorName: "Nguyễn Minh Thành (bạn)",
-    amount: 108500,
+    amount: 150000,
     currency: "VND",
     status: "pending",
   },
@@ -30,7 +30,7 @@ const MOCK_DEBTS: Debt[] = [
     id: "4",
     debtorName: "Thịnh",
     creditorName: "Nguyễn Minh Thành (bạn)",
-    amount: 198500,
+    amount: 150000,
     currency: "VND",
     status: "pending",
   },
@@ -38,7 +38,7 @@ const MOCK_DEBTS: Debt[] = [
     id: "5",
     debtorName: "Thắng",
     creditorName: "Nguyễn Minh Thành (bạn)",
-    amount: 98500,
+    amount: 150000,
     currency: "VND",
     status: "pending",
   },
@@ -46,11 +46,13 @@ const MOCK_DEBTS: Debt[] = [
     id: "6",
     debtorName: "Tín",
     creditorName: "Nguyễn Minh Thành (bạn)",
-    amount: 108500,
+    amount: 150000,
     currency: "VND",
     status: "pending",
   }
 ];
+
+
 
 export const getDebts = async (): Promise<Debt[]> => {
   // Simulate API delay
