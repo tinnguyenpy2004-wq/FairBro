@@ -25,8 +25,25 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
     set({ isLoading: true });
     try {
-      const user = await loginApi(email, password);
-      set({ user });
+      const data = await loginApi(email, password);
+      
+      // ✅ FIX: Extract token correctly based on log logs
+      // Response: { token: { access_token: "...", ... }, ... }
+      const accessToken = data.token?.access_token;
+      
+      if (accessToken) {
+        await AsyncStorage.setItem("token", accessToken);
+        set({ token: accessToken });
+      }
+
+      set({ 
+        user: {
+            id: data.user_id || data.id, 
+            name: data.full_name, 
+            email: data.email,
+            isGuest: data.is_guest
+        } 
+      });
     } finally {
       set({ isLoading: false });
     }

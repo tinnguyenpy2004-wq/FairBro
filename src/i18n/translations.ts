@@ -17,6 +17,9 @@ export const translations = {
       logout: "Đăng xuất",
       select_language: "Chọn ngôn ngữ",
       cancel: "Hủy",
+      edit_profile: "Chỉnh sửa thông tin",
+      full_name: "Họ và tên",
+      save_changes: "Lưu thay đổi",
     },
     balance: {
       title: "Số dư",
@@ -48,6 +51,9 @@ export const translations = {
       logout: "Logout",
       select_language: "Select Language",
       cancel: "Cancel",
+      edit_profile: "Edit Profile",
+      full_name: "Full Name",
+      save_changes: "Save Changes",
     },
     balance: {
       title: "Balance",
