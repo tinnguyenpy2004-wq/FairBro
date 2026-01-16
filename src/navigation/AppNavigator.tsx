@@ -14,19 +14,19 @@ export type RootStackParamList = {
   CreateGroup: undefined;
 };
 
-const Stack = createNativeStackNavigator();
+const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export default function AppNavigator() {
   return (
     <NavigationContainer>
       <Stack.Navigator screenOptions={{ headerShown: false }}>
-        {/* Auth flow */}
+        {/* AUTH FLOW */}
         <Stack.Screen name="Auth" component={AuthNavigator} />
 
-        {/* Bottom Tabs */}
+        {/* MAIN FLOW */}
         <Stack.Screen name="Main" component={GroupNavigator} />
 
-        {/* ===== FULL SCREEN – NO TAB ===== */}
+        {/* FULL SCREEN (NO TAB) */}
         <Stack.Screen name="AddExpense" component={AddExpenseScreen} />
         <Stack.Screen name="CreateGroup" component={CreateGroupScreen} />
       </Stack.Navigator>

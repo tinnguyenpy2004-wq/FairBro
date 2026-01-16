@@ -15,6 +15,7 @@ export default function LoginScreen() {
       onGuest={vm.loginAsGuest}
       onGoogle={vm.loginWithGoogle}
       onFacebook={vm.loginWithFacebook}
+      onForgotPassword={vm.goToForgotPassword}
     />
   );
 }

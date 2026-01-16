@@ -1,35 +1,41 @@
-import { useState } from 'react';
-import { useNavigation } from '@react-navigation/native';
+import { useState } from "react";
+import { Alert } from "react-native";
+import { useNavigation } from "@react-navigation/native";
+import { authApi } from "@/services/api/auth.api";
 
-export const useForgotPassword = () => {
-  const navigation = useNavigation();
-  const [email, setEmail] = useState('');
-  const [emailError, setEmailError] = useState('');
+export function useForgotPassword() {
+  const navigation = useNavigation<any>();
 
-  const validateEmail = (email: string) => {
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const [email, setEmail] = useState("");
+  const [emailError, setEmailError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [success, setSuccess] = useState(false);
+
+  const onSendResetLink = async () => {
+    // ✅ FE validation
     if (!email.trim()) {
-      return 'Vui lòng nhập địa chỉ email.';
-    }
-    if (!emailRegex.test(email)) {
-      return 'Địa chỉ email không hợp lệ.';
-    }
-    return '';
-  };
-
-  const handleEmailChange = (text: string) => {
-    setEmail(text);
-    if (emailError) setEmailError('');
-  };
-
-  const onSendResetLink = () => {
-    const error = validateEmail(email);
-    if (error) {
-      setEmailError(error);
+      setEmailError("Vui lòng nhập email");
       return;
     }
-    // Logic gọi API gửi email reset password sẽ được thực hiện ở đây
-    console.log('Gửi liên kết đặt lại tới:', email);
+
+    if (!email.includes("@")) {
+      setEmailError("Email không hợp lệ");
+      return;
+    }
+
+    try {
+      setLoading(true);
+      setEmailError("");
+
+      await authApi.forgotPassword({ email });
+
+      // ✅ luôn success dù email tồn tại hay không
+      setSuccess(true);
+    } catch (err) {
+      Alert.alert("Lỗi", "Không thể gửi yêu cầu. Vui lòng thử lại.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   const onBackToLogin = () => {
@@ -39,8 +45,11 @@ export const useForgotPassword = () => {
   return {
     email,
     emailError,
-    setEmail: handleEmailChange,
+    loading,
+    success,
+
+    setEmail,
     onSendResetLink,
     onBackToLogin,
   };
-};
+}

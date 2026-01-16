@@ -1,55 +1,39 @@
-export interface GroupInfo {
-  id: string;
-  name: string;
-  invite_code: string;
-  currency: string;
-  budget: number;
-  owner_id: string;
-}
+import { useState } from "react";
+import { forgotPasswordApi } from "@/services/api/auth.api";
 
-export interface GroupMember {
-  user_id: string;
-  full_name: string;
-  avatar_url: string;
-  role: 'owner' | 'member';
-  joined_at: string;
-}
-export interface TransactionPayload {
-  title: string;
-  amount: number;
-  currency: string;
-  payer_id: string;
-  category_id?: string;
-  transaction_date: string;
-  split_type: 'equal' | 'exact' | 'percentage';
-  splits: { user_id: string; share_amount: number }[];
-}
-export interface Transaction {
-  id: string;
-  title: string;
-  amount: number;
-  currency: string;
-  transaction_date: string;
-  payer_name: string;
-  category_name: string;
-  category_icon: string;
-  type: 'expense' | 'settlement';
-  your_share?: number;
-}
-export interface CreateGroupPayload {
-  name: string;
-  description: string;
-  group_type: 'trip' | 'home' | 'couple' | 'other';
-  currency: string;
-  budget: number;
-}
+export function useForgotPassword() {
+  const [email, setEmail] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [success, setSuccess] = useState(false);
+  const [error, setError] = useState("");
 
-export interface Group {
-  id: string;
-  name: string;
-  group_type: 'trip' | 'home' | 'other';
-  role: 'owner' | 'member';
-  member_count: number;
-  your_balance: number;
-  currency: 'VND';
+  const submit = async () => {
+    if (!email.includes("@")) {
+      setError("Email không hợp lệ");
+      return;
+    }
+
+    try {
+      setLoading(true);
+      setError("");
+
+      await forgotPasswordApi(email);
+
+      // ✅ luôn success
+      setSuccess(true);
+    } catch (e: any) {
+      setError(e.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return {
+    email,
+    setEmail,
+    loading,
+    success,
+    error,
+    submit,
+  };
 }

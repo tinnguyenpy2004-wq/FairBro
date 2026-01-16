@@ -10,6 +10,10 @@ export function useLogin() {
   const loginAsGuestStore = useAuthStore((s) => s.loginAsGuest);
   const loginWithGoogleStore = useAuthStore((s) => s.loginWithGoogle);
 
+  const goToForgotPassword = () => {
+    navigation.navigate("ForgotPassword");
+  };
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -37,30 +41,32 @@ export function useLogin() {
       // ✅ chỉ navigate khi login OK
       navigation.replace("Main");
     } catch (err: any) {
-      // ❌ lỗi nghiệp vụ (401, 400...)
       const message = err?.message || "Email hoặc mật khẩu không đúng";
 
       setError(message);
-
       Alert.alert("Login failed", message);
 
-      // ⚠️ warn thay vì error (không phải bug)
+      // ⚠️ nghiệp vụ, không phải bug
       console.warn("LOGIN FAILED:", message);
     } finally {
       setLoading(false);
     }
   };
 
-  const loginAsGuest = () => {
-    loginAsGuestStore();
-    navigation.replace("Main");
+  const loginAsGuest = async () => {
+    try {
+      await loginAsGuestStore();
+      navigation.replace("Main");
+    } catch {
+      Alert.alert("Không thể đăng nhập với tư cách khách");
+    }
   };
 
-  const loginWithGoogle = async () => {
+  const loginWithGoogle = () => {
     try {
-      await loginWithGoogleStore();
+      loginWithGoogleStore();
       navigation.replace("Main");
-    } catch (err) {
+    } catch {
       Alert.alert("Google Login failed");
       console.warn("GOOGLE LOGIN FAILED");
     }
@@ -78,6 +84,7 @@ export function useLogin() {
     login,
     loginAsGuest,
     loginWithGoogle,
+    goToForgotPassword, // ✅ FIX: thêm dấu ,
 
     loginWithFacebook: () => {
       Alert.alert("Coming soon");
