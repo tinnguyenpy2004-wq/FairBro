@@ -8,12 +8,15 @@ export interface GroupInfo {
 }
 
 export interface GroupMember {
-  user_id: string;
-  full_name: string;
-  avatar_url: string;
+  user: {
+    id: string;
+    name: string;
+    avatar_url?: string | null;
+  };
   role: 'owner' | 'member';
   joined_at: string;
 }
+
 export interface TransactionPayload {
   title: string;
   amount: number;
@@ -35,21 +38,36 @@ export interface Transaction {
   category_icon: string;
   type: 'expense' | 'settlement';
   your_share?: number;
+  is_payer?: boolean;
 }
+export type GroupType = 'trip' | 'home' | 'couple' | 'other';
+
 export interface CreateGroupPayload {
   name: string;
   description: string;
-  group_type: 'trip' | 'home' | 'couple' | 'other';
+  group_type: GroupType;
   currency: string;
   budget: number;
 }
 
+
 export interface Group {
   id: string;
   name: string;
-  group_type: 'trip' | 'home' | 'other';
+  group_type: GroupType;
   role: 'owner' | 'member';
   member_count: number;
   your_balance: number;
   currency: 'VND';
+}
+export interface CreateGroupResponse {
+  id: string;
+  name: string;
+  description?: string;
+  group_type: GroupType;
+  currency: string;
+  status: 'active' | 'archived';
+  owner_id: string;
+  invite_code: string | null;
+  created_at: string;
 }

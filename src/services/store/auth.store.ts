@@ -1,51 +1,52 @@
+// src/services/store/auth.store.ts
 import { create } from "zustand";
 import { User } from "@/domain/models/User";
-import { loginApi } from "@/services/api/loginApi";
+import { loginApi } from "@/services/api/auth.api";
 
 type AuthState = {
   user?: User;
+  token?: string;
   isLoading: boolean;
 
   login: (email: string, password: string) => Promise<void>;
   loginAsGuest: () => void;
-  loginWithGoogle: () => void; // vẫn mock
   logout: () => void;
 };
 
 export const useAuthStore = create<AuthState>((set) => ({
   user: undefined,
+  token: undefined,
   isLoading: false,
 
   login: async (email, password) => {
-    try {
-      set({ isLoading: true });
+    set({ isLoading: true });
 
-      const user = await loginApi(email, password);
+    const res = await loginApi(email, password); // ✅ res đúng type
 
-      set({ user });
-    } catch (err) {
-      throw err; // để screen show toast / alert
-    } finally {
-      set({ isLoading: false });
-    }
+    const user: User = {
+      id: res.user_id,
+      name: res.full_name,
+      email: res.email,
+      avatar: res.avatar_url,
+      isGuest: res.is_guest,
+    };
+
+    set({
+      user,
+      token: res.token.access_token,
+      isLoading: false,
+    });
   },
 
   loginAsGuest: () =>
     set({
-      user: {
-        id: "guest",
-        name: "Guest",
-      },
+      user: { id: "guest", name: "Guest", isGuest: true },
+      token: undefined,
     }),
 
-  loginWithGoogle: () =>
+  logout: () =>
     set({
-      user: {
-        id: "google_001",
-        name: "Nguyen Van Google",
-        email: "google.test@gmail.com",
-      },
+      user: undefined,
+      token: undefined,
     }),
-
-  logout: () => set({ user: undefined }),
 }));

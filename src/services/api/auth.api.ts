@@ -1,19 +1,15 @@
-import { User } from "src/domain/models/User";
+// src/services/api/auth.api.ts
+import { apiClient } from "./axios.client";
+import { LoginResponse } from "./loginApi";
 
 export async function loginApi(
-  account: string,
+  email: string,
   password: string
-): Promise<User> {
-  // fake delay
-  await new Promise((r) => setTimeout(r, 800));
+): Promise<LoginResponse> {
+  const res = await apiClient.post("/api/v1/auth/login", {
+    email,
+    password,
+  });
 
-  if (account === "admin" && password === "123456") {
-    return {
-      id: "1",
-      name: "Admin",
-      email: "admin@fairbro.app",
-    };
-  }
-
-  throw new Error("Invalid credentials");
+  return res.data;
 }

@@ -1,8 +1,7 @@
 import React from 'react';
 import { Alert } from 'react-native';
 import { GroupDetail_SettingsTemplate } from '../templates/GroupDetail_SettingsTemplate';
-// Import thêm UpdateGroupPayload nếu bạn đã định nghĩa trong file API
-import { GroupInfo, GroupMember, updateGroupApi } from '../../services/api/group.api';
+import { GroupInfo, GroupMember } from '../../services/api/group.api';
 
 interface Props {
   groupData?: GroupInfo;
@@ -16,7 +15,7 @@ export function GroupDetail_SettingScreen({ groupData, members, onRefresh }: Pro
     if (!groupData?.id) return;
 
     try {
-      await updateGroupApi(groupData.id, payload as any);
+      // await updateGroupApi(groupData.id, payload as any);
       
       Alert.alert("Thành công", "Thông tin nhóm đã được cập nhật.");
       
