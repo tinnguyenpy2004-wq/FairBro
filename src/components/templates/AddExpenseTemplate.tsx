@@ -1,12 +1,12 @@
-import React, { useState } from 'react';
-import { View, StyleSheet, FlatList, TextInput, Alert, useColorScheme } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import {View,StyleSheet,FlatList,TextInput,Alert,useColorScheme,TouchableOpacity,} from 'react-native';
 import { Text } from '../atoms/Text/Text';
 import { Button } from '../atoms/Button/Button';
 import { Input } from '../atoms/Input/Input';
 import { PickerRow } from '../molecules/PickerRow/PickerRow';
-import { GroupMember, TransactionPayload } from '../../services/api/group.api';
 import { Colors } from '../../constants/Colors';
-import { Transaction } from '@/viewmodels/useGroupDetail';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import {GroupMember,Transaction,TransactionPayload,} from '@/domain/models/Group';
 
 interface Props {
   expenses: Transaction[];
@@ -15,114 +15,255 @@ interface Props {
   onAddTransaction: (payload: TransactionPayload) => Promise<void>;
 }
 
-export function AddExpenseTemplate({ expenses, members, currency, onAddTransaction }: Props) {
+export function AddExpenseTemplate({
+  expenses,
+  members,
+  currency,
+  onAddTransaction,
+}: Props) {
   const theme = useColorScheme() || 'dark';
   const color = Colors[theme];
 
+  // ✅ SAFE STATE
+  const [payerId, setPayerId] = useState<string>('');
+  const [selectedMemberIds, setSelectedMemberIds] = useState<string[]>([]);
   const [title, setTitle] = useState('');
   const [amount, setAmount] = useState('');
   const [isAdding, setIsAdding] = useState(false);
 
+  const [showSplitPicker, setShowSplitPicker] = useState(false);
+  const [showPayerDropdown, setShowPayerDropdown] = useState(false);
+
+  // ✅ SYNC STATE WHEN MEMBERS LOADED
+  useEffect(() => {
+    if (members.length > 0) {
+      setPayerId(members[0].user.id);
+      setSelectedMemberIds(members.map(m => m.user.id));
+    }
+  }, [members]);
+
+
+  // ✅ LOADING GUARD
+  if (members.length === 0) {
+    return (
+      <View style={[styles.screen, { backgroundColor: color.background }]}>
+        <Text style={{ padding: 20, color: color.text }}>
+          Đang tải thành viên...
+        </Text>
+      </View>
+    );
+  }
+
   const handleSubmit = async () => {
+    if (!members.length) return;
+
     const numAmount = parseFloat(amount);
     if (!title.trim() || isNaN(numAmount) || numAmount <= 0) {
-      return Alert.alert("Lỗi", "Vui lòng nhập đầy đủ thông tin.");
+      Alert.alert("Lỗi", "Vui lòng nhập đầy đủ thông tin.");
+      return;
     }
+
+    const participantIds =
+      selectedMemberIds.length > 0
+        ? selectedMemberIds
+        : members.map(m => m.user.id);
+
+    const baseShare = Math.floor(numAmount / participantIds.length);
+
+    const splits = participantIds.map((userId, index) => ({
+      user_id: userId,
+      share_amount:
+        index === 0
+          ? baseShare + (numAmount - baseShare * participantIds.length)
+          : baseShare,
+    }));
 
     setIsAdding(true);
     try {
-      const share = Math.floor(numAmount / members.length);
-      const splits = members.map(m => ({ user_id: m.user_id, share_amount: share }));
-      const diff = numAmount - (share * members.length);
-      if (diff !== 0) splits[0].share_amount += diff;
-
       await onAddTransaction({
         title: title.trim(),
         amount: numAmount,
         currency,
-        payer_id: members[0].user_id, 
+        payer_id: payerId,
         transaction_date: new Date().toISOString(),
         split_type: 'equal',
-        splits
+        splits,
       });
 
       setTitle('');
       setAmount('');
-    } catch (e) {
-      // Lỗi đã được xử lý ở Screen
     } finally {
       setIsAdding(false);
     }
   };
 
+
+
   return (
     <View style={[styles.screen, { backgroundColor: color.background }]}>
       <FlatList
         data={expenses}
-        keyExtractor={(item) => item.id}
+        keyExtractor={item => item.id}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: 30 }}
         renderItem={({ item }) => (
           <View style={[styles.transItem, { backgroundColor: color.card }]}>
-            <View style={[styles.categoryCircle, { backgroundColor: color.input }]}>
-              <Text style={{ fontSize: 20 }}>{item.category_icon || '💰'}</Text>
+            <View
+              style={[
+                styles.categoryCircle,
+                { backgroundColor: color.input },
+              ]}
+            >
+              <Text style={{ fontSize: 20 }}>
+                {item.category_icon || '💰'}
+              </Text>
             </View>
+
             <View style={{ flex: 1, marginLeft: 12 }}>
-              <Text style={[styles.transTitle, { color: color.text }]}>{item.title}</Text>
+              <Text style={[styles.transTitle, { color: color.text }]}>
+                {item.title}
+              </Text>
               <Text style={[styles.transMeta, { color: color.subText }]}>
                 {item.payer_name} • {item.category_name}
               </Text>
             </View>
+
             <View style={{ alignItems: 'flex-end' }}>
-              <Text style={[
-                styles.transAmount, 
-                { color: item.type === 'expense' ? color.text : color.settlement }
-              ]}>
-                {item.type === 'expense' ? '-' : '+'}{item.amount.toLocaleString()} {item.currency}
+              {/* AMOUNT */}
+              <Text
+                style={[
+                  styles.transAmount,
+                  {
+                    color:
+                      item.type === 'expense'
+                        ? color.text
+                        : color.settlement,
+                  },
+                ]}
+              >
+                {item.type === 'expense' ? '-' : '+'}
+                {item.amount.toLocaleString()} {item.currency}
               </Text>
+
+              {/* YOUR SHARE */}
+              {item.type === 'expense' && item.your_share !== undefined &&
+                item.your_share > 0 &&(
+                <Text
+                  style={{
+                    fontSize: 12,
+                    color: color.subText,
+                    marginTop: 2,
+                  }}
+                >
+                  Nợ:{' '}
+                  {item.your_share.toLocaleString()} {item.currency}
+                </Text>
+              )}
             </View>
+
           </View>
         )}
         ListHeaderComponent={
           <View style={styles.header}>
             <View style={[styles.card, { backgroundColor: color.card }]}>
-              <Text style={[styles.cardTitle, { color: color.text }]}>Khoản chi mới</Text>
-              
-              <Input 
-                placeholder="Nội dung chi tiêu" 
+              <View style={styles.cardHeader}>
+                <Text style={[styles.cardTitle, { color: color.text }]}>
+                  Khoản chi mới
+                </Text>
+
+                <TouchableOpacity
+                  style={[styles.qrButton, { backgroundColor: color.input }]}
+                  onPress={() =>
+                    Alert.alert('QR', 'Mở QR / Invite / Scan')
+                  }
+                >
+                  <MaterialCommunityIcons
+                    name="qrcode-scan"
+                    size={22}
+                    color={color.primary}
+                  />
+                </TouchableOpacity>
+              </View>
+
+              <Input
+                placeholder="Nội dung chi tiêu"
                 value={title}
-                onChangeText={setTitle} 
-                style={{ backgroundColor: color.input, color: color.text }} 
+                onChangeText={setTitle}
+                style={{
+                  backgroundColor: color.input,
+                  color: color.text,
+                }}
                 placeholderTextColor={color.subText}
               />
 
               <View style={styles.amountBox}>
-                <Text style={[styles.currencyLabel, { color: color.primary }]}>
+                <Text
+                  style={[
+                    styles.currencyLabel,
+                    { color: color.primary },
+                  ]}
+                >
                   {currency === 'VND' ? '₫' : '$'}
                 </Text>
-                <TextInput 
-                  style={[styles.amountInput, { color: color.text }]} 
-                  placeholder="0" 
+                <TextInput
+                  style={[
+                    styles.amountInput,
+                    { color: color.text },
+                  ]}
+                  keyboardType="numeric"
+                  placeholder="0"
                   placeholderTextColor={color.subText}
-                  keyboardType="numeric" 
-                  value={amount} 
-                  onChangeText={setAmount} 
+                  value={amount}
+                  onChangeText={setAmount}
                 />
               </View>
 
-              <View style={[styles.rowPicker, { borderTopColor: color.border }]}>
-                <PickerRow label="Người trả" value="Bạn" icon="account-outline" />
-                <PickerRow label="Chia cho" value="Cả nhóm" icon="account-group-outline" />
-              </View>
+              <View
+                style={[
+                  styles.rowPicker,
+                  { borderTopColor: color.border },
+                ]}
+              >
+                <PickerRow
+                  label="Người trả"
+                  icon="account-outline"
+                  value={
+                    members.find(m => m.user.id === payerId)?.user.name || ''
+                  }
+                  options={members.map(m => ({
+                    id: m.user.id,
+                    label: m.user.name,
+                  }))}
+                  onSelect={(id) => setPayerId(id as string)}
+                />
 
-              <Button 
-                title={isAdding ? "Đang lưu..." : "✓ Thêm chi tiêu"} 
-                onPress={handleSubmit} 
+                <PickerRow
+                  label="Chia cho"
+                  icon="account-group-outline"
+                  value={`${selectedMemberIds.length} người`}
+                  options={members.map(m => ({
+                    id: m.user.id,
+                    label: m.user.name,
+                  }))}
+                  multiple
+                  selectedIds={selectedMemberIds}
+                  onSelect={(ids) => setSelectedMemberIds(ids as string[])}
+                />             
+              </View>
+                  
+              <Button
+                title={isAdding ? 'Đang lưu...' : '✓ Thêm chi tiêu'}
+                onPress={handleSubmit}
                 disabled={isAdding}
-                style={{ backgroundColor: color.primary }} 
+                style={{ backgroundColor: color.primary }}
               />
             </View>
-            <Text style={[styles.sectionTitle, { color: color.text }]}>Hoạt động gần đây</Text>
+
+            <Text
+              style={[styles.sectionTitle, { color: color.text }]}
+            >
+              Hoạt động gần đây
+            </Text>
           </View>
         }
       />
@@ -133,37 +274,88 @@ export function AddExpenseTemplate({ expenses, members, currency, onAddTransacti
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   header: { paddingBottom: 10 },
-  card: { 
-    margin: 16, 
-    borderRadius: 20, 
-    padding: 20, 
-    elevation: 4, 
-    shadowColor: '#000', 
-    shadowOpacity: 0.05, 
-    shadowRadius: 10 
+  card: {
+    margin: 16,
+    borderRadius: 20,
+    padding: 20,
+    elevation: 4,
+    shadowColor: '#000',
+    shadowOpacity: 0.05,
+    shadowRadius: 10,
   },
-  cardTitle: { fontSize: 18, fontWeight: '700', marginBottom: 15 },
-  amountBox: { flexDirection: 'row', alignItems: 'center', marginBottom: 20 },
-  currencyLabel: { fontSize: 24, fontWeight: 'bold', marginRight: 10 },
+  cardHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 15,
+  },
+  cardTitle: { fontSize: 18, fontWeight: '700' },
+  qrButton: {
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  amountBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 20,
+  },
+  currencyLabel: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    marginRight: 10,
+  },
   amountInput: { fontSize: 32, fontWeight: 'bold', flex: 1 },
   rowPicker: { borderTopWidth: 1, paddingTop: 10, marginBottom: 15 },
-  sectionTitle: { fontSize: 18, fontWeight: '700', marginLeft: 16, marginBottom: 12 },
-  transItem: { 
-    flexDirection: 'row', 
-    alignItems: 'center', 
-    padding: 15, 
-    marginHorizontal: 16, 
-    marginBottom: 10, 
-    borderRadius: 16 
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    marginLeft: 16,
+    marginBottom: 12,
   },
-  categoryCircle: { 
-    width: 45, 
-    height: 45, 
-    borderRadius: 23, 
-    justifyContent: 'center', 
-    alignItems: 'center' 
+  transItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 15,
+    marginHorizontal: 16,
+    marginBottom: 10,
+    borderRadius: 16,
+  },
+  categoryCircle: {
+    width: 45,
+    height: 45,
+    borderRadius: 23,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   transTitle: { fontSize: 16, fontWeight: '600' },
   transMeta: { fontSize: 12 },
   transAmount: { fontSize: 15, fontWeight: '700' },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.4)',
+    justifyContent: 'flex-end',
+  },
+  modal: {
+    backgroundColor: '#111827',
+    padding: 20,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+  },
+  modalTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    marginBottom: 16,
+    color: '#fff',
+  },
+  modalItem: {
+    paddingVertical: 14,
+  },
+  modalText: {
+    fontSize: 16,
+    color: '#e5e7eb',
+  },
+
 });

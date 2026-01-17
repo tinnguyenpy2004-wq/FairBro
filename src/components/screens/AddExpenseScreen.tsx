@@ -1,47 +1,65 @@
-import React, { useEffect, useState } from "react";
-import { ActivityIndicator, View, StyleSheet, Alert } from "react-native";
+import React, { useState, useCallback } from "react";
+import {
+  ActivityIndicator,
+  View,
+  StyleSheet,
+  Alert,
+} from "react-native";
+import {
+  useNavigation,
+  useRoute,
+  useFocusEffect,
+} from "@react-navigation/native";
+
 import { GroupDetailTemplate } from "../templates/GroupDetailTemplate";
 import { GroupDetail_SettingScreen } from "./GroupDetail_SettingScreen";
 import { AddExpenseTemplate } from "../templates/AddExpenseTemplate";
+
 import {
+  ApiTransaction,
   getGroupDetailApi,
-  getTransactionsApi,
   createTransactionApi,
   GroupDetailResponse,
-  Transaction,
-  TabType,
-  TransactionPayload,
-} from "../../services/api/group.api";
-import { useNavigation } from "@react-navigation/native";
+  getTransactionsApi,
+} from "@/services/api/group.api";
+import { Transaction, TransactionPayload } from "@/domain/models/Group";
+
 
 export default function AddExpenseScreen() {
-  const [tab, setTab] = useState<TabType>("expense");
+  const navigation = useNavigation<any>();
+  const route = useRoute<any>();
+  const { groupId } = route.params;
+
+  const [tab, setTab] = useState<"expense" | "setting">("expense");
   const [data, setData] = useState<GroupDetailResponse | null>(null);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
-  const navigation = useNavigation<any>();
-
-  const groupId = "g123-4567-89ab-cdef"; // TODO: lấy từ route sau
 
   const fetchAllData = async () => {
     try {
+      setLoading(true);
+
       const [groupRes, transRes] = await Promise.all([
         getGroupDetailApi(groupId),
-        getTransactionsApi(groupId),
+        getTransactionsApi(groupId, 1, 20),
       ]);
-      setData(groupRes);
-      setTransactions(transRes);
-    } catch (err) {
-      console.error("Fetch Error:", err);
 
+      setData(groupRes);
+      setTransactions(transRes.transactions); 
+    } catch (err) {
+      Alert.alert("Lỗi", "Không thể tải dữ liệu nhóm");
     } finally {
       setLoading(false);
     }
   };
 
-  useEffect(() => {
-    fetchAllData();
-  }, []);
+
+
+  useFocusEffect(
+    useCallback(() => {
+      fetchAllData();
+    }, [groupId])
+  );
 
   const handleAddTransaction = async (payload: TransactionPayload) => {
     if (!data?.group.id) return;
@@ -49,10 +67,14 @@ export default function AddExpenseScreen() {
     try {
       await createTransactionApi(data.group.id, payload);
       Alert.alert("Thành công", "Khoản chi đã được lưu!");
-      await fetchAllData();
+      fetchAllData();
     } catch (err: any) {
-      const msg = err.response?.data?.message || "Lỗi tạo chi tiêu";
-      Alert.alert("Thất bại", msg);
+      Alert.alert(
+        "Lỗi",
+        err?.response?.data?.message ||
+          err?.response?.data?.detail?.[0]?.msg ||
+          "Lỗi tạo chi tiêu"
+      );
       throw err;
     }
   };
@@ -85,12 +107,13 @@ export default function AddExpenseScreen() {
         <GroupDetail_SettingScreen
           groupData={data?.group}
           members={data?.members}
-          onRefresh={fetchAllData}
         />
       )}
     </GroupDetailTemplate>
   );
 }
+
+/* ================= STYLE ================= */
 
 const styles = StyleSheet.create({
   loadingCenter: {

@@ -74,12 +74,12 @@ export function GroupDetail_SettingsTemplate({
 
       <View style={styles.whiteCard}>
         {members?.map((member, index) => (
-          <View key={member.user_id} style={[styles.memberRow, index !== 0 && styles.borderTop]}>
+          <View key={member.user.id} style={[styles.memberRow, index !== 0 && styles.borderTop]}>
             <View style={[styles.avatarCircle, { backgroundColor: member.role === 'owner' ? '#0ea5e9' : '#f472b6' }]}>
-              <Text style={styles.avatarInitial}>{member.full_name.charAt(0)}</Text>
+              <Text style={styles.avatarInitial}>{member.user.name.charAt(0)}</Text>
             </View>
             <View style={styles.memberMeta}>
-              <Text style={styles.memberName}>{member.full_name}</Text>
+              <Text style={styles.memberName}>{member.user.name}</Text>
               <Text style={styles.memberRole}>{member.role === 'owner' ? 'Admin' : 'Member'}</Text>
             </View>
           </View>
