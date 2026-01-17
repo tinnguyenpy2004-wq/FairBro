@@ -1,8 +1,8 @@
+// src/services/store/auth.store.ts
 import { create } from "zustand";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { User } from "@/domain/models/User";
-import { loginApi } from "@/services/api/loginApi";
-import { guestLoginApi } from "@/services/api/auth.api";
+import { loginApi, guestLoginApi } from "@/services/api/auth.api";
 
 type AuthState = {
   user?: User;
@@ -11,7 +11,6 @@ type AuthState = {
 
   login: (email: string, password: string) => Promise<void>;
   loginAsGuest: () => Promise<void>;
-  loginWithGoogle: () => void;
   logout: () => void;
 };
 
@@ -25,14 +24,31 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
     set({ isLoading: true });
     try {
-      const user = await loginApi(email, password);
-      set({ user });
+      const data = await loginApi(email, password);
+      
+      // Extract token correctly based on log logs
+      // Response: { token: { access_token: "...", ... }, ... }
+      const accessToken = data.token?.access_token;
+      
+      if (accessToken) {
+        await AsyncStorage.setItem("token", accessToken);
+        set({ token: accessToken });
+      }
+
+      set({ 
+        user: {
+            id: data.user_id ||(data as any).id, 
+            name: data.full_name, 
+            email: data.email,
+            isGuest: data.is_guest,
+            avatar: data.avatar_url
+        } 
+      });
     } finally {
       set({ isLoading: false });
     }
   },
 
-  // ✅ FIX CHUẨN Ở ĐÂY
   loginAsGuest: async () => {
     if (get().isLoading) {
       console.log("⛔ loginAsGuest BLOCKED (already loading)");
@@ -58,9 +74,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
       set({
         user: {
-          user_id: data.user_id,
-          full_name: data.full_name,
-          is_guest: true,
+          id: data.user_id, // Map correctly to User model
+          name: data.full_name,
+          isGuest: true,
+          avatar: null
         },
         token: data.token,
       });
@@ -70,15 +87,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       set({ isLoading: false });
     }
   },
-
-  loginWithGoogle: () =>
-    set({
-      user: {
-        user_id: "google_001",
-        full_name: "Nguyen Van Google",
-        email: "google.test@gmail.com",
-      },
-    }),
 
   logout: async () => {
     await AsyncStorage.removeItem("token");

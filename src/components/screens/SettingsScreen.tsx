@@ -1,42 +1,143 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import SettingsTemplate from "@/components/templates/SettingsTemplate";
 import { useAuthStore } from "@/services/store/auth.store";
+import { useUserStore } from "@/services/store/user.store";
 import { useNavigation } from "@react-navigation/native";
 import { useColorScheme } from "nativewind";
 import { useLanguageStore } from "@/services/store/language.store";
+import { Modal, View, Text, TextInput, TouchableOpacity,  KeyboardAvoidingView, Platform, Alert, ActivityIndicator } from "react-native";
 
 export default function SettingsScreen() {
-  const user = useAuthStore((s) => s.user);
-  const logout = useAuthStore((s) => s.logout);
-  const loginAsGuest = useAuthStore((s) => s.loginAsGuest);
+  const user = useUserStore((s) => s.user);
+  const fetchUserProfile = useUserStore((s) => s.fetchUserProfile);
+  const updateProfile = useUserStore((s) => s.updateProfile);
+  const isLoading = useUserStore((s) => s.isLoading);
+  const logout = useAuthStore((s) => s.logout); 
+  
+  const [editModalVisible, setEditModalVisible] = useState(false);
+  const [newName, setNewName] = useState("");
+  const [newAvatar, setNewAvatar] = useState("");
+
+  const handleOpenEdit = () => {
+    setNewName(user?.name || "");
+    // setNewAvatar(user?.avatar || ""); // If we had avatar in user model
+    setEditModalVisible(true);
+  };
+
+  const handleSaveProfile = async () => {
+    try {
+        await updateProfile({ full_name: newName });
+        await fetchUserProfile(); // Refresh data to ensure all fields like email are present
+        setEditModalVisible(false);
+        Alert.alert("Success", "Profile updated successfully!");
+    } catch (error) {
+        Alert.alert("Error", "Failed to update profile");
+    }
+  };
   const [notifications, setNotifications] = useState(true);
   const navigation = useNavigation<any>();
   const { colorScheme, toggleColorScheme } = useColorScheme();
+
+  useEffect(() => {
+    fetchUserProfile();
+  }, []);
   
   const language = useLanguageStore((s) => s.language);
   const setLanguage = useLanguageStore((s) => s.setLanguage);
   const t = useLanguageStore((s) => s.t);
+  const deleteAccount = useUserStore((s) => s.deleteAccount);
+
+  const handleDeleteAccount = () => {
+    Alert.alert(
+        t.settings.delete_confirmation_title,
+        t.settings.delete_confirmation_message,
+        [
+            { text: t.settings.cancel, style: "cancel" },
+            { 
+                text: t.settings.delete_account, 
+                style: "destructive", 
+                onPress: async () => {
+                    try {
+                        await deleteAccount();
+                        logout(); // Ensure auth state is cleared
+                        navigation.getParent()?.navigate("Auth");
+                    } catch (error) {
+                        Alert.alert("Error", "Failed to delete account");
+                    }
+                }
+            }
+        ]
+    );
+  };
 
   return (
-    <SettingsTemplate
-      name={user?.name}
-      email={user?.email}
-      onSignInEmail={() => navigation.getParent()?.navigate("Auth")}
-      onContinueAsGuest={() => {
-        loginAsGuest();
-        navigation.replace("Main");
-      }}
-      onToggleNotifications={(v) => setNotifications(v)}
-      notificationsEnabled={notifications}
-      onLogout={() => {
-        logout();
-        navigation.getParent()?.navigate("Auth");
-      }}
-      colorScheme={colorScheme}
-      onToggleTheme={toggleColorScheme}
-      language={language}
-      onSelectLanguage={setLanguage}
-      t={t}
-    />
+    <>
+      <SettingsTemplate
+        name={user?.name}
+        email={user?.email}
+        onSignInEmail={() => navigation.getParent()?.navigate("Auth")}
+        onToggleNotifications={(v) => setNotifications(v)}
+        notificationsEnabled={notifications}
+        onLogout={() => {
+          logout();
+          navigation.getParent()?.navigate("Auth");
+        }}
+        colorScheme={colorScheme}
+        onToggleTheme={toggleColorScheme}
+        language={language}
+        onSelectLanguage={setLanguage}
+        t={t}
+        onEditProfile={handleOpenEdit}
+        onDeleteProfile={user?.email ? handleDeleteAccount : undefined}
+      />
+
+      {/* Simple Edit Modal */}
+      <Modal
+          animationType="slide"
+          transparent={true}
+          visible={editModalVisible}
+          onRequestClose={() => setEditModalVisible(false)}
+        >
+          <KeyboardAvoidingView 
+              behavior={Platform.OS === "ios" ? "padding" : "height"}
+              className="flex-1 justify-end bg-black/50"
+          >
+              <View className="bg-white dark:bg-slate-800 rounded-t-3xl p-6 shadow-xl">
+                  <View className="flex-row justify-between items-center mb-6">
+                      <Text className="text-xl font-bold text-slate-900 dark:text-white">{t.settings.edit_profile}</Text>
+                      <TouchableOpacity onPress={() => setEditModalVisible(false)} activeOpacity={0.7}>
+                          <Text className="text-slate-500 dark:text-slate-400 text-base">{t.settings.cancel}</Text>
+                      </TouchableOpacity>
+                  </View>
+
+                  <View className="mb-4">
+                      <Text className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">{t.settings.full_name}</Text>
+                      <TextInput 
+                          className="bg-gray-50 dark:bg-slate-700 border border-gray-200 dark:border-slate-600 rounded-xl p-4 text-base text-slate-900 dark:text-white"
+                          value={newName}
+                          onChangeText={setNewName}
+                          placeholder={t.settings.full_name}
+                          placeholderTextColor="#9CA3AF"
+                      />
+                  </View>
+
+                   {/* Add Avatar Input if needed later */}
+                  
+                  <TouchableOpacity 
+                      className="bg-[#3B82F6] p-4 rounded-xl items-center mt-4 mb-6 active:bg-[#2563EB]"
+                      onPress={handleSaveProfile}
+                      disabled={isLoading}
+                      activeOpacity={1}
+                  >
+                      {isLoading ? (
+                           <ActivityIndicator color="white" />
+                      ) : (
+                          <Text className="text-white font-bold text-lg">{t.settings.save_changes}</Text>
+                      )}
+                  </TouchableOpacity>
+              </View>
+          </KeyboardAvoidingView>
+        </Modal>
+    </>
   );
 }
