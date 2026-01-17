@@ -45,6 +45,30 @@ export default function SettingsScreen() {
   const language = useLanguageStore((s) => s.language);
   const setLanguage = useLanguageStore((s) => s.setLanguage);
   const t = useLanguageStore((s) => s.t);
+  const deleteAccount = useUserStore((s) => s.deleteAccount);
+
+  const handleDeleteAccount = () => {
+    Alert.alert(
+        t.settings.delete_confirmation_title,
+        t.settings.delete_confirmation_message,
+        [
+            { text: t.settings.cancel, style: "cancel" },
+            { 
+                text: t.settings.delete_account, 
+                style: "destructive", 
+                onPress: async () => {
+                    try {
+                        await deleteAccount();
+                        logout(); // Ensure auth state is cleared
+                        navigation.getParent()?.navigate("Auth");
+                    } catch (error) {
+                        Alert.alert("Error", "Failed to delete account");
+                    }
+                }
+            }
+        ]
+    );
+  };
 
   return (
     <>
@@ -64,6 +88,7 @@ export default function SettingsScreen() {
         onSelectLanguage={setLanguage}
         t={t}
         onEditProfile={handleOpenEdit}
+        onDeleteProfile={user?.email ? handleDeleteAccount : undefined}
       />
 
       {/* Simple Edit Modal */}

@@ -20,6 +20,9 @@ export const translations = {
       edit_profile: "Chỉnh sửa thông tin",
       full_name: "Họ và tên",
       save_changes: "Lưu thay đổi",
+      delete_account: "Xóa tài khoản",
+      delete_confirmation_title: "Xóa tài khoản?",
+      delete_confirmation_message: "Hành động này không thể hoàn tác. Bạn có chắc chắn muốn xóa tài khoản không?",
     },
     balance: {
       title: "Số dư",
@@ -54,6 +57,9 @@ export const translations = {
       edit_profile: "Edit Profile",
       full_name: "Full Name",
       save_changes: "Save Changes",
+      delete_account: "Delete Account",
+      delete_confirmation_title: "Delete Account?",
+      delete_confirmation_message: "This action cannot be undone. Are you sure you want to delete your account?",
     },
     balance: {
       title: "Balance",

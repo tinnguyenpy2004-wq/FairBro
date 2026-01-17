@@ -18,6 +18,7 @@ type Props = {
   onSelectLanguage: (lang: Language) => void;
   t: any; // Type this properly if possible, but 'any' is safe for quick iteration
   onEditProfile?: () => void;
+  onDeleteProfile?: () => void;
 };
 
 export default function SettingsTemplate(props: Props) {
@@ -119,6 +120,16 @@ export default function SettingsTemplate(props: Props) {
       >
         <Text className="text-red-500 font-bold text-base">{t.settings.logout}</Text>
       </TouchableOpacity>
+
+      {/* Delete Account */}
+      {props.onDeleteProfile && (
+        <TouchableOpacity 
+            className="mt-6 items-center p-2"
+            onPress={props.onDeleteProfile}
+        >
+            <Text className="text-slate-400 dark:text-slate-600 font-medium text-sm">{t.settings.delete_account}</Text>
+        </TouchableOpacity>
+      )}
 
       {/* Language Modal */}
       <Modal

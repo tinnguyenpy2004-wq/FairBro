@@ -70,3 +70,13 @@ export const updateProfileApi = async (payload: UpdateProfilePayload): Promise<U
     isGuest: data.is_guest,
   };
 };
+
+export const deleteUserApi = async (userId: string): Promise<void> => {
+    const headers = await getAuthHeaders();
+    await axios.delete(`${API_BASE_URL}/api/v1/users/${userId}`, {
+        headers: {
+            "Content-Type": "application/json",
+            ...headers,
+        },
+    });
+};

@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { User } from "@/domain/models/User";
-import { getMeApi, updateProfileApi } from "../api/user.api";
+import { getMeApi, updateProfileApi, deleteUserApi } from "../api/user.api";
 
 interface UserState {
   user: User | null;
@@ -9,10 +9,11 @@ interface UserState {
   
   fetchUserProfile: () => Promise<void>;
   updateProfile: (data: { full_name?: string; avatar_url?: string }) => Promise<void>;
+  deleteAccount: () => Promise<void>;
   clearUser: () => void;
 }
 
-export const useUserStore = create<UserState>((set) => ({
+export const useUserStore = create<UserState>((set, get) => ({
   user: null,
   isLoading: false,
   error: null,
@@ -22,29 +23,35 @@ export const useUserStore = create<UserState>((set) => ({
     try {
       const user = await getMeApi();
       set({ user, isLoading: false });
-    } catch (error: any) {
-      console.error("Fetch profile failed:", error);
-      set({ 
-        isLoading: false, 
-        error: error?.message || "Could not fetch profile" 
-      });
+    } catch (error) {
+      set({ error: (error as any).message, isLoading: false });
     }
   },
 
   updateProfile: async (data) => {
     set({ isLoading: true, error: null });
     try {
-      const updatedUser = await updateProfileApi(data);
-      set({ user: updatedUser, isLoading: false });
-    } catch (error: any) {
-      console.error("Update profile failed:", error);
-      set({ 
-        isLoading: false, 
-        error: error?.message || "Could not update profile" 
-      });
-      throw error; // Re-throw to let UI handle success/fail feedback if needed
+        const updatedUser = await updateProfileApi(data);
+        set({ user: updatedUser, isLoading: false });
+    } catch (error) {
+        set({ error: (error as any).message, isLoading: false });
+        throw error;
     }
   },
 
-  clearUser: () => set({ user: null, error: null }),
+  deleteAccount: async () => {
+    const { user } = get();
+    if (!user?.id) return;
+    
+    set({ isLoading: true, error: null });
+    try {
+        await deleteUserApi(user.id);
+        set({ user: null, isLoading: false });
+    } catch (error) {
+        set({ error: (error as any).message, isLoading: false });
+        throw error;
+    }
+  },
+
+  clearUser: () => set({ user: null }),
 }));
