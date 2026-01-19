@@ -147,7 +147,7 @@ export function GroupDetail_SettingsTemplate({
                 style={styles.regenerateBtn}
                 onPress={onRegenerateInvite}
               >
-                <Text style={styles.regenerateText}>Regenerate invite link</Text>
+                <Text style={styles.regenerateText}>Tạo mới</Text>
               </TouchableOpacity>
             </>
           ) : (
