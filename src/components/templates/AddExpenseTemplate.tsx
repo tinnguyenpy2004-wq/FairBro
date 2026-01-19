@@ -1,12 +1,27 @@
 import React, { useEffect, useState } from 'react';
-import {View,StyleSheet,FlatList,TextInput,Alert,useColorScheme,TouchableOpacity,} from 'react-native';
+import {
+  View,
+  StyleSheet,
+  FlatList,
+  TextInput,
+  Alert,
+  useColorScheme,
+  TouchableOpacity,
+  KeyboardAvoidingView,
+  Platform,
+} from 'react-native';
 import { Text } from '../atoms/Text/Text';
 import { Button } from '../atoms/Button/Button';
 import { Input } from '../atoms/Input/Input';
 import { PickerRow } from '../molecules/PickerRow/PickerRow';
 import { Colors } from '../../constants/Colors';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import {GroupMember,Transaction,TransactionPayload,} from '@/domain/models/Group';
+import {
+  GroupMember,
+  Transaction,
+  TransactionPayload,
+} from '@/domain/models/Group';
+import { useLanguageStore } from '@/services/store/language.store';
 
 interface Props {
   expenses: Transaction[];
@@ -23,6 +38,7 @@ export function AddExpenseTemplate({
 }: Props) {
   const theme = useColorScheme() || 'dark';
   const color = Colors[theme];
+  const t = useLanguageStore((s) => s.t);
 
   // ✅ SAFE STATE
   const [payerId, setPayerId] = useState<string>('');
@@ -30,9 +46,6 @@ export function AddExpenseTemplate({
   const [title, setTitle] = useState('');
   const [amount, setAmount] = useState('');
   const [isAdding, setIsAdding] = useState(false);
-
-  const [showSplitPicker, setShowSplitPicker] = useState(false);
-  const [showPayerDropdown, setShowPayerDropdown] = useState(false);
 
   // ✅ SYNC STATE WHEN MEMBERS LOADED
   useEffect(() => {
@@ -47,9 +60,7 @@ export function AddExpenseTemplate({
   if (members.length === 0) {
     return (
       <View style={[styles.screen, { backgroundColor: color.background }]}>
-        <Text style={{ padding: 20, color: color.text }}>
-          Đang tải thành viên...
-        </Text>
+        <ActivityIndicator size="small" color={color.text} />
       </View>
     );
   }
@@ -59,7 +70,7 @@ export function AddExpenseTemplate({
 
     const numAmount = parseFloat(amount);
     if (!title.trim() || isNaN(numAmount) || numAmount <= 0) {
-      Alert.alert("Lỗi", "Vui lòng nhập đầy đủ thông tin.");
+      Alert.alert(t.common.error || "Error", t.common.enter_full_info || "Please enter all fields");
       return;
     }
 
@@ -155,7 +166,7 @@ export function AddExpenseTemplate({
                     marginTop: 2,
                   }}
                 >
-                  Nợ:{' '}
+                  {t.balance.you_owe}:{' '}
                   {item.your_share.toLocaleString()} {item.currency}
                 </Text>
               )}
@@ -168,13 +179,13 @@ export function AddExpenseTemplate({
             <View style={[styles.card, { backgroundColor: color.card }]}>
               <View style={styles.cardHeader}>
                 <Text style={[styles.cardTitle, { color: color.text }]}>
-                  Khoản chi mới
+                  {t.group_detail.new_expense_title}
                 </Text>
 
                 <TouchableOpacity
                   style={[styles.qrButton, { backgroundColor: color.input }]}
                   onPress={() =>
-                    Alert.alert('QR', 'Mở QR / Invite / Scan')
+                    Alert.alert('QR', 'Feature coming soon')
                   }
                 >
                   <MaterialCommunityIcons
@@ -186,7 +197,7 @@ export function AddExpenseTemplate({
               </View>
 
               <Input
-                placeholder="Nội dung chi tiêu"
+                placeholder={t.group_detail.expense_content_placeholder}
                 value={title}
                 onChangeText={setTitle}
                 style={{
@@ -225,7 +236,7 @@ export function AddExpenseTemplate({
                 ]}
               >
                 <PickerRow
-                  label="Người trả"
+                  label={t.group_detail.payer}
                   icon="account-outline"
                   value={
                     members.find(m => m.user.id === payerId)?.user.name || ''
@@ -238,9 +249,9 @@ export function AddExpenseTemplate({
                 />
 
                 <PickerRow
-                  label="Chia cho"
+                  label={t.group_detail.split_with}
                   icon="account-group-outline"
-                  value={`${selectedMemberIds.length} người`}
+                  value={`${selectedMemberIds.length > 0 ? selectedMemberIds.length : members.length} ${t.group_detail.people}`}
                   options={members.map(m => ({
                     id: m.user.id,
                     label: m.user.name,
@@ -252,7 +263,7 @@ export function AddExpenseTemplate({
               </View>
                   
               <Button
-                title={isAdding ? 'Đang lưu...' : '✓ Thêm chi tiêu'}
+                title={isAdding ? '...' : `✓ ${t.group_detail.add_expense_btn}`}
                 onPress={handleSubmit}
                 disabled={isAdding}
                 style={{ backgroundColor: color.primary }}
@@ -262,7 +273,7 @@ export function AddExpenseTemplate({
             <Text
               style={[styles.sectionTitle, { color: color.text }]}
             >
-              Hoạt động gần đây
+              {t.group_detail.recent_activity}
             </Text>
           </View>
         }

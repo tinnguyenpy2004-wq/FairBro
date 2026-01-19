@@ -7,6 +7,7 @@ import {
 } from 'react-native';
 import { Text } from '@/components/atoms/Text/Text';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { useColorScheme } from 'nativewind';
 
 interface PickerOption {
   id: string;
@@ -33,6 +34,13 @@ export function PickerRow({
   onSelect,
 }: PickerRowProps) {
   const [open, setOpen] = useState(false);
+  const { colorScheme } = useColorScheme();
+  const isDark = colorScheme === 'dark';
+
+  const textColor = isDark ? '#F8FAFC' : '#1E293B'; // slate-50 : slate-800
+  const subTextColor = isDark ? '#94A3B8' : '#64748B'; // slate-400 : slate-500
+  const dropdownBg = isDark ? '#334155' : '#e8e9f0'; // slate-700 : gray-200
+  const dropdownText = isDark ? '#F8FAFC' : '#0a0a0a';
 
   return (
     <View>
@@ -42,22 +50,23 @@ export function PickerRow({
         onPress={() => setOpen(!open)}
       >
         <View style={styles.left}>
-          <MaterialCommunityIcons name={icon as any} size={20} />
-          <Text style={styles.label}>{label}</Text>
+          <MaterialCommunityIcons name={icon as any} size={20} color={textColor} />
+          <Text style={[styles.label, { color: textColor }]}>{label}</Text>
         </View>
 
         <View style={styles.right}>
-          <Text style={styles.value}>{value}</Text>
+          <Text style={[styles.value, { color: subTextColor }]}>{value}</Text>
           <MaterialCommunityIcons
             name={open ? 'chevron-up' : 'chevron-down'}
             size={20}
+            color={subTextColor}
           />
         </View>
       </TouchableOpacity>
 
       {/* ===== INLINE DROPDOWN ===== */}
       {open && (
-        <View style={styles.dropdown}>
+        <View style={[styles.dropdown, { backgroundColor: dropdownBg }]}>
           <FlatList
             data={options}
             keyExtractor={i => i.id}
@@ -65,6 +74,7 @@ export function PickerRow({
             style={{ maxHeight: 220 }}
             renderItem={({ item }) => {
               const checked = selectedIds.includes(item.id);
+              const itemColor = dropdownText;
 
               return (
                 <TouchableOpacity
@@ -81,7 +91,7 @@ export function PickerRow({
                     }
                   }}
                 >
-                  <Text style={styles.itemText}>{item.label}</Text>
+                  <Text style={[styles.itemText, { color: itemColor }]}>{item.label}</Text>
 
                   {multiple ? (
                     <MaterialCommunityIcons
@@ -91,11 +101,13 @@ export function PickerRow({
                           : 'checkbox-blank-outline'
                       }
                       size={18}
+                      color={itemColor}
                     />
                   ) : (
                     <MaterialCommunityIcons
                       name="check"
                       size={18}
+                      color={itemColor}
                       style={{ opacity: checked ? 1 : 0 }}
                     />
                   )}
@@ -122,7 +134,6 @@ const styles = StyleSheet.create({
   value: { marginRight: 6 },
 
   dropdown: {
-    backgroundColor: '#e8e9f0',
     borderRadius: 12,
     paddingVertical: 6,
     marginBottom: 8,
@@ -133,5 +144,5 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
-  itemText: { fontSize: 16, color: '#0a0a0a' },
+  itemText: { fontSize: 16 },
 });

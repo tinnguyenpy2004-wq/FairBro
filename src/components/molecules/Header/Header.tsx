@@ -1,6 +1,7 @@
 import { View, StyleSheet, TouchableOpacity } from 'react-native';
 import { Text } from '../../atoms/Text/Text';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { useColorScheme } from 'nativewind';
 
 interface HeaderProps {
   title: string;
@@ -12,21 +13,29 @@ interface HeaderProps {
 }
 
 export function Header({ title, subTitle, rightText, onRightPress, onBack, showBack = true }: HeaderProps) {
+  const { colorScheme } = useColorScheme();
+  const isDark = colorScheme === 'dark';
+  
+  const bgColor = isDark ? '#1E293B' : '#F3F4F6'; // slate-800 : gray-100
+  const titleColor = isDark ? '#F8FAFC' : '#020617'; // slate-50 : slate-950
+  const subTitleColor = isDark ? '#94A3B8' : '#64748B'; // slate-400 : slate-500
+  const iconColor = isDark ? '#F8FAFC' : '#020617';
+
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: bgColor }]}>
       {/* Nút Back bên trái */}
       <View style={styles.sideContainer}>
         {showBack && (
           <TouchableOpacity onPress={onBack} style={styles.backButton}>
-            <MaterialCommunityIcons name="arrow-left" size={24} color="#020617" />
+            <MaterialCommunityIcons name="arrow-left" size={24} color={iconColor} />
           </TouchableOpacity>
         )}
       </View>
 
       {/* Tiêu đề ở giữa */}
       <View style={styles.centerContainer}>
-        <Text style={styles.titleText}>{title}</Text>
-        {subTitle && <Text style={styles.subTitleText}>{subTitle}</Text>}
+        <Text style={[styles.titleText, { color: titleColor }]}>{title}</Text>
+        {subTitle && <Text style={[styles.subTitleText, { color: subTitleColor }]}>{subTitle}</Text>}
       </View>
 
       {/* Chữ bên phải (Balance) */}
@@ -43,12 +52,12 @@ export function Header({ title, subTitle, rightText, onRightPress, onBack, showB
 
 const styles = StyleSheet.create({
   container: {
-    height: 80,        
-    paddingTop: 30,      
-    backgroundColor: '#F3F4F6', 
+    height: 60, // Slight reduce height to look better
+    paddingTop: 0, // Handled by parent container padding
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
+    justifyContent: 'center', // added
   },
   sideContainer: {
     width: 60,     
@@ -62,12 +71,10 @@ const styles = StyleSheet.create({
     padding: 4,
   },
   titleText: {
-    color: '#020617',
     fontSize: 17,
     fontWeight: '700',
   },
   subTitleText: {
-    color: '#94a3b8',   
     fontSize: 12,
     marginTop: 2,
   },

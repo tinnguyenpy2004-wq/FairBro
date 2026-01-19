@@ -2,9 +2,11 @@ import { FlatList, View, Text } from "react-native";
 import { Group } from "@/services/api/group.api";
 import { useNavigation } from "@react-navigation/native";
 import { GroupItem } from "@/components/molecules/GroupItem/GroupItem";
+import { useLanguageStore } from "@/services/store/language.store"; 
 
 export function GroupList({ groups }: { groups: Group[] }) {
   const navigation = useNavigation<any>();
+  const t = useLanguageStore((s) => s.t);
 
   return (
     <FlatList
@@ -15,7 +17,8 @@ export function GroupList({ groups }: { groups: Group[] }) {
           group={item}
           onPress={() =>
             navigation.navigate("AddExpense", {
-  groupId: item.id,})
+              groupId: item.id,
+            })
           }
         />
       )}
@@ -34,9 +37,12 @@ export function GroupList({ groups }: { groups: Group[] }) {
             flex: 1,
             justifyContent: "center",
             alignItems: "center",
+            paddingTop: 40,
           }}
         >
-          <Text>Chưa có nhóm nào</Text>
+          <Text className="text-slate-500 dark:text-slate-400 font-medium">
+            {t.groups.no_groups}
+          </Text>
         </View>
       }
     />

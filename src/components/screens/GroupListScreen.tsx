@@ -41,8 +41,8 @@ export function GroupListScreen() {
 
   if (loading) {
     return (
-      <View style={styles.loading}>
-        <ActivityIndicator size="large" />
+      <View className="flex-1 justify-center items-center bg-slate-50 dark:bg-slate-900">
+        <ActivityIndicator size="large" color="#3B82F6" />
       </View>
     );
   }
@@ -53,7 +53,7 @@ export function GroupListScreen() {
   );
 
   return (
-    <View style={styles.container}>
+    <View className="flex-1 bg-slate-50 dark:bg-slate-900">
       <GroupListTemplate
         groups={groups}
         totalBalance={totalBalance}
@@ -61,15 +61,3 @@ export function GroupListScreen() {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#F8FAFC",
-  },
-  loading: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-});
