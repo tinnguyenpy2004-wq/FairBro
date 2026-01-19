@@ -1,13 +1,8 @@
+import { ApiTransaction, TransactionPayload } from "@/domain/models/Expense";
 import { apiClient } from "./axios.client";
-import { CreateGroupPayload, CreateGroupResponse, Group, GroupInfo, GroupMember, Transaction } from "@/domain/models/Group";
+import { ApiGroupMember, CreateGroupPayload, CreateGroupResponse, Group, GroupDetailResponse, GroupInfo, GroupMember, InviteLinkResponse, JoinGroupResponse,  UpdateGroupPayload } from "@/domain/models/Group";
 
-export interface ApiGroupMember {
-  user_id: string;
-  full_name: string;
-  avatar_url?: string | null;
-  role: 'owner' | 'member';
-  joined_at: string;
-}
+
 export const mapGroupMember = (api: ApiGroupMember): GroupMember => ({
   user: {
     id: api.user_id,
@@ -35,11 +30,8 @@ export const getGroupsApi = async (): Promise<Group[]> => {
   return res.data;
 };
 
-export { Group, GroupMember, GroupInfo };
-export interface GroupDetailResponse {
-  group: GroupInfo;
-  members: GroupMember[];
-}
+export { Group, GroupMember, GroupInfo, ApiTransaction, GroupDetailResponse };
+
 
 export const getGroupDetailApi = async (
   groupId: string
@@ -53,123 +45,39 @@ export const getGroupDetailApi = async (
   };
 
 
-
-/* ================= TYPES ================= */
-
-export type TransactionSplit = {
-  user_id: string;
-  share_amount: number;
-};
-
-export type TransactionAttachment = {
-  file_url: string;
-  file_type: string;
-  file_size: number;
-};
-
-export type TransactionPayload = {
-  title: string;
-  amount: number;
-  currency: string;
-  payer_id: string;
-  transaction_date: string; // ISO string
-  split_type: "equal" | "exact" | "percentage";
-  splits: TransactionSplit[];
-
-  // optional
-  category_id?: string;
-  attachments?: TransactionAttachment[];
-};
-
-/* ================= RESPONSE ================= */
-
-export type TransactionResponse = {
-  id: string;
-  title: string;
-  amount: string; // backend trả decimal string
-  type: "expense" | "settlement";
-  payer_id: string;
-  created_at: string;
-};
-
-/* ================= API ================= */
-
-export const createTransactionApi = async (
+export const updateGroupApi = async (
   groupId: string,
-  payload: TransactionPayload
-): Promise<TransactionResponse> => {
-  const res = await apiClient.post(
-    `/api/v1/groups/${groupId}/transactions`,
-    payload
-  );
-
+  payload: UpdateGroupPayload
+) => {
+  const res = await apiClient.patch(`/api/v1/groups/${groupId}`, payload);
   return res.data;
 };
-// 👇 Transaction raw từ backend
-// group.api.ts
-export interface ApiTransaction {
-  id: string;
-  title: string;
-  amount: string; 
-  currency: string;
-  transaction_date: string;
-  payer_name: string;
-  category_name: string;
-  category_icon: string;
-  type: "expense" | "settlement";
-  your_share?: string;
-}
-// 🔥 ADAPTER
-const mapApiTransaction = (t: ApiTransaction): Transaction => ({
-  id: t.id,
-  title: t.title,
-  amount: Number(t.amount),
-  currency: t.currency,
-  transaction_date: t.transaction_date,
-  payer_name: t.payer_name,
-  category_name: t.category_name,
-  category_icon: t.category_icon,
-  type: t.type,
-  your_share: t.your_share ? Number(t.your_share) : undefined,
-});
 
-
-
-export interface TransactionPagination {
-  current_page: number;
-  total_pages: number;
-  total_items: number;
-}
-
-export interface GetTransactionsResponse {
-  transactions: ApiTransaction[];
-  pagination: {
-    current_page: number;
-    total_pages: number;
-    total_items: number;
-  };
-}
-
-
-/* ================= API ================= */
-
-export const getTransactionsApi = async (
-  groupId: string,
-  page = 1,
-  limit = 20
-) => {
-  const res = await apiClient.get(`/api/v1/groups/${groupId}/transactions`, {
-    params: { page, limit },
-  });
-
-  return {
-    ...res.data,
-    transactions: res.data.transactions.map(mapApiTransaction),
-  };
-};
 
 export const regenerateInviteApi = async (groupId: string) => {
-  const res = await apiClient.post(`/api/v1/group/${groupId}/invitations`);
+  const res = await apiClient.post(`/api/v1/groups/${groupId}/invitations`);
   return res.data as { invite_link: string };
 };
 
+
+
+export const joinGroupByCodeApi = async (
+  inviteCode: string
+): Promise<JoinGroupResponse> => {
+  const res = await apiClient.get(`/api/v1/groups/join/${inviteCode}`);
+  return res.data;
+};
+
+export const createGroupInviteApi = async (
+  groupId: string
+): Promise<InviteLinkResponse> => {
+  const res = await apiClient.post(
+    `/api/v1/groups/${groupId}/invitations`
+  );
+  return res.data as { invite_link: string };
+};
+
+export const deleteGroupApi = async (groupId: string) => {
+  const res = await apiClient.delete(`/api/v1/groups/${groupId}`);
+  return res.data as { message: string };
+};

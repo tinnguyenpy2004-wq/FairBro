@@ -1,7 +1,17 @@
-import React from 'react';
-import { Alert } from 'react-native';
-import { GroupDetail_SettingsTemplate } from '../templates/GroupDetail_SettingsTemplate';
-import { GroupInfo, GroupMember } from '../../services/api/group.api';
+import React, { useState } from "react";
+import { Alert } from "react-native";
+import { GroupDetail_SettingsTemplate } from "../templates/GroupDetail_SettingsTemplate";
+import {
+  GroupInfo,
+  GroupMember,
+  updateGroupApi,
+  createGroupInviteApi,
+  regenerateInviteApi,
+  deleteGroupApi,
+} from "@/services/api/group.api";
+import { useAuthStore } from "@/services/store/auth.store";
+import * as Clipboard from "expo-clipboard";
+import { useNavigation, useRoute } from "@react-navigation/native";
 
 interface Props {
   groupData?: GroupInfo;
@@ -9,47 +19,142 @@ interface Props {
   onRefresh?: () => void;
 }
 
-export function GroupDetail_SettingScreen({ groupData, members, onRefresh }: Props) {
+export function GroupDetail_SettingScreen({
+  groupData,
+  members,
+  onRefresh,
+}: Props) {
+  const currentUser = useAuthStore((s) => s.user);
+  const isOwner =
+    !!groupData?.owner_id &&
+    !!currentUser?.id &&
+    groupData.owner_id === currentUser.id;
 
-  const handleUpdateGroup = async (payload: { name?: string; status?: 'active' | 'closed' }) => {
-    if (!groupData?.id) return;
+  // ===== STATE =====
+  const [isEditModal, setIsEditModal] = useState(false);
+  const [newName, setNewName] = useState(groupData?.name || "");
+  const [saving, setSaving] = useState(false);
+
+  const [inviteLink, setInviteLink] = useState<string | null>(null);
+  const [loadingInvite, setLoadingInvite] = useState(false);
+  const navigation = useNavigation<any>();
+  const route = useRoute<any>();
+
+  const groupId = route.params?.groupId || groupData?.id;
+
+
+  // ===== HANDLERS =====
+  const handleSaveName = async () => {
+    if (!groupData?.id || newName.trim() === "") return;
 
     try {
-      // await updateGroupApi(groupData.id, payload as any);
-      
-      Alert.alert("Thành công", "Thông tin nhóm đã được cập nhật.");
-      
-      if (onRefresh) onRefresh();
-      
+      setSaving(true);
+      await updateGroupApi(groupData.id, { name: newName.trim() });
+      Alert.alert("Thành công", "Tên nhóm đã được cập nhật");
+      setIsEditModal(false);
+      onRefresh?.();
     } catch (err: any) {
-      const errorMsg = err.response?.data?.message || "Bạn không có quyền chỉnh sửa nhóm này.";
-      Alert.alert("Lỗi cập nhật", errorMsg);
-      throw err; 
+      Alert.alert("Lỗi", err?.response?.data?.message || "Cập nhật thất bại");
+    } finally {
+      setSaving(false);
     }
   };
 
   const handleLeaveGroup = () => {
     Alert.alert(
-      "Rời khỏi nhóm", 
-      "Bạn có chắc chắn muốn rời khỏi nhóm này không?", 
+      "Rời nhóm",
+      "Bạn có chắc chắn muốn rời khỏi nhóm?",
       [
         { text: "Hủy", style: "cancel" },
-        { 
-          text: "Rời nhóm", 
-          style: "destructive", 
-          onPress: () => console.log("User left group") 
-        }
+        { text: "Rời nhóm", style: "destructive" },
       ]
     );
   };
+
+
+
+const handleShowInvite = async () => {
+  try {
+    setLoadingInvite(true);
+    const res = await createGroupInviteApi(groupData!.id);
+    setInviteLink(res.invite_link);
+  } catch {
+    Alert.alert("Lỗi", "Không tạo được link mời");
+  } finally {
+    setLoadingInvite(false);
+  }
+};
+
+const handleRegenerateInvite = async () => {
+  try {
+    setLoadingInvite(true);
+    const res = await regenerateInviteApi(groupData!.id);
+    setInviteLink(res.invite_link);
+  } catch {
+    Alert.alert("Lỗi", "Không regenerate được link");
+  } finally {
+    setLoadingInvite(false);
+  }
+};
+
+const handleCopyInvite = async () => {
+  if (!inviteLink) return;
+  await Clipboard.setStringAsync(inviteLink);
+  Alert.alert("Đã sao chép", "Link mời đã được copy");
+};
+const handleDeleteGroup = () => {
+  if (!groupId) return;
+
+  Alert.alert(
+    "Xóa nhóm",
+    "Nhóm sẽ bị xóa vĩnh viễn. Hành động này không thể hoàn tác.",
+    [
+      { text: "Hủy", style: "cancel" },
+      {
+        text: "Xóa nhóm",
+        style: "destructive",
+        onPress: async () => {
+          try {
+            await deleteGroupApi(groupId);
+
+            navigation.goBack();
+          } catch (e: any) {
+            Alert.alert(
+              "Không thể xóa nhóm",
+              e?.response?.data?.message || "Có lỗi xảy ra"
+            );
+          }
+        },
+      },
+    ]
+  );
+};
+
+
 
   return (
     <GroupDetail_SettingsTemplate
       groupData={groupData}
       members={members}
+      canEdit={isOwner}
+      isEditModal={isEditModal}
+      newName={newName}
+      saving={saving}
+      inviteLink={inviteLink}
+      onRegenerateInvite={handleRegenerateInvite}
+      onChangeName={setNewName}
+      onOpenEdit={() => {
+        setNewName(groupData?.name || "");
+        setIsEditModal(true);
+      }}
+      onCloseEdit={() => setIsEditModal(false)}
+      onSaveName={handleSaveName}
       onLeave={handleLeaveGroup}
-      onUpdateGroup={handleUpdateGroup} 
-      onNavigate={(name) => console.log("Điều hướng tới:", name)}
+      onShowInvite={handleShowInvite}
+      onNavigate={(name) => console.log("Navigate:", name)}
+      onCopyInvite={handleCopyInvite}
+      canDelete={isOwner}
+      onDeleteGroup={handleDeleteGroup}
     />
   );
 }
