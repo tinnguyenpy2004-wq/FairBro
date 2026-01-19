@@ -17,29 +17,6 @@ export interface GroupMember {
   joined_at: string;
 }
 
-export interface TransactionPayload {
-  title: string;
-  amount: number;
-  currency: string;
-  payer_id: string;
-  category_id?: string;
-  transaction_date: string;
-  split_type: 'equal' | 'exact' | 'percentage';
-  splits: { user_id: string; share_amount: number }[];
-}
-export interface Transaction {
-  id: string;
-  title: string;
-  amount: number;
-  currency: string;
-  transaction_date: string;
-  payer_name: string;
-  category_name: string;
-  category_icon: string;
-  type: 'expense' | 'settlement';
-  your_share?: number;
-  is_payer?: boolean;
-}
 export type GroupType = 'trip' | 'home' | 'couple' | 'other';
 
 export interface CreateGroupPayload {
@@ -71,3 +48,33 @@ export interface CreateGroupResponse {
   invite_code: string | null;
   created_at: string;
 }
+export interface UpdateGroupPayload {
+  name?: string;
+  status?: 'active' | 'closed';
+}
+
+
+
+export interface GroupDetailResponse {
+  group: GroupInfo;
+  members: GroupMember[];
+}
+
+export interface ApiGroupMember {
+  user_id: string;
+  full_name: string;
+  avatar_url?: string | null;
+  role: 'owner' | 'member';
+  joined_at: string;
+}
+
+export interface JoinGroupResponse {
+  group_id: string;
+  name: string;
+  role: 'owner' | 'admin' | 'member';
+}
+
+export interface InviteLinkResponse {
+  invite_link: string;
+}
+  

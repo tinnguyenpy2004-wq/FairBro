@@ -22,11 +22,15 @@ import {
   TransactionPayload,
 } from '@/domain/models/Group';
 import { useLanguageStore } from '@/services/store/language.store';
+import { useAuthStore } from '@/services/store/auth.store';
+import { Category } from '@/domain/models/Category';
 
 interface Props {
+  groupId: string;
   expenses: Transaction[];
   members: GroupMember[];
   currency: string;
+  categories: Category[];
   onAddTransaction: (payload: TransactionPayload) => Promise<void>;
 }
 
@@ -34,11 +38,13 @@ export function AddExpenseTemplate({
   expenses,
   members,
   currency,
+  categories,
   onAddTransaction,
 }: Props) {
   const theme = useColorScheme() || 'dark';
   const color = Colors[theme];
   const t = useLanguageStore((s) => s.t);
+  const currentUserName = useAuthStore(state => state.user?.name);
 
   // ✅ SAFE STATE
   const [payerId, setPayerId] = useState<string>('');
@@ -46,6 +52,7 @@ export function AddExpenseTemplate({
   const [title, setTitle] = useState('');
   const [amount, setAmount] = useState('');
   const [isAdding, setIsAdding] = useState(false);
+  const [categoryId, setCategoryId] = useState<string | undefined>(undefined);
 
   // ✅ SYNC STATE WHEN MEMBERS LOADED
   useEffect(() => {
@@ -60,7 +67,6 @@ export function AddExpenseTemplate({
   if (members.length === 0) {
     return (
       <View style={[styles.screen, { backgroundColor: color.background }]}>
-        <ActivityIndicator size="small" color={color.text} />
       </View>
     );
   }
@@ -96,6 +102,7 @@ export function AddExpenseTemplate({
         amount: numAmount,
         currency,
         payer_id: payerId,
+        category_id: categoryId,
         transaction_date: new Date().toISOString(),
         split_type: 'equal',
         splits,
@@ -103,12 +110,11 @@ export function AddExpenseTemplate({
 
       setTitle('');
       setAmount('');
+      setCategoryId(undefined);
     } finally {
       setIsAdding(false);
     }
   };
-
-
 
   return (
     <View style={[styles.screen, { backgroundColor: color.background }]}>
@@ -135,7 +141,7 @@ export function AddExpenseTemplate({
                 {item.title}
               </Text>
               <Text style={[styles.transMeta, { color: color.subText }]}>
-                {item.payer_name} • {item.category_name}
+                {item.payer_name} • {item.category_name || "General"}
               </Text>
             </View>
 
@@ -158,7 +164,7 @@ export function AddExpenseTemplate({
 
               {/* YOUR SHARE */}
               {item.type === 'expense' && item.your_share !== undefined &&
-                item.your_share > 0 &&(
+                item.your_share > 0 && item.payer_name !== currentUserName &&(
                 <Text
                   style={{
                     fontSize: 12,
@@ -181,20 +187,7 @@ export function AddExpenseTemplate({
                 <Text style={[styles.cardTitle, { color: color.text }]}>
                   {t.group_detail.new_expense_title}
                 </Text>
-
-                <TouchableOpacity
-                  style={[styles.qrButton, { backgroundColor: color.input }]}
-                  onPress={() =>
-                    Alert.alert('QR', 'Feature coming soon')
-                  }
-                >
-                  <MaterialCommunityIcons
-                    name="qrcode-scan"
-                    size={22}
-                    color={color.primary}
-                  />
-                </TouchableOpacity>
-              </View>
+              </View>            
 
               <Input
                 placeholder={t.group_detail.expense_content_placeholder}
@@ -228,6 +221,51 @@ export function AddExpenseTemplate({
                   onChangeText={setAmount}
                 />
               </View>
+
+              {/* Category Selection */}
+              <View style={styles.categoryRow}>
+                <FlatList
+                  data={categories}
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  keyExtractor={(item) => item.id}
+                  contentContainerStyle={{ paddingHorizontal: 4 }}
+                  renderItem={({ item }) => {
+                    const selected = item.id === categoryId;
+                    return (
+                      <TouchableOpacity
+                        onPress={() => setCategoryId(item.id)}
+                        style={[
+                          styles.categoryItem,
+                          {
+                            backgroundColor: selected
+                              ? color.primary
+                              : color.input,
+                          },
+                        ]}
+                      >
+                        <Text style={styles.categoryIcon}>
+                          {item.icon}                          
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  }}
+                />
+              </View>
+              {categoryId && (
+                <Text
+                  style={{
+                    marginBottom: 12,
+                    color: color.subText,
+                    fontSize: 13,
+                    marginLeft: 4,
+                  }}
+                >
+                  {
+                    categories?.find(c => c.id === categoryId)?.name
+                  }
+                </Text>
+              )}
 
               <View
                 style={[
@@ -344,29 +382,23 @@ const styles = StyleSheet.create({
   transTitle: { fontSize: 16, fontWeight: '600' },
   transMeta: { fontSize: 12 },
   transAmount: { fontSize: 15, fontWeight: '700' },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.4)',
-    justifyContent: 'flex-end',
+  closeBtn: {
+    marginTop: 14,
   },
-  modal: {
-    backgroundColor: '#111827',
-    padding: 20,
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-  },
-  modalTitle: {
-    fontSize: 18,
-    fontWeight: '700',
+  categoryRow: {
     marginBottom: 16,
-    color: '#fff',
   },
-  modalItem: {
-    paddingVertical: 14,
+  categoryItem: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 20,
   },
-  modalText: {
-    fontSize: 16,
-    color: '#e5e7eb',
+  categoryIcon: {
+    fontSize: 25,
+    textAlign: "center",
+    includeFontPadding: false,
   },
-
 });

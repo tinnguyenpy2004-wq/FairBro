@@ -5,7 +5,8 @@ import {
   TouchableOpacity, 
   Modal, 
   TextInput, 
-  Switch
+  ActivityIndicator,
+  Share
 } from 'react-native';
 import { Text } from '../atoms/Text/Text';
 import { GroupInfo, GroupMember } from '../../services/api/group.api';
@@ -17,20 +18,55 @@ import { useColorScheme } from 'nativewind';
 interface Props {
   groupData?: GroupInfo;
   members?: GroupMember[];
+  
+  // Permissions
+  canEdit: boolean;
+  canDelete: boolean;
+
+  // Edit Name
+  isEditModal: boolean;
+  newName: string;
+  saving: boolean;
+  onChangeName: (v: string) => void;
+  onOpenEdit: () => void;
+  onCloseEdit: () => void;
+  onSaveName: () => void;
+
+  // Invite
+  inviteLink: string | null;
+  onShowInvite: () => void;
+  onRegenerateInvite: () => void;
+  onCopyInvite: () => void;
+
+  // Actions
   onLeave: () => void;
-  onUpdateGroup: (payload: { name?: string; status?: 'active' | 'closed' }) => Promise<void>; 
+  onDeleteGroup: () => void;
   onNavigate: (name: string) => void;
 }
 
 export function GroupDetail_SettingsTemplate({ 
   groupData, 
   members, 
+  canEdit,
+  canDelete,
+
+  isEditModal,
+  newName,
+  saving,
+  onChangeName,
+  onOpenEdit,
+  onCloseEdit,
+  onSaveName,
+
+  inviteLink,
+  onShowInvite,
+  onRegenerateInvite,
+  onCopyInvite,
+
   onLeave, 
-  onUpdateGroup,
+  onDeleteGroup,
   onNavigate 
 }: Props) {
-  const [isEditModal, setIsEditModal] = useState(false);
-  const [newName, setNewName] = useState(groupData?.name || "");
   const t = useLanguageStore((s) => s.t);
   const { colorScheme } = useColorScheme();
   const isDark = colorScheme === 'dark';
@@ -38,12 +74,6 @@ export function GroupDetail_SettingsTemplate({
   // Icon colors
   const menuIconColor = isDark ? "#E2E8F0" : "#1E293B"; // slate-200 : slate-800
   const chevronColor = isDark ? "#64748B" : "#cbd5e1"; // slate-500 : slate-300
-
-  const handleSaveName = async () => {
-    if (newName.trim() === "") return;
-    await onUpdateGroup({ name: newName });
-    setIsEditModal(false);
-  };
 
   return (
     <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-900 px-4" showsVerticalScrollIndicator={false}>
@@ -54,9 +84,9 @@ export function GroupDetail_SettingsTemplate({
           colors={['#818cf8', '#c084fc']}
           className="w-16 h-16 rounded-2xl justify-center items-center"
         >
-          <MaterialCommunityIcons name="airplane" size={32} color="white" />
+          <MaterialCommunityIcons name="account-group" size={32} color="white" />
         </LinearGradient>
-        <View className="ml-4">
+        <View className="ml-4 flex-1">
           <Text className="text-xl font-extrabold text-slate-900 dark:text-white">
             {groupData?.name || "Group Name"}
           </Text>
@@ -66,15 +96,15 @@ export function GroupDetail_SettingsTemplate({
         </View>
       </View>
 
-      <TouchableOpacity 
-        className="bg-slate-100 dark:bg-slate-800 py-3 rounded-xl items-center mb-6"
-        onPress={() => {
-          setNewName(groupData?.name || "");
-          setIsEditModal(true);
-        }}
-      >
-        <Text className="text-slate-800 dark:text-slate-200 font-bold text-sm">{t.group_settings.edit_group}</Text>
-      </TouchableOpacity>
+      {/* Edit Button */}
+      {canEdit && (
+        <TouchableOpacity 
+            className="bg-slate-100 dark:bg-slate-800 py-3 rounded-xl items-center mb-6"
+            onPress={onOpenEdit}
+        >
+            <Text className="text-slate-800 dark:text-slate-200 font-bold text-sm">{t.group_settings.edit_group}</Text>
+        </TouchableOpacity>
+      )}
 
       {/* 2. Members Section */}
       <View className="flex-row justify-between items-center mb-3">
@@ -84,7 +114,7 @@ export function GroupDetail_SettingsTemplate({
         </TouchableOpacity>
       </View>
 
-      <View className="bg-white dark:bg-slate-800 rounded-3xl px-4 shadow-sm">
+      <View className="bg-white dark:bg-slate-800 rounded-3xl px-4 shadow-sm mb-6">
         {members?.map((member, index) => (
           <View key={member.user.id} className={`flex-row items-center py-3.5 ${index !== 0 ? 'border-t border-slate-100 dark:border-slate-700' : ''}`}>
             <View className={`w-10 h-10 rounded-full justify-center items-center ${member.role === 'owner' ? 'bg-sky-500' : 'bg-pink-400'}`}>
@@ -98,8 +128,42 @@ export function GroupDetail_SettingsTemplate({
         ))}
       </View>
 
-      {/* 3. Settings Menu Section */}
-      <View className="bg-white dark:bg-slate-800 rounded-3xl px-4 mt-6 shadow-sm">
+      {/* 3. Invite Section */}
+      {canEdit && (
+        <View className="bg-white dark:bg-slate-800 rounded-3xl px-4 py-4 mb-6 shadow-sm">
+            <Text className="text-slate-500 dark:text-slate-400 font-bold uppercase text-xs mb-3">
+                {t.group_settings.invite_members}
+            </Text>
+
+            {inviteLink ? (
+                <>
+                    <TouchableOpacity 
+                        className="flex-row items-center bg-slate-50 dark:bg-slate-700 p-3 rounded-xl mb-3"
+                        onPress={onCopyInvite}
+                    >
+                        <Text className="flex-1 text-blue-600 dark:text-blue-400 font-semibold" numberOfLines={1}>
+                            {inviteLink}
+                        </Text>
+                        <MaterialCommunityIcons name="content-copy" size={20} color="#3b82f6" />
+                    </TouchableOpacity>
+                    
+                    <TouchableOpacity onPress={onRegenerateInvite} className="items-center py-2">
+                        <Text className="text-red-500 font-bold text-xs">{t.group_settings.regenerate_invite}</Text>
+                    </TouchableOpacity>
+                </>
+            ) : (
+                <TouchableOpacity 
+                    className="bg-blue-500 py-3 rounded-xl items-center"
+                    onPress={onShowInvite}
+                >
+                    <Text className="text-white font-bold">{t.group_settings.create_invite}</Text>
+                </TouchableOpacity>
+            )}
+        </View>
+      )}
+
+      {/* 4. Settings Menu Section */}
+      <View className="bg-white dark:bg-slate-800 rounded-3xl px-4 mb-6 shadow-sm">
         <MenuRow 
           icon="bell-outline" 
           label={t.group_settings.notifications} 
@@ -128,13 +192,24 @@ export function GroupDetail_SettingsTemplate({
         />
       </View>
 
-      {/* 4. Dangerous Actions */}
-      <TouchableOpacity 
-        className="bg-red-50 dark:bg-red-900/20 mt-8 py-4 rounded-2xl items-center border border-red-100 dark:border-red-900/30"
-        onPress={onLeave}
-      >
-        <Text className="text-red-500 font-extrabold text-sm">{t.group_settings.leave_group}</Text>
-      </TouchableOpacity>
+      {/* 5. Dangerous Actions */}
+      <View className="mb-10">
+        <TouchableOpacity 
+            className="bg-red-50 dark:bg-red-900/20 py-4 rounded-2xl items-center border border-red-100 dark:border-red-900/30 mb-4"
+            onPress={onLeave}
+        >
+            <Text className="text-red-500 font-extrabold text-sm">{t.group_settings.leave_group}</Text>
+        </TouchableOpacity>
+
+        {canDelete && (
+             <TouchableOpacity 
+                className="bg-red-100 dark:bg-red-900/40 py-4 rounded-2xl items-center border border-red-200 dark:border-red-800"
+                onPress={onDeleteGroup}
+            >
+                <Text className="text-red-700 dark:text-red-400 font-extrabold text-sm">{t.group_settings.delete_group}</Text>
+            </TouchableOpacity>
+        )}
+      </View>
 
       {/* Modal Chỉnh sửa tên nhóm */}
       <Modal visible={isEditModal} transparent animationType="slide">
@@ -144,16 +219,20 @@ export function GroupDetail_SettingsTemplate({
             <TextInput
               className="bg-slate-100 dark:bg-slate-700 rounded-xl p-4 text-base text-slate-900 dark:text-white mb-6"
               value={newName}
-              onChangeText={setNewName}
+              onChangeText={onChangeName}
               placeholder="Enter new group name"
               placeholderTextColor="#94a3b8"
             />
             <View className="flex-row justify-end items-center gap-5">
-              <TouchableOpacity onPress={() => setIsEditModal(false)}>
-                <Text className="text-slate-500 dark:text-slate-400 font-bold">{t.settings.cancel}</Text>
+              <TouchableOpacity onPress={onCloseEdit}>
+                <Text className="text-slate-500 dark:text-slate-400 font-bold">{t.group_settings.cancel}</Text>
               </TouchableOpacity>
-              <TouchableOpacity onPress={handleSaveName} className="bg-blue-500 px-5 py-3 rounded-xl">
-                <Text className="text-white font-bold">{t.settings.save_changes}</Text>
+              <TouchableOpacity onPress={onSaveName} disabled={saving} className="bg-blue-500 px-5 py-3 rounded-xl min-w-[80px] items-center">
+                {saving ? (
+                    <ActivityIndicator color="white" size="small" />
+                ) : (
+                    <Text className="text-white font-bold">{t.group_settings.save}</Text>
+                )}
               </TouchableOpacity>
             </View>
           </View>

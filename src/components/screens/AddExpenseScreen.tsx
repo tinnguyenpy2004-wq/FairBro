@@ -1,28 +1,15 @@
 import React, { useState, useCallback } from "react";
-import {
-  ActivityIndicator,
-  View,
-  StyleSheet,
-  Alert,
-} from "react-native";
-import {
-  useNavigation,
-  useRoute,
-  useFocusEffect,
-} from "@react-navigation/native";
-
+import {ActivityIndicator,View,StyleSheet,Alert,} from "react-native";
+import {useNavigation,useRoute,useFocusEffect,} from "@react-navigation/native";
 import { GroupDetailTemplate } from "../templates/GroupDetailTemplate";
 import { GroupDetail_SettingScreen } from "./GroupDetail_SettingScreen";
 import { AddExpenseTemplate } from "../templates/AddExpenseTemplate";
+import {getGroupDetailApi, GroupDetailResponse,} from "@/services/api/group.api";
+import { Transaction, TransactionPayload } from "@/domain/models/Expense";
+import { createTransactionApi, getTransactionsApi } from "@/services/api/expense.api";
+import { Category } from "@/domain/models/Category";
+import { getCategoriesApi } from "@/services/api/category";
 
-import {
-  ApiTransaction,
-  getGroupDetailApi,
-  createTransactionApi,
-  GroupDetailResponse,
-  getTransactionsApi,
-} from "@/services/api/group.api";
-import { Transaction, TransactionPayload } from "@/domain/models/Group";
 
 
 export default function AddExpenseScreen() {
@@ -34,18 +21,23 @@ export default function AddExpenseScreen() {
   const [data, setData] = useState<GroupDetailResponse | null>(null);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
+  const [categories, setCategories] = useState<Category[]>([]);
+
+  /* ================= FETCH ================= */
 
   const fetchAllData = async () => {
     try {
       setLoading(true);
 
-      const [groupRes, transRes] = await Promise.all([
+      const [groupRes, transRes, categoryRes] = await Promise.all([
         getGroupDetailApi(groupId),
         getTransactionsApi(groupId, 1, 20),
+        getCategoriesApi(),            // ✅
       ]);
 
       setData(groupRes);
-      setTransactions(transRes.transactions); 
+      setTransactions(transRes.transactions);
+      setCategories(categoryRes);
     } catch (err) {
       Alert.alert("Lỗi", "Không thể tải dữ liệu nhóm");
     } finally {
@@ -53,13 +45,13 @@ export default function AddExpenseScreen() {
     }
   };
 
-
-
   useFocusEffect(
     useCallback(() => {
       fetchAllData();
     }, [groupId])
   );
+
+  /* ================= ADD TRANSACTION ================= */
 
   const handleAddTransaction = async (payload: TransactionPayload) => {
     if (!data?.group.id) return;
@@ -79,13 +71,17 @@ export default function AddExpenseScreen() {
     }
   };
 
-  if (loading) {
+  /* ================= LOADING ================= */
+
+  if (loading || !data) {
     return (
       <View style={styles.loadingCenter}>
         <ActivityIndicator size="large" />
       </View>
     );
   }
+
+  /* ================= UI ================= */
 
   return (
     <GroupDetailTemplate
@@ -96,9 +92,11 @@ export default function AddExpenseScreen() {
     >
       {tab === "expense" && (
         <AddExpenseTemplate
+          groupId={data.group.id}
           expenses={transactions}
           members={data?.members || []}
           currency={data?.group.currency || "VND"}
+          categories={categories}
           onAddTransaction={handleAddTransaction}
         />
       )}
@@ -107,13 +105,13 @@ export default function AddExpenseScreen() {
         <GroupDetail_SettingScreen
           groupData={data?.group}
           members={data?.members}
+          onRefresh={fetchAllData}  
         />
       )}
     </GroupDetailTemplate>
   );
 }
 
-/* ================= STYLE ================= */
 
 const styles = StyleSheet.create({
   loadingCenter: {
