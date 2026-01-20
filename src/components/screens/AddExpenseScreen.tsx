@@ -1,20 +1,34 @@
 import React, { useState, useCallback, useEffect } from "react";
-import {ActivityIndicator,View,StyleSheet,Alert, Modal, TouchableOpacity,} from "react-native";
-import {useNavigation,useRoute,useFocusEffect,} from "@react-navigation/native";
+import {
+  ActivityIndicator,
+  View,
+  StyleSheet,
+  Modal,
+  TouchableOpacity,
+} from "react-native";
+import Toast from "react-native-toast-message";
+import {
+  useNavigation,
+  useRoute,
+  useFocusEffect,
+} from "@react-navigation/native";
 import { GroupDetailTemplate } from "../templates/GroupDetailTemplate";
 import { GroupDetail_SettingScreen } from "./GroupDetail_SettingScreen";
 import { AddExpenseTemplate } from "../templates/AddExpenseTemplate";
-import {getGroupDetailApi, GroupDetailResponse,} from "@/services/api/group.api";
+import {
+  getGroupDetailApi,
+  GroupDetailResponse,
+} from "@/services/api/group.api";
 import { Transaction, TransactionPayload } from "@/domain/models/Expense";
-import { createTransactionApi, getTransactionsApi } from "@/services/api/expense.api";
+import {
+  createTransactionApi,
+  getTransactionsApi,
+} from "@/services/api/expense.api";
 import { Category } from "@/domain/models/Category";
 import { getCategoriesApi } from "@/services/api/category";
 import { GroupBalanceScreen } from "./GroupBalanceScreen";
-import * as ImagePicker from 'expo-image-picker';
+import * as ImagePicker from "expo-image-picker";
 import { Image } from "react-native";
-
-
-
 
 export default function AddExpenseScreen() {
   const navigation = useNavigation<any>();
@@ -28,7 +42,6 @@ export default function AddExpenseScreen() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [images, setImages] = useState<ImagePicker.ImagePickerAsset[]>([]);
   const [previewUri, setPreviewUri] = useState<string | null>(null);
-  
 
   /* ================= FETCH ================= */
 
@@ -39,14 +52,18 @@ export default function AddExpenseScreen() {
       const [groupRes, transRes, categoryRes] = await Promise.all([
         getGroupDetailApi(groupId),
         getTransactionsApi(groupId, 1, 20),
-        getCategoriesApi(),            
+        getCategoriesApi(),
       ]);
 
       setData(groupRes);
       setTransactions(transRes.transactions);
       setCategories(categoryRes);
     } catch (err) {
-      Alert.alert("Lỗi", "Không thể tải dữ liệu nhóm");
+      Toast.show({
+        type: "error",
+        text1: "Lỗi",
+        text2: "Không thể tải dữ liệu nhóm",
+      });
     } finally {
       setLoading(false);
     }
@@ -55,7 +72,7 @@ export default function AddExpenseScreen() {
   useFocusEffect(
     useCallback(() => {
       fetchAllData();
-    }, [groupId])
+    }, [groupId]),
   );
 
   /* ================= ADD TRANSACTION ================= */
@@ -65,45 +82,49 @@ export default function AddExpenseScreen() {
 
     try {
       await createTransactionApi(data.group.id, payload);
-      Alert.alert("Thành công", "Khoản chi đã được lưu!");
+      Toast.show({
+        type: "success",
+        text1: "Thành công",
+        text2: "Khoản chi đã được lưu!",
+      });
       fetchAllData();
     } catch (err: any) {
-      Alert.alert(
-        "Lỗi",
-        err?.response?.data?.message ||
+      Toast.show({
+        type: "error",
+        text1: "Lỗi",
+        text2:
+          err?.response?.data?.message ||
           err?.response?.data?.detail?.[0]?.msg ||
-          "Lỗi tạo chi tiêu"
-      );
+          "Lỗi tạo chi tiêu",
+      });
       throw err;
     }
   };
 
-
-    useEffect(() => {
-      (async () => {
-        const { status } =
-          await ImagePicker.requestMediaLibraryPermissionsAsync();
-        if (status !== 'granted') {
-          Alert.alert('Cần quyền truy cập ảnh');
-        }
-      })();
-    }, []);
-
-    const pickImage = async () => {
-      const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ImagePicker.MediaTypeOptions.Images,
-        allowsMultipleSelection: true,
-        quality: 0.7,
-      });
-
-      if (!result.canceled) {
-        setImages(prev => [...prev, ...result.assets]);
+  useEffect(() => {
+    (async () => {
+      const { status } =
+        await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (status !== "granted") {
+        Toast.show({ type: "error", text1: "Cần quyền truy cập ảnh" });
       }
-    };
-  const removeImage = (uri: string) => {
-    setImages(prev => prev.filter(img => img.uri !== uri));
+    })();
+  }, []);
+
+  const pickImage = async () => {
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      allowsMultipleSelection: true,
+      quality: 0.7,
+    });
+
+    if (!result.canceled) {
+      setImages((prev) => [...prev, ...result.assets]);
+    }
   };
-    
+  const removeImage = (uri: string) => {
+    setImages((prev) => prev.filter((img) => img.uri !== uri));
+  };
 
   /* ================= LOADING ================= */
 
@@ -138,45 +159,42 @@ export default function AddExpenseScreen() {
           onRemoveImage={removeImage}
         />
       )}
-       <Modal
-      visible={!!previewUri}
-      transparent
-      animationType="fade"
-    >
-      <TouchableOpacity
-        style={{
-          flex: 1,
-          backgroundColor: 'rgba(0,0,0,0.9)',
-          justifyContent: 'center',
-          alignItems: 'center',
-        }}
-        onPress={() => setPreviewUri(null)}
-      >
-        <Image
-          source={{ uri: previewUri! }}
+      <Modal visible={!!previewUri} transparent animationType="fade">
+        <TouchableOpacity
           style={{
-            width: '90%',
-            height: '70%',
-            resizeMode: 'contain',
+            flex: 1,
+            backgroundColor: "rgba(0,0,0,0.9)",
+            justifyContent: "center",
+            alignItems: "center",
           }}
-        />
-      </TouchableOpacity>
-    </Modal>
+          onPress={() => setPreviewUri(null)}
+        >
+          <Image
+            source={{ uri: previewUri! }}
+            style={{
+              width: "90%",
+              height: "70%",
+              resizeMode: "contain",
+            }}
+          />
+        </TouchableOpacity>
+      </Modal>
       {tab === "balance" && (
-         <GroupBalanceScreen route={{ params: { groupId: data.group.id, members: data.members } }} />
+        <GroupBalanceScreen
+          route={{ params: { groupId: data.group.id, members: data.members } }}
+        />
       )}
 
       {tab === "setting" && (
         <GroupDetail_SettingScreen
           groupData={data?.group}
           members={data?.members}
-          onRefresh={fetchAllData}  
+          onRefresh={fetchAllData}
         />
       )}
     </GroupDetailTemplate>
   );
 }
-
 
 const styles = StyleSheet.create({
   loadingCenter: {

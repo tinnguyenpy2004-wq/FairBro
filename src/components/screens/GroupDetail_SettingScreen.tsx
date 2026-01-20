@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Alert } from "react-native";
+import Toast from "react-native-toast-message";
 import { GroupDetail_SettingsTemplate } from "../templates/GroupDetail_SettingsTemplate";
 import {
   GroupInfo,
@@ -42,7 +43,6 @@ export function GroupDetail_SettingScreen({
 
   const groupId = route.params?.groupId || groupData?.id;
 
-
   // ===== HANDLERS =====
   const handleSaveName = async () => {
     if (!groupData?.id || newName.trim() === "") return;
@@ -50,87 +50,100 @@ export function GroupDetail_SettingScreen({
     try {
       setSaving(true);
       await updateGroupApi(groupData.id, { name: newName.trim() });
-      Alert.alert("Thành công", "Tên nhóm đã được cập nhật");
+      Toast.show({
+        type: "success",
+        text1: "Thành công",
+        text2: "Tên nhóm đã được cập nhật",
+      });
       setIsEditModal(false);
       onRefresh?.();
     } catch (err: any) {
-      Alert.alert("Lỗi", err?.response?.data?.message || "Cập nhật thất bại");
+      Toast.show({
+        type: "error",
+        text1: "Lỗi",
+        text2: err?.response?.data?.message || "Cập nhật thất bại",
+      });
     } finally {
       setSaving(false);
     }
   };
 
   const handleLeaveGroup = () => {
-    Alert.alert(
-      "Rời nhóm",
-      "Bạn có chắc chắn muốn rời khỏi nhóm?",
-      [
-        { text: "Hủy", style: "cancel" },
-        { text: "Rời nhóm", style: "destructive" },
-      ]
-    );
+    Alert.alert("Rời nhóm", "Bạn có chắc chắn muốn rời khỏi nhóm?", [
+      { text: "Hủy", style: "cancel" },
+      { text: "Rời nhóm", style: "destructive" },
+    ]);
   };
 
+  const handleShowInvite = async () => {
+    try {
+      setLoadingInvite(true);
+      const res = await createGroupInviteApi(groupData!.id);
+      setInviteLink(res.invite_link);
+    } catch {
+      Toast.show({
+        type: "error",
+        text1: "Lỗi",
+        text2: "Không tạo được link mời",
+      });
+    } finally {
+      setLoadingInvite(false);
+    }
+  };
 
+  const handleRegenerateInvite = async () => {
+    try {
+      setLoadingInvite(true);
+      const res = await regenerateInviteApi(groupData!.id);
+      setInviteLink(res.invite_link);
+    } catch {
+      Toast.show({
+        type: "error",
+        text1: "Lỗi",
+        text2: "Không regenerate được link",
+      });
+    } finally {
+      setLoadingInvite(false);
+    }
+  };
 
-const handleShowInvite = async () => {
-  try {
-    setLoadingInvite(true);
-    const res = await createGroupInviteApi(groupData!.id);
-    setInviteLink(res.invite_link);
-  } catch {
-    Alert.alert("Lỗi", "Không tạo được link mời");
-  } finally {
-    setLoadingInvite(false);
-  }
-};
+  const handleCopyInvite = async () => {
+    if (!inviteLink) return;
+    await Clipboard.setStringAsync(inviteLink);
+    Toast.show({
+      type: "success",
+      text1: "Đã sao chép",
+      text2: "Link mời đã được copy",
+    });
+  };
+  const handleDeleteGroup = () => {
+    if (!groupId) return;
 
-const handleRegenerateInvite = async () => {
-  try {
-    setLoadingInvite(true);
-    const res = await regenerateInviteApi(groupData!.id);
-    setInviteLink(res.invite_link);
-  } catch {
-    Alert.alert("Lỗi", "Không regenerate được link");
-  } finally {
-    setLoadingInvite(false);
-  }
-};
+    Alert.alert(
+      "Xóa nhóm",
+      "Nhóm sẽ bị xóa vĩnh viễn. Hành động này không thể hoàn tác.",
+      [
+        { text: "Hủy", style: "cancel" },
+        {
+          text: "Xóa nhóm",
+          style: "destructive",
+          onPress: async () => {
+            try {
+              await deleteGroupApi(groupId);
 
-const handleCopyInvite = async () => {
-  if (!inviteLink) return;
-  await Clipboard.setStringAsync(inviteLink);
-  Alert.alert("Đã sao chép", "Link mời đã được copy");
-};
-const handleDeleteGroup = () => {
-  if (!groupId) return;
-
-  Alert.alert(
-    "Xóa nhóm",
-    "Nhóm sẽ bị xóa vĩnh viễn. Hành động này không thể hoàn tác.",
-    [
-      { text: "Hủy", style: "cancel" },
-      {
-        text: "Xóa nhóm",
-        style: "destructive",
-        onPress: async () => {
-          try {
-            await deleteGroupApi(groupId);
-
-            navigation.goBack();
-          } catch (e: any) {
-            Alert.alert(
-              "Không thể xóa nhóm",
-              e?.response?.data?.message || "Có lỗi xảy ra"
-            );
-          }
+              navigation.goBack();
+            } catch (e: any) {
+              Toast.show({
+                type: "error",
+                text1: "Không thể xóa nhóm",
+                text2: e?.response?.data?.message || "Có lỗi xảy ra",
+              });
+            }
+          },
         },
-      },
-    ]
-  );
-};
-
-
+      ],
+    );
+  };
 
   return (
     <GroupDetail_SettingsTemplate
