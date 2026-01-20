@@ -103,6 +103,16 @@ export const translations = {
       filter_by_group: "Lọc theo nhóm",
       uploaded_by: "Đăng bởi",
     },
+    upload: {
+      permission_denied: "Quyền bị từ chối",
+      permission_request: "Cần quyền truy cập thư viện ảnh để thêm hóa đơn.",
+      add_image: "Thêm ảnh",
+      delete_confirm: "Xóa ảnh?",
+      delete_desc: "Bạn có chắc muốn xóa ảnh này?",
+      cancel: "Hủy",
+      delete: "Xóa",
+      success: "Tải ảnh lên thành công",
+    },
     common: {
       guest: "Khách",
       not_logged_in: "Chưa đăng nhập",

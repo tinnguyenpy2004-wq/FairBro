@@ -281,44 +281,42 @@ export function AddExpenseTemplate({
                   }
                 </Text>
               )}
-              {/* ===== IMAGE PICKER (GIỮ UI) ===== */}
-              <Text style={styles.label}>Hóa đơn / Ảnh</Text>
+              {/* ===== IMAGE PICKER ===== */}
+              <Text style={[styles.label, {color: color.text}]}>{t.group_detail.receipt_image || "Hóa đơn / Ảnh"}</Text>
               <View style={styles.imageRow}>
-  {/* ADD IMAGE */}
-  <TouchableOpacity style={styles.imagePicker} onPress={onPickImage}>
-    <MaterialCommunityIcons name="camera-plus" size={26} color="#64748B" />
-    <Text style={styles.imageText}>Thêm ảnh</Text>
-  </TouchableOpacity>
+                  <TouchableOpacity style={[styles.imagePicker, {backgroundColor: color.input, borderColor: color.border}]} onPress={onPickImage}>
+                    <MaterialCommunityIcons name="camera-plus" size={26} color={color.subText} />
+                    <Text style={[styles.imageText, {color: color.subText}]}>{t.upload?.add_image || "Thêm ảnh"}</Text>
+                  </TouchableOpacity>
 
-  {images.map((img) => (
-    <View key={img.uri} style={styles.imageWrapper}>
-      <TouchableOpacity onPress={() => onPreviewImage(img.uri)}>
-        <Image source={{ uri: img.uri }} style={styles.imagePreview} />
-      </TouchableOpacity>
+                  {images.map((img) => (
+                    <View key={img.uri} style={styles.imageWrapper}>
+                      <TouchableOpacity onPress={() => onPreviewImage(img.uri)}>
+                        <Image source={{ uri: img.uri }} style={styles.imagePreview} />
+                      </TouchableOpacity>
 
-      {/* REMOVE */}
-      <TouchableOpacity
-        style={styles.removeBtn}
-        onPress={() =>
-          Alert.alert(
-            "Xóa ảnh?",
-            "Bạn có chắc muốn xóa ảnh này?",
-            [
-              { text: "Hủy", style: "cancel" },
-              { text: "Xóa", style: "destructive", onPress: () => onRemoveImage(img.uri) },
-            ]
-          )
-        }
-      >
-        <MaterialCommunityIcons
-          name="close-circle"
-          size={20}
-          color="#ef4444"
-        />
-      </TouchableOpacity>
-    </View>
-  ))}
-</View>
+                      <TouchableOpacity
+                        style={[styles.removeBtn, {backgroundColor: color.card}]}
+                        onPress={() =>
+                          Alert.alert(
+                            t.upload?.delete_confirm || "Xóa ảnh?",
+                            t.upload?.delete_desc || "Bạn chắc chắn?",
+                            [
+                              { text: t.upload?.cancel || "Hủy", style: "cancel" },
+                              { text: t.upload?.delete || "Xóa", style: "destructive", onPress: () => onRemoveImage(img.uri) },
+                            ]
+                          )
+                        }
+                      >
+                        <MaterialCommunityIcons
+                          name="close-circle"
+                          size={24}
+                          color="#ef4444"
+                        />
+                      </TouchableOpacity>
+                    </View>
+                  ))}
+              </View>
 
               <View
                 style={[

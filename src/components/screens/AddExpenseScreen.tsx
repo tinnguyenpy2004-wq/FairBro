@@ -7,67 +7,35 @@ import { AddExpenseTemplate } from "../templates/AddExpenseTemplate";
 import {getGroupDetailApi, GroupDetailResponse,} from "@/services/api/group.api";
 import { Transaction, TransactionPayload } from "@/domain/models/Expense";
 import { createTransactionApi, getTransactionsApi } from "@/services/api/expense.api";
+import { uploadTransactionAttachmentsApi } from "@/services/api/upload.api";
 import { Category } from "@/domain/models/Category";
-import { getCategoriesApi } from "@/services/api/category";
-import { GroupBalanceScreen } from "./GroupBalanceScreen";
-import * as ImagePicker from 'expo-image-picker';
-import { Image } from "react-native";
+// ... imports
 
-
-
-
-export default function AddExpenseScreen() {
-  const navigation = useNavigation<any>();
-  const route = useRoute<any>();
-  const { groupId } = route.params;
-
-  const [tab, setTab] = useState<"expense" | "balance" | "setting">("expense");
-  const [data, setData] = useState<GroupDetailResponse | null>(null);
-  const [transactions, setTransactions] = useState<Transaction[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [images, setImages] = useState<ImagePicker.ImagePickerAsset[]>([]);
-  const [previewUri, setPreviewUri] = useState<string | null>(null);
-  
-
-  /* ================= FETCH ================= */
-
-  const fetchAllData = async () => {
-    try {
-      setLoading(true);
-
-      const [groupRes, transRes, categoryRes] = await Promise.all([
-        getGroupDetailApi(groupId),
-        getTransactionsApi(groupId, 1, 20),
-        getCategoriesApi(),            
-      ]);
-
-      setData(groupRes);
-      setTransactions(transRes.transactions);
-      setCategories(categoryRes);
-    } catch (err) {
-      Alert.alert("Lỗi", "Không thể tải dữ liệu nhóm");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useFocusEffect(
-    useCallback(() => {
-      fetchAllData();
-    }, [groupId])
-  );
-
+// ... inside AddExpenseScreen
   /* ================= ADD TRANSACTION ================= */
 
   const handleAddTransaction = async (payload: TransactionPayload) => {
     if (!data?.group.id) return;
 
     try {
-      await createTransactionApi(data.group.id, payload);
+      // 1. Create Transaction
+      const res = await createTransactionApi(data.group.id, payload);
+      
+      // 2. Upload Images (if any)
+      if (images.length > 0 && res.id) {
+          const files = images.map((img, index) => ({
+              uri: img.uri,
+              name: img.fileName || `receipt_${Date.now()}_${index}.jpg`,
+              type: img.mimeType || 'image/jpeg',
+          }));
+          await uploadTransactionAttachmentsApi(data.group.id, res.id, files);
+      }
+
       Alert.alert("Thành công", "Khoản chi đã được lưu!");
+      setImages([]); // Clear images
       fetchAllData();
     } catch (err: any) {
+      console.error(err);
       Alert.alert(
         "Lỗi",
         err?.response?.data?.message ||
