@@ -96,6 +96,13 @@ export const translations = {
       owes: "nợ",
       you: "Bạn",
     },
+    gallery: {
+      title: "Kho ảnh",
+      all_groups: "Tất cả",
+      group_label: "Nhóm",
+      filter_by_group: "Lọc theo nhóm",
+      uploaded_by: "Đăng bởi",
+    },
     common: {
       guest: "Khách",
       not_logged_in: "Chưa đăng nhập",
@@ -197,6 +204,13 @@ export const translations = {
       no_debt: "No debts.",
       owes: "owes",
       you: "You",
+    },
+    gallery: {
+      title: "Gallery",
+      all_groups: "All",
+      group_label: "Group",
+      filter_by_group: "Filter by Group",
+      uploaded_by: "Uploaded by",
     },
     common: {
       guest: "Guest",
