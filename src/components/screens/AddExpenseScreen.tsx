@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useEffect } from "react";
-import {ActivityIndicator,View,StyleSheet,Alert, Modal, TouchableOpacity,} from "react-native";
+import {ActivityIndicator,View,StyleSheet,Alert, Modal, TouchableOpacity, Image} from "react-native";
 import {useNavigation,useRoute,useFocusEffect,} from "@react-navigation/native";
 import { GroupDetailTemplate } from "../templates/GroupDetailTemplate";
 import { GroupDetail_SettingScreen } from "./GroupDetail_SettingScreen";
@@ -9,9 +9,52 @@ import { Transaction, TransactionPayload } from "@/domain/models/Expense";
 import { createTransactionApi, getTransactionsApi } from "@/services/api/expense.api";
 import { uploadTransactionAttachmentsApi } from "@/services/api/upload.api";
 import { Category } from "@/domain/models/Category";
-// ... imports
+import { getCategoriesApi } from "@/services/api/category";
+import { GroupBalanceScreen } from "./GroupBalanceScreen";
+import * as ImagePicker from 'expo-image-picker';
 
-// ... inside AddExpenseScreen
+export default function AddExpenseScreen() {
+  const navigation = useNavigation<any>();
+  const route = useRoute<any>();
+  const { groupId } = route.params;
+
+  const [tab, setTab] = useState<"expense" | "balance" | "setting">("expense");
+  const [data, setData] = useState<GroupDetailResponse | null>(null);
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [images, setImages] = useState<ImagePicker.ImagePickerAsset[]>([]);
+  const [previewUri, setPreviewUri] = useState<string | null>(null);
+  
+
+  /* ================= FETCH ================= */
+
+  const fetchAllData = async () => {
+    try {
+      setLoading(true);
+
+      const [groupRes, transRes, categoryRes] = await Promise.all([
+        getGroupDetailApi(groupId),
+        getTransactionsApi(groupId, 1, 20),
+        getCategoriesApi(),            
+      ]);
+
+      setData(groupRes);
+      setTransactions(transRes.transactions);
+      setCategories(categoryRes);
+    } catch (err) {
+      Alert.alert("Lỗi", "Không thể tải dữ liệu nhóm");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useFocusEffect(
+    useCallback(() => {
+      fetchAllData();
+    }, [groupId])
+  );
+
   /* ================= ADD TRANSACTION ================= */
 
   const handleAddTransaction = async (payload: TransactionPayload) => {
