@@ -1,5 +1,11 @@
 import React from "react";
-import { View, ScrollView, ActivityIndicator, TouchableOpacity, Image } from "react-native";
+import {
+  View,
+  ScrollView,
+  ActivityIndicator,
+  TouchableOpacity,
+  Image,
+} from "react-native";
 import { Text } from "@/components/atoms/Text/Text";
 import { useGroupBalance } from "@/viewmodels/useGroupBalance";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
@@ -11,8 +17,8 @@ import { useAuthStore } from "@/services/store/auth.store";
 
 export function GroupBalanceScreen({ route }: any) {
   const groupId = route.params?.groupId;
-  const members = route.params?.members as GroupMember[] || [];
-  
+  const members = (route.params?.members as GroupMember[]) || [];
+
   const navigation = useNavigation<any>();
   const { loading, summary, memberBalances } = useGroupBalance(groupId, members);
   const user = useAuthStore(state => state.user);
@@ -42,11 +48,10 @@ export function GroupBalanceScreen({ route }: any) {
 
   // Member List is now GLOBAL NET BALANCE
   return (
-    <ScrollView 
-        className="flex-1 bg-slate-50 dark:bg-slate-900 px-4 pt-4"
-        contentContainerStyle={{ paddingBottom: 100 }}
+    <ScrollView
+      className="flex-1 bg-slate-50 dark:bg-slate-900 px-4 pt-4"
+      contentContainerStyle={{ paddingBottom: 100 }}
     >
-      
       {/* 1. PERSONAL BALANCE CARD */}
       <View className="bg-white dark:bg-slate-800 rounded-2xl p-5 shadow-sm border border-slate-100 dark:border-slate-700 mb-6">
         <View className="flex-row justify-between items-start mb-1">
@@ -56,26 +61,33 @@ export function GroupBalanceScreen({ route }: any) {
              </View>
         </View>
 
-        <Text className={`text-4xl font-extrabold mb-4 ${isPositive ? 'text-teal-500' : 'text-rose-500'}`}>
-           {isPositive ? "+" : "-"} {absAmount} <Text className="text-xl text-slate-400 font-normal">đ</Text>
+        <Text
+          className={`text-4xl font-extrabold mb-4 ${isPositive ? "text-teal-500" : "text-rose-500"}`}
+        >
+          {isPositive ? "+" : "-"} {absAmount}{" "}
+          <Text className="text-xl text-slate-400 font-normal">đ</Text>
         </Text>
 
         {/* Info Box */}
-        <View className={`rounded-xl p-3 flex-row items-center mb-4 ${isPositive ? 'bg-teal-50 dark:bg-teal-500/10' : 'bg-rose-50 dark:bg-rose-500/10'}`}>
-            <Ionicons 
-                name={isPositive ? "information-circle" : "alert-circle"} 
-                size={20} 
-                color={isPositive ? "#14B8A6" : "#F43F5E"} 
-            />
-            <Text className={`ml-2 flex-1 font-medium ${isPositive ? 'text-teal-700 dark:text-teal-400' : 'text-rose-700 dark:text-rose-400'}`}>
-                {infoText}
-            </Text>
+        <View
+          className={`rounded-xl p-3 flex-row items-center mb-4 ${isPositive ? "bg-teal-50 dark:bg-teal-500/10" : "bg-rose-50 dark:bg-rose-500/10"}`}
+        >
+          <Ionicons
+            name={isPositive ? "information-circle" : "alert-circle"}
+            size={20}
+            color={isPositive ? "#14B8A6" : "#F43F5E"}
+          />
+          <Text
+            className={`ml-2 flex-1 font-medium ${isPositive ? "text-teal-700 dark:text-teal-400" : "text-rose-700 dark:text-rose-400"}`}
+          >
+            {infoText}
+          </Text>
         </View>
 
         {/* Detail Button */}
-        <TouchableOpacity 
-            onPress={() => navigation.navigate("DebtDetail", { groupId })}
-            className="flex-row justify-center items-center py-3 border border-slate-200 dark:border-slate-600 rounded-xl"
+        <TouchableOpacity
+          onPress={() => navigation.navigate("DebtDetail", { groupId })}
+          className="flex-row justify-center items-center py-3 border border-slate-200 dark:border-slate-600 rounded-xl"
         >
             <MaterialCommunityIcons name="text-box-search-outline" size={20} color="#3B82F6" />
             <Text className="text-blue-500 font-bold ml-2">{t.balance.details}</Text>
@@ -87,10 +99,10 @@ export function GroupBalanceScreen({ route }: any) {
 
       <View className="gap-3">
         {memberBalances.map((item, index) => {
-            const balance = item.amount;
-            const isReceiving = balance >= 0;
-            const amountStr = Math.abs(balance).toLocaleString("vi-VN");
-            const isMe = item.user.id === user?.id;
+          const balance = item.amount;
+          const isReceiving = balance >= 0;
+          const amountStr = Math.abs(balance).toLocaleString("vi-VN");
+          const isMe = item.user.id === user?.id;
 
             return (
                 <View key={index} className="bg-white dark:bg-slate-800 p-4 rounded-xl flex-row items-center border border-slate-100 dark:border-slate-700 shadow-sm">

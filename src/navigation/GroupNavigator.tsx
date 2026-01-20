@@ -18,6 +18,7 @@ import SettingsScreen from "@/components/screens/SettingsScreen";
 import { CreateGroupScreen } from "@/components/screens/CreateGroupScreen";
 import { DebtDetailScreen } from "@/components/screens/DebtDetailScreen";
 import BalanceScreen from "@/components/screens/BalanceScreen";
+import GlobalReceiptsScreen from "@/components/screens/GlobalReceiptsScreen";
 
 const Tab = createBottomTabNavigator();
 
@@ -164,12 +165,13 @@ export default function GroupNavigator() {
 
       <Tab.Screen
         name="Expenses"
-        component={DebtDetailScreen}
+        component={GlobalReceiptsScreen}
         options={{
-          tabBarLabel: t.navigation.expenses,
+          headerShown: false,
+          tabBarLabel: t.gallery?.title || "Kho ảnh",
           tabBarIcon: ({ focused, color }) => (
             <Ionicons
-              name={focused ? "receipt" : "receipt-outline"}
+              name={focused ? "images" : "images-outline"}
               size={24}
               color={color}
             />

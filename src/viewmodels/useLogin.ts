@@ -1,6 +1,6 @@
 // src/viewmodels/useLogin.ts
 import { useState } from "react";
-import { Alert } from "react-native";
+import Toast from "react-native-toast-message";
 import { useNavigation } from "@react-navigation/native";
 import { useAuthStore } from "@/services/store/auth.store";
 
@@ -30,9 +30,9 @@ export function useLogin() {
       navigation.replace("Main");
     } catch (err: any) {
       const message = err?.message || "Email hoặc mật khẩu không đúng";
-      
+
       setError(message);
-      Alert.alert("Login failed", message);
+      Toast.show({ type: "error", text1: "Login failed", text2: message });
 
       console.warn("LOGIN FAILED:", message);
     } finally {
@@ -45,17 +45,20 @@ export function useLogin() {
       await loginAsGuestStore();
       navigation.replace("Main");
     } catch {
-      Alert.alert("Không thể đăng nhập với tư cách khách");
+      Toast.show({
+        type: "error",
+        text1: "Không thể đăng nhập với tư cách khách",
+      });
     }
   };
 
   const loginWithGoogle = () => {
     try {
-      // loginWithGoogleStore(); 
+      // loginWithGoogleStore();
       // Need to fix this if store doesn't have it, but for now just clear conflict
       navigation.replace("Main");
     } catch {
-      Alert.alert("Google Login failed");
+      Toast.show({ type: "error", text1: "Google Login failed" });
       console.warn("GOOGLE LOGIN FAILED");
     }
   };
@@ -71,9 +74,9 @@ export function useLogin() {
     loginAsGuest,
     loginWithGoogle,
     goToForgotPassword,
-    
+
     loginWithFacebook: () => {
-      Alert.alert("Coming soon");
+      Toast.show({ type: "info", text1: "Coming soon" });
     },
   };
 }

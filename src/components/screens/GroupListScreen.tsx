@@ -1,11 +1,7 @@
 // src/components/screens/GroupListScreen.tsx
 import { useState, useCallback } from "react";
-import {
-  View,
-  StyleSheet,
-  ActivityIndicator,
-  Alert,
-} from "react-native";
+import { View, StyleSheet, ActivityIndicator } from "react-native";
+import Toast from "react-native-toast-message";
 import { useFocusEffect } from "@react-navigation/native";
 
 import { GroupListTemplate } from "@/components/templates/GroupListTemplate";
@@ -26,7 +22,11 @@ export function GroupListScreen() {
       const data = await getGroups();
       setGroups(data);
     } catch (err: any) {
-      Alert.alert("Lỗi", "Không thể tải danh sách nhóm");
+      Toast.show({
+        type: "error",
+        text1: "Lỗi",
+        text2: "Không thể tải danh sách nhóm",
+      });
     } finally {
       setLoading(false);
     }
@@ -35,13 +35,17 @@ export function GroupListScreen() {
   useFocusEffect(
     useCallback(() => {
       loadGroups();
-    }, [])
+    }, []),
   );
 
   // 🔥 JOIN GROUP
   const handleJoinGroup = async () => {
     if (!inviteCode.trim()) {
-      Alert.alert("Lỗi", "Vui lòng nhập mã mời");
+      Toast.show({
+        type: "error",
+        text1: "Lỗi",
+        text2: "Vui lòng nhập mã mời",
+      });
       return;
     }
 
@@ -52,7 +56,11 @@ export function GroupListScreen() {
 
     try {
       await joinGroupByCodeApi(code);
-      Alert.alert("Thành công", "Bạn đã tham gia nhóm");
+      Toast.show({
+        type: "success",
+        text1: "Thành công",
+        text2: "Bạn đã tham gia nhóm",
+      });
       setShowJoinModal(false);
       setInviteCode("");
       loadGroups();
@@ -74,7 +82,7 @@ export function GroupListScreen() {
           message = apiError?.message || message;
       }
 
-      Alert.alert("Lỗi", message);
+      Toast.show({ type: "error", text1: "Lỗi", text2: message });
     }
   };
 
@@ -102,4 +110,3 @@ export function GroupListScreen() {
     </View>
   );
 }
-

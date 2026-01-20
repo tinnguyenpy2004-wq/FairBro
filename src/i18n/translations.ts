@@ -96,10 +96,30 @@ export const translations = {
       owes: "nợ",
       you: "Bạn",
     },
+    gallery: {
+      title: "Kho ảnh",
+      all_groups: "Tất cả",
+      group_label: "Nhóm",
+      filter_by_group: "Lọc theo nhóm",
+      uploaded_by: "Đăng bởi",
+    },
+    upload: {
+      permission_denied: "Quyền bị từ chối",
+      permission_request: "Cần quyền truy cập thư viện ảnh để thêm hóa đơn.",
+      add_image: "Thêm ảnh",
+      delete_confirm: "Xóa ảnh?",
+      delete_desc: "Bạn có chắc muốn xóa ảnh này?",
+      cancel: "Hủy",
+      delete: "Xóa",
+      success: "Tải ảnh lên thành công",
+    },
     common: {
       guest: "Khách",
       not_logged_in: "Chưa đăng nhập",
+      enter_full_info: "Vui lòng nhập đầy đủ thông tin",
+      error: "Có lỗi xảy ra",
     },
+
   },
   en: {
     navigation: {
@@ -152,6 +172,7 @@ export const translations = {
       payer: "Payer",
       split_with: "Split with",
       people: "people",
+      receipt_image: "Receipt / Image", // Added
     },
     group_settings: {
       title: "Group Settings",
@@ -198,10 +219,30 @@ export const translations = {
       owes: "owes",
       you: "You",
     },
+    gallery: {
+      title: "Gallery",
+      all_groups: "All",
+      group_label: "Group",
+      filter_by_group: "Filter by Group",
+      uploaded_by: "Uploaded by",
+    },
+    upload: {
+      permission_denied: "Permission Denied",
+      permission_request: "Need permission to access gallery.",
+      add_image: "Add Image",
+      delete_confirm: "Delete Image?",
+      delete_desc: "Are you sure you want to delete this image?",
+      cancel: "Cancel",
+      delete: "Delete",
+      success: "Image uploaded successfully",
+    },
     common: {
       guest: "Guest",
       not_logged_in: "Not signed in",
-    }
+      enter_full_info: "Please enter full information",
+      error: "An error occurred",
+    },
+
   }
 };
 
