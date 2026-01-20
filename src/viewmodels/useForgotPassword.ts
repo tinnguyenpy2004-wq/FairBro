@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Alert } from "react-native";
+import Toast from "react-native-toast-message";
 import { useNavigation } from "@react-navigation/native";
 import { authApi } from "@/services/api/auth.api";
 
@@ -32,7 +32,11 @@ export function useForgotPassword() {
       // ✅ luôn success dù email tồn tại hay không
       setSuccess(true);
     } catch (err) {
-      Alert.alert("Lỗi", "Không thể gửi yêu cầu. Vui lòng thử lại.");
+      Toast.show({
+        type: "error",
+        text1: "Lỗi",
+        text2: "Không thể gửi yêu cầu. Vui lòng thử lại.",
+      });
     } finally {
       setLoading(false);
     }

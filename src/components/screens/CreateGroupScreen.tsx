@@ -1,16 +1,16 @@
 import { useState } from "react";
-import { Alert, useColorScheme } from "react-native";
-import { useNavigation} from "@react-navigation/native";
+import { useColorScheme } from "react-native";
+import Toast from "react-native-toast-message";
+import { useNavigation } from "@react-navigation/native";
 
 import { CreateGroupTemplate } from "@/components/templates/CreateGroupTemplate";
 import { createGroupApi } from "@/services/api/group.api";
 import { Colors } from "@/constants/Colors";
 import { CreateGroupPayload } from "@/domain/models/Group";
 
-
 export function CreateGroupScreen() {
   const navigation = useNavigation<any>();
-  const theme = useColorScheme() || 'light';
+  const theme = useColorScheme() || "light";
   const color = Colors[theme];
 
   const [loading, setLoading] = useState(false);
@@ -25,7 +25,11 @@ export function CreateGroupScreen() {
 
   const onSubmit = async () => {
     if (!form.name.trim()) {
-      Alert.alert("Lỗi", "Vui lòng nhập tên nhóm");
+      Toast.show({
+        type: "error",
+        text1: "Lỗi",
+        text2: "Vui lòng nhập tên nhóm",
+      });
       return;
     }
 
@@ -37,15 +41,20 @@ export function CreateGroupScreen() {
         budget: Number(form.budget),
       });
 
-      Alert.alert("Thành công", "Tạo nhóm thành công");
+      Toast.show({
+        type: "success",
+        text1: "Thành công",
+        text2: "Tạo nhóm thành công",
+      });
 
       // 🔥 quay về + reload
       navigation.goBack();
     } catch (err: any) {
-      Alert.alert(
-        "Lỗi",
-        err?.response?.data?.message || "Không thể tạo nhóm"
-      );
+      Toast.show({
+        type: "error",
+        text1: "Lỗi",
+        text2: err?.response?.data?.message || "Không thể tạo nhóm",
+      });
     } finally {
       setLoading(false);
     }
