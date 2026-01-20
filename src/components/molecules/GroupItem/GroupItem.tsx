@@ -51,17 +51,6 @@ export function GroupItem({ group, onPress }: Props) {
           </Text>
         </View>
 
-        {/* Balance */}
-        <View className="items-end">
-            <Text
-            className={`text-sm font-bold ${
-                positive ? "text-green-500 dark:text-green-400" : "text-red-500 dark:text-red-400"
-            }`}
-            >
-            {positive ? "+" : ""}
-            {(Number(group.your_balance) / 1000).toFixed(0)}k
-            </Text>
-        </View>
       </View>
     </TouchableOpacity>
   );

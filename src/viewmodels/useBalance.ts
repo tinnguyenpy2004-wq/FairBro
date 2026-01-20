@@ -1,31 +1,88 @@
+import { useState, useCallback } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
+import { getGlobalBalanceSummary, BalanceSummaryItem } from '@/services/api/user.api';
+import { getGroupsApi, getMyGroupBalanceApi, Group } from '@/services/api/group.api';
+
+export interface GroupBalanceItem {
+    groupId: string;
+    groupName: string;
+    amount: number;
+    currency: string;
+}
+
 export const useBalance = () => {
-    // Mock user's balance
+    const [balanceData, setBalanceData] = useState<BalanceSummaryItem | null>(null);
+    const [groupBalances, setGroupBalances] = useState<GroupBalanceItem[]>([]);
+    const [loading, setLoading] = useState(true);
+
+    const fetchBalance = async () => {
+        try {
+            setLoading(true);
+
+            // 1. Fetch Global Summary
+            const globalRes = await getGlobalBalanceSummary();
+            if (globalRes.balances.length > 0) {
+                setBalanceData(globalRes.balances[0]);
+            }
+
+            // 2. Fetch Groups and their individual balances
+            const groups = await getGroupsApi();
+            
+            const balances = await Promise.all(groups.map(async (group) => {
+                try {
+                    const bal = await getMyGroupBalanceApi(group.id);
+                    return {
+                        groupId: group.id,
+                        groupName: group.name,
+                        amount: parseFloat(bal.net_balance),
+                        currency: bal.currency
+                    };
+                } catch (e) {
+                    console.warn(`Failed to fetch balance for group ${group.id}`, e);
+                    // Return a safe default or filter it out later
+                    return {
+                        groupId: group.id,
+                        groupName: group.name,
+                        amount: 0,
+                        currency: 'VND'
+                    };
+                }
+            }));
+
+            // Filter out 0 balances if desired, OR keep them all. 
+            // User request implies showing all or active ones. We'll show all for now.
+            setGroupBalances(balances);
+
+        } catch (error) {
+            console.error('Failed to fetch global balance data', error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useFocusEffect(
+        useCallback(() => {
+            fetchBalance();
+        }, [])
+    );
+
+    const amount = balanceData ? parseFloat(balanceData.net_balance) : 0;
+    
+    // Map API data to UI structure
     const myBalance = {
-      amount: 357500,
-      currency: 'đ',
-      isPositive: true, // true: receivable, false: debt
-      debtors: ['Bình', 'Hiếu', 'Hoa'], // People who owe you
+      amount: amount,
+      currency: balanceData?.currency || 'VND',
+      isPositive: amount >= 0,
+      debtors: [], 
     };
   
-    // Mock balance history / changes
-    const balanceChanges = [
-      { id: '1', user: 'Nguyễn Phúc Thịnh', isMe: true, amount: 357500, type: 'receivable' },
-      { id: '2', user: 'Khoa', isMe: false, amount: 48000, type: 'receivable' },
-      { id: '3', user: 'Bình', isMe: false, amount: -198500, type: 'debt' },
-      { id: '4', user: 'Hiếu', isMe: false, amount: -98500, type: 'debt' },
-      { id: '5', user: 'Hoa', isMe: false, amount: -108500, type: 'debt' },
-    ];
-  
-    // Mock debts details
-    const debtDetails = [
-      { id: '1', user: 'Bình', amount: 198500, type: 'debt' },
-      { id: '2', user: 'Hiếu', amount: 98500, type: 'debt' },
-      { id: '3', user: 'Hoa', amount: 108500, type: 'debt' },
-    ];
+    // API doesn't provide debt details yet
+    const debtDetails: any[] = []; 
   
     return {
       myBalance,
-      balanceChanges,
+      groupBalances, // Replaces balanceChanges
       debtDetails,
+      loading
     };
   };

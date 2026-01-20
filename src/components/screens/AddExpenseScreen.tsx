@@ -9,7 +9,7 @@ import { Transaction, TransactionPayload } from "@/domain/models/Expense";
 import { createTransactionApi, getTransactionsApi } from "@/services/api/expense.api";
 import { Category } from "@/domain/models/Category";
 import { getCategoriesApi } from "@/services/api/category";
-
+import { GroupBalanceScreen } from "./GroupBalanceScreen";
 
 
 export default function AddExpenseScreen() {
@@ -17,7 +17,7 @@ export default function AddExpenseScreen() {
   const route = useRoute<any>();
   const { groupId } = route.params;
 
-  const [tab, setTab] = useState<"expense" | "setting">("expense");
+  const [tab, setTab] = useState<"expense" | "balance" | "setting">("expense");
   const [data, setData] = useState<GroupDetailResponse | null>(null);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
@@ -32,7 +32,7 @@ export default function AddExpenseScreen() {
       const [groupRes, transRes, categoryRes] = await Promise.all([
         getGroupDetailApi(groupId),
         getTransactionsApi(groupId, 1, 20),
-        getCategoriesApi(),            // ✅
+        getCategoriesApi(),            
       ]);
 
       setData(groupRes);
@@ -86,8 +86,8 @@ export default function AddExpenseScreen() {
   return (
     <GroupDetailTemplate
       title={data?.group.name || "FairBro Group"}
-      tab={tab}
-      onTabChange={setTab}
+      tab={tab as any}
+      onTabChange={(t) => setTab(t as any)}
       onBack={() => navigation.goBack()}
     >
       {tab === "expense" && (
@@ -99,6 +99,10 @@ export default function AddExpenseScreen() {
           categories={categories}
           onAddTransaction={handleAddTransaction}
         />
+      )}
+
+      {tab === "balance" && (
+         <GroupBalanceScreen route={{ params: { groupId: data.group.id, members: data.members } }} />
       )}
 
       {tab === "setting" && (

@@ -80,3 +80,25 @@ export const deleteUserApi = async (userId: string): Promise<void> => {
         },
     });
 };
+
+export interface BalanceSummaryItem {
+  currency: string;
+  total_owed: string;
+  total_credit: string;
+  net_balance: string;
+}
+
+export interface GlobalBalanceSummary {
+  balances: BalanceSummaryItem[];
+}
+
+export const getGlobalBalanceSummary = async (): Promise<GlobalBalanceSummary> => {
+  const headers = await getAuthHeaders();
+  const response = await axios.get<GlobalBalanceSummary>(`${API_BASE_URL}/api/v1/users/me/balance-summary`, {
+    headers: {
+      "Content-Type": "application/json",
+      ...headers,
+    },
+  });
+  return response.data;
+};

@@ -86,18 +86,12 @@ export function GroupListScreen() {
     );
   }
 
-  const totalBalance = groups.reduce(
-    (sum, g) => sum + Number(g.your_balance),
-    0
-  );
-
   return (
     <View className="flex-1 bg-slate-50 dark:bg-slate-900">
       <GroupListTemplate
         groups={groups}
-        totalBalance={totalBalance}
-        keyword=""
-        onChangeKeyword={() => {}}
+        searchKeyword=""
+        onChangeSearchKeyword={() => {}}
         onPressAdd={() => setShowJoinModal(true)}
         showJoinModal={showJoinModal}
         inviteCode={inviteCode}

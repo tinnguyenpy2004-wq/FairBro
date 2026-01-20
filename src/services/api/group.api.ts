@@ -1,6 +1,57 @@
 import { ApiTransaction, TransactionPayload } from "@/domain/models/Expense";
 import { apiClient } from "./axios.client";
-import { ApiGroupMember, CreateGroupPayload, CreateGroupResponse, Group, GroupDetailResponse, GroupInfo, GroupMember, InviteLinkResponse, JoinGroupResponse,  UpdateGroupPayload } from "@/domain/models/Group";
+import { 
+  ApiGroupMember, 
+  CreateGroupPayload, 
+  CreateGroupResponse, 
+  Group, 
+  GroupDetailResponse, 
+  GroupInfo, 
+  GroupMember, 
+  InviteLinkResponse, 
+  JoinGroupResponse,  
+  UpdateGroupPayload 
+} from "@/domain/models/Group";
+
+// ... existing imports
+
+export interface DebtItem {
+  from_user_id: string;
+  from_user_name: string;
+  to_user_id: string;
+  to_user_name: string;
+  amount: string; // "1010000.0000"
+  currency: string;
+}
+
+export interface GroupBalanceSummary {
+  group_id: string;
+  currency: string;
+  total_owed: string;    // API returns string "1010000.0000"
+  total_credit: string;  // API returns string "0"
+  net_balance: string;   // API returns string
+  last_calculated_at: string;
+}
+
+export interface GroupDebtsResponse {
+  debts: DebtItem[];
+}
+
+export type TabType = 'expense' | 'balance' | 'setting';
+
+// ... existing code ...
+
+// ================= BALANCE API =================
+
+export const getMyGroupBalanceApi = async (groupId: string): Promise<GroupBalanceSummary> => {
+  const res = await apiClient.get(`/api/v1/groups/${groupId}/my-balance`);
+  return res.data;
+};
+
+export const getGroupDebtsApi = async (groupId: string): Promise<GroupDebtsResponse> => {
+  const res = await apiClient.get(`/api/v1/groups/${groupId}/debts`);
+  return res.data;
+};
 
 
 export const mapGroupMember = (api: ApiGroupMember): GroupMember => ({

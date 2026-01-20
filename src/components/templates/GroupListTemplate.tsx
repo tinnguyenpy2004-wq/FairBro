@@ -10,7 +10,6 @@ import { useColorScheme } from "nativewind";
 
 interface Props {
   groups: Group[];
-  totalBalance: number;
   keyword: string;
   onChangeKeyword: (v: string) => void;
 
@@ -25,7 +24,6 @@ interface Props {
 
 export const GroupListTemplate: React.FC<Props> = ({
   groups,
-  totalBalance,
   keyword,
   onChangeKeyword,
   onPressAdd,
@@ -35,7 +33,6 @@ export const GroupListTemplate: React.FC<Props> = ({
   onCloseJoin,
   onJoinGroup,
 }) => {
-  const isPositive = totalBalance >= 0;
   const t = useLanguageStore((s) => s.t);
   const { colorScheme } = useColorScheme();
   const isDark = colorScheme === 'dark';
@@ -68,18 +65,7 @@ export const GroupListTemplate: React.FC<Props> = ({
             />
         </View>
 
-        {/* OVERVIEW CARD */}
-        <View className="bg-white dark:bg-slate-800 p-5 rounded-3xl mb-5 shadow-sm border border-slate-100 dark:border-slate-700">
-          <Text className="text-slate-500 dark:text-slate-400 text-sm font-bold uppercase mb-2">
-              {t.groups.financial_overview}
-          </Text>
-          <Text
-            className={`text-3xl font-extrabold ${isPositive ? "text-emerald-500 dark:text-emerald-400" : "text-red-500 dark:text-red-400"}`}
-          >
-            {isPositive ? "+" : ""}
-            {(totalBalance / 1000).toFixed(0)}k VND
-          </Text>
-        </View>
+        {/* Group list */}
 
         {/* Group list */}
         <GroupList groups={groups} />
