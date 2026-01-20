@@ -5,6 +5,7 @@ import { useGroupBalance } from "@/viewmodels/useGroupBalance";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import { GroupMember } from "@/domain/models/Group";
+import { useLanguageStore } from "@/services/store/language.store";
 
 import { useAuthStore } from "@/services/store/auth.store";
 
@@ -15,6 +16,7 @@ export function GroupBalanceScreen({ route }: any) {
   const navigation = useNavigation<any>();
   const { loading, summary, memberBalances } = useGroupBalance(groupId, members);
   const user = useAuthStore(state => state.user);
+  const t = useLanguageStore((s) => s.t);
 
   if (loading) {
     return (
@@ -31,11 +33,11 @@ export function GroupBalanceScreen({ route }: any) {
   // Logic for Info Box - Still personal context
   let infoText = "";
   if (totalBalance > 0) {
-    infoText = "Mọi người đang nợ bạn.";
+    infoText = t.balance.everyone_owes_you;
   } else if (totalBalance < 0) {
-    infoText = `Bạn đang nợ ${absAmount}đ.`;
+    infoText = `${t.balance.you_owe_total} ${absAmount}đ.`;
   } else {
-    infoText = "Bạn đã thanh toán hết.";
+    infoText = t.balance.all_settled;
   }
 
   // Member List is now GLOBAL NET BALANCE
@@ -46,10 +48,9 @@ export function GroupBalanceScreen({ route }: any) {
     >
       
       {/* 1. PERSONAL BALANCE CARD */}
-      {/* 1. PERSONAL BALANCE CARD */}
       <View className="bg-white dark:bg-slate-800 rounded-2xl p-5 shadow-sm border border-slate-100 dark:border-slate-700 mb-6">
         <View className="flex-row justify-between items-start mb-1">
-             <Text className="text-slate-500 font-medium">TỔNG SỐ DƯ CỦA BẠN</Text>
+             <Text className="text-slate-500 font-medium">{t.balance.your_total_balance}</Text>
              <View className="bg-blue-500/10 p-2 rounded-full">
                 <Ionicons name="wallet" size={20} color="#3B82F6" />
              </View>
@@ -77,12 +78,12 @@ export function GroupBalanceScreen({ route }: any) {
             className="flex-row justify-center items-center py-3 border border-slate-200 dark:border-slate-600 rounded-xl"
         >
             <MaterialCommunityIcons name="text-box-search-outline" size={20} color="#3B82F6" />
-            <Text className="text-blue-500 font-bold ml-2">Xem chi tiết</Text>
+            <Text className="text-blue-500 font-bold ml-2">{t.balance.details}</Text>
         </TouchableOpacity>
       </View>
 
       {/* 2. GROUP BALANCE LIST (ALL MEMBERS) */}
-      <Text className="text-slate-800 dark:text-white font-bold text-lg mb-4">Số dư thành viên</Text>
+      <Text className="text-slate-800 dark:text-white font-bold text-lg mb-4">{t.balance.member_balances}</Text>
 
       <View className="gap-3">
         {memberBalances.map((item, index) => {
@@ -107,12 +108,12 @@ export function GroupBalanceScreen({ route }: any) {
                             <Text className="text-slate-800 dark:text-white font-bold text-base mr-2">{item.user.name}</Text>
                             {isMe && (
                                 <View className="bg-slate-200 dark:bg-slate-600 px-2 py-0.5 rounded-md">
-                                    <Text className="text-xs text-slate-600 dark:text-slate-300 font-bold">Tôi</Text>
+                                    <Text className="text-xs text-slate-600 dark:text-slate-300 font-bold">{t.balance.me}</Text>
                                 </View>
                             )}
                         </View>
                         <Text className={`text-xs font-medium ${isReceiving ? 'text-teal-500' : 'text-rose-500'}`}>
-                            {balance === 0 ? "Đã thanh toán" : (isReceiving ? "Nhận lại" : "Phải trả")}
+                            {balance === 0 ? t.balance.settled : (isReceiving ? t.balance.receive : t.balance.pay)}
                         </Text>
                     </View>
 

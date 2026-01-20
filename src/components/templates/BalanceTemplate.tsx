@@ -30,7 +30,7 @@ export default function BalanceTemplate({ myBalance, groupBalances }: Props) {
             <View className="flex-row items-center bg-emerald-50 dark:bg-emerald-500/10 p-3 rounded-xl gap-2 mb-4 border border-emerald-100 dark:border-emerald-500/20">
                 <Ionicons name="information-circle" size={20} color="#10B981" />
                 <Text className="text-slate-700 dark:text-slate-300 text-sm flex-1">
-                <Text className="font-bold">{myBalance.debtors.join(', ')}</Text> đang nợ bạn.
+                <Text className="font-bold">{myBalance.debtors.join(', ')}</Text> {t.balance.owe_you.toLowerCase()}.
                 </Text>
             </View>
           )}
@@ -39,14 +39,14 @@ export default function BalanceTemplate({ myBalance, groupBalances }: Props) {
              <View className="flex-row items-center bg-rose-50 dark:bg-rose-500/10 p-3 rounded-xl gap-2 mb-4 border border-rose-100 dark:border-rose-500/20">
                 <Ionicons name="alert-circle" size={20} color="#F43F5E" />
                 <Text className="text-slate-700 dark:text-slate-300 text-sm flex-1">
-                 Bạn đang nợ tổng cộng <Text className="font-bold text-rose-500">{Math.abs(myBalance.amount).toLocaleString('vi-VN')} {myBalance.currency}</Text>
+                 {t.balance.you_owe_total} <Text className="font-bold text-rose-500">{Math.abs(myBalance.amount).toLocaleString('vi-VN')} {myBalance.currency}</Text>
                 </Text>
             </View>
           )}
         </View>
 
         {/* Group Balances List */}
-        <Text className="text-slate-900 dark:text-white text-lg font-bold mb-3">Số dư theo nhóm</Text>
+        <Text className="text-slate-900 dark:text-white text-lg font-bold mb-3">{t.balance.group_balances}</Text>
 
         <View className="pb-8 gap-3">
           {groupBalances.map((item) => {
@@ -63,7 +63,7 @@ export default function BalanceTemplate({ myBalance, groupBalances }: Props) {
                  <View>
                     <Text className="text-slate-900 dark:text-white text-base font-bold">{item.groupName}</Text>
                     <Text className={`text-xs mt-0.5 font-medium ${isZero ? 'text-slate-400' : (isPositive ? 'text-emerald-500' : 'text-rose-500')}`}>
-                        {isZero ? 'Đã thanh toán' : (isPositive ? 'Bạn được nhận' : 'Bạn phải trả')}
+                        {isZero ? t.balance.settled : (isPositive ? t.balance.owe_you : t.balance.you_owe)}
                     </Text>
                  </View>
               </View>
@@ -80,7 +80,7 @@ export default function BalanceTemplate({ myBalance, groupBalances }: Props) {
           )})}
           
           {groupBalances.length === 0 && (
-              <Text className="text-center text-slate-400 mt-4">Bạn chưa tham gia nhóm nào</Text>
+              <Text className="text-center text-slate-400 mt-4">{t.balance.no_joined_groups}</Text>
           )}
         </View>
 
