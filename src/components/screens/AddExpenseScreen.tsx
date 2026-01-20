@@ -1,5 +1,5 @@
-import React, { useState, useCallback } from "react";
-import {ActivityIndicator,View,StyleSheet,Alert,} from "react-native";
+import React, { useState, useCallback, useEffect } from "react";
+import {ActivityIndicator,View,StyleSheet,Alert, Modal, TouchableOpacity,} from "react-native";
 import {useNavigation,useRoute,useFocusEffect,} from "@react-navigation/native";
 import { GroupDetailTemplate } from "../templates/GroupDetailTemplate";
 import { GroupDetail_SettingScreen } from "./GroupDetail_SettingScreen";
@@ -10,6 +10,10 @@ import { createTransactionApi, getTransactionsApi } from "@/services/api/expense
 import { Category } from "@/domain/models/Category";
 import { getCategoriesApi } from "@/services/api/category";
 import { GroupBalanceScreen } from "./GroupBalanceScreen";
+import * as ImagePicker from 'expo-image-picker';
+import { Image } from "react-native";
+
+
 
 
 export default function AddExpenseScreen() {
@@ -22,6 +26,9 @@ export default function AddExpenseScreen() {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
   const [categories, setCategories] = useState<Category[]>([]);
+  const [images, setImages] = useState<ImagePicker.ImagePickerAsset[]>([]);
+  const [previewUri, setPreviewUri] = useState<string | null>(null);
+  
 
   /* ================= FETCH ================= */
 
@@ -71,6 +78,33 @@ export default function AddExpenseScreen() {
     }
   };
 
+
+    useEffect(() => {
+      (async () => {
+        const { status } =
+          await ImagePicker.requestMediaLibraryPermissionsAsync();
+        if (status !== 'granted') {
+          Alert.alert('Cần quyền truy cập ảnh');
+        }
+      })();
+    }, []);
+
+    const pickImage = async () => {
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ImagePicker.MediaTypeOptions.Images,
+        allowsMultipleSelection: true,
+        quality: 0.7,
+      });
+
+      if (!result.canceled) {
+        setImages(prev => [...prev, ...result.assets]);
+      }
+    };
+  const removeImage = (uri: string) => {
+    setImages(prev => prev.filter(img => img.uri !== uri));
+  };
+    
+
   /* ================= LOADING ================= */
 
   if (loading || !data) {
@@ -98,9 +132,36 @@ export default function AddExpenseScreen() {
           currency={data?.group.currency || "VND"}
           categories={categories}
           onAddTransaction={handleAddTransaction}
+          images={images}
+          onPickImage={pickImage}
+          onPreviewImage={setPreviewUri}
+          onRemoveImage={removeImage}
         />
       )}
-
+       <Modal
+      visible={!!previewUri}
+      transparent
+      animationType="fade"
+    >
+      <TouchableOpacity
+        style={{
+          flex: 1,
+          backgroundColor: 'rgba(0,0,0,0.9)',
+          justifyContent: 'center',
+          alignItems: 'center',
+        }}
+        onPress={() => setPreviewUri(null)}
+      >
+        <Image
+          source={{ uri: previewUri! }}
+          style={{
+            width: '90%',
+            height: '70%',
+            resizeMode: 'contain',
+          }}
+        />
+      </TouchableOpacity>
+    </Modal>
       {tab === "balance" && (
          <GroupBalanceScreen route={{ params: { groupId: data.group.id, members: data.members } }} />
       )}

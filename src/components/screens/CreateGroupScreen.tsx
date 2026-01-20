@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Alert, useColorScheme } from "react-native";
-import { useNavigation, useTheme } from "@react-navigation/native";
+import { useNavigation} from "@react-navigation/native";
 
 import { CreateGroupTemplate } from "@/components/templates/CreateGroupTemplate";
 import { createGroupApi } from "@/services/api/group.api";
@@ -18,7 +18,7 @@ export function CreateGroupScreen() {
   const [form, setForm] = useState<CreateGroupPayload>({
     name: "",
     description: "",
-    group_type: "trip", // ✅ MUST là literal
+    group_type: "trip",
     currency: "VND",
     budget: 0,
   });
@@ -34,7 +34,7 @@ export function CreateGroupScreen() {
 
       await createGroupApi({
         ...form,
-        budget: Number(form.budget), // ✅ backend cần number
+        budget: Number(form.budget),
       });
 
       Alert.alert("Thành công", "Tạo nhóm thành công");
