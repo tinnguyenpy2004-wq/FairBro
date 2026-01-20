@@ -80,24 +80,18 @@ export function GroupListScreen() {
 
   if (loading) {
     return (
-      <View style={styles.loading}>
-        <ActivityIndicator size="large" />
+      <View className="flex-1 justify-center items-center bg-slate-50 dark:bg-slate-900">
+        <ActivityIndicator size="large" color="#3B82F6" />
       </View>
     );
   }
 
-  const totalBalance = groups.reduce(
-    (sum, g) => sum + Number(g.your_balance),
-    0
-  );
-
   return (
-    <View style={styles.container}>
+    <View className="flex-1 bg-slate-50 dark:bg-slate-900">
       <GroupListTemplate
         groups={groups}
-        totalBalance={totalBalance}
-        keyword=""
-        onChangeKeyword={() => {}}
+        searchKeyword=""
+        onChangeSearchKeyword={() => {}}
         onPressAdd={() => setShowJoinModal(true)}
         showJoinModal={showJoinModal}
         inviteCode={inviteCode}
@@ -109,11 +103,3 @@ export function GroupListScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1 },
-  loading: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-});
