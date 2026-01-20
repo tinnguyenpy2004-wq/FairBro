@@ -35,3 +35,30 @@ export const getGroupAttachmentsApi = async (
   });
   return res.data;
 };
+
+export const uploadTransactionAttachmentsApi = async (
+  groupId: string,
+  transactionId: string,
+  files: { uri: string; name: string; type: string }[]
+): Promise<any> => {
+  if (!files.length) return;
+
+  const formData = new FormData();
+  files.forEach((file) => {
+    formData.append("files", {
+      uri: file.uri,
+      name: file.name || "upload.jpg",
+      type: file.type || "image/jpeg",
+    } as any);
+  });
+
+  // Assumes backend endpoint is POST /api/v1/upload/{groupId}/{transactionId} or similar
+  // Adjust endpoint based on backend capability.
+  // If backend supports generic upload linked to transaction:
+  const res = await apiClient.post(`/api/v1/upload/${groupId}/${transactionId}`, formData, {
+    headers: {
+      "Content-Type": "multipart/form-data",
+    },
+  });
+  return res.data;
+};

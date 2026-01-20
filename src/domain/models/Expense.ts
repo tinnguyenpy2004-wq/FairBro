@@ -7,6 +7,7 @@ export interface TransactionPayload {
   transaction_date: string;
   split_type: 'equal' | 'exact' | 'percentage';
   splits: { user_id: string; share_amount: number }[];
+  attachments?: TransactionAttachment[];
 }
 export interface Transaction {
   id: string;
@@ -60,7 +61,6 @@ export interface GetTransactionsResponse {
     total_items: number;
   };
 }
-
 
 export type TransactionSplit = {
   user_id: string;

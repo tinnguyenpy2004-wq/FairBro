@@ -106,7 +106,10 @@ export const translations = {
     common: {
       guest: "Khách",
       not_logged_in: "Chưa đăng nhập",
+      enter_full_info: "Vui lòng nhập đầy đủ thông tin",
+      error: "Có lỗi xảy ra",
     },
+
   },
   en: {
     navigation: {
@@ -215,7 +218,10 @@ export const translations = {
     common: {
       guest: "Guest",
       not_logged_in: "Not signed in",
-    }
+      enter_full_info: "Please enter full information",
+      error: "An error occurred",
+    },
+
   }
 };
 

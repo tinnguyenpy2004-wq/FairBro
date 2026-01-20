@@ -1,29 +1,18 @@
 import React, { useEffect, useState } from 'react';
-import {
-  View,
-  StyleSheet,
-  FlatList,
-  TextInput,
-  Alert,
-  useColorScheme,
-  TouchableOpacity,
-  KeyboardAvoidingView,
-  Platform,
-} from 'react-native';
+import {View,StyleSheet,FlatList,TextInput,Alert,useColorScheme,TouchableOpacity,} from 'react-native';
 import { Text } from '../atoms/Text/Text';
 import { Button } from '../atoms/Button/Button';
 import { Input } from '../atoms/Input/Input';
 import { PickerRow } from '../molecules/PickerRow/PickerRow';
 import { Colors } from '../../constants/Colors';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import {
-  GroupMember,
-  Transaction,
-  TransactionPayload,
-} from '@/domain/models/Group';
+import {GroupMember} from '@/domain/models/Group';
 import { useLanguageStore } from '@/services/store/language.store';
 import { useAuthStore } from '@/services/store/auth.store';
 import { Category } from '@/domain/models/Category';
+import { Transaction, TransactionPayload } from '@/domain/models/Expense';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import * as ImagePicker from 'expo-image-picker';
+import { Image } from 'react-native';
 
 interface Props {
   groupId: string;
@@ -32,6 +21,10 @@ interface Props {
   currency: string;
   categories: Category[];
   onAddTransaction: (payload: TransactionPayload) => Promise<void>;
+  images: ImagePicker.ImagePickerAsset[];
+  onPickImage: () => void;
+  onPreviewImage: (uri: string) => void;
+  onRemoveImage: (uri: string) => void;
 }
 
 export function AddExpenseTemplate({
@@ -40,6 +33,10 @@ export function AddExpenseTemplate({
   currency,
   categories,
   onAddTransaction,
+  images, 
+  onPickImage,
+  onPreviewImage,
+  onRemoveImage
 }: Props) {
   const theme = useColorScheme() || 'dark';
   const color = Colors[theme];
@@ -53,6 +50,7 @@ export function AddExpenseTemplate({
   const [amount, setAmount] = useState('');
   const [isAdding, setIsAdding] = useState(false);
   const [categoryId, setCategoryId] = useState<string | undefined>(undefined);
+;
 
   // ✅ SYNC STATE WHEN MEMBERS LOADED
   useEffect(() => {
@@ -62,6 +60,19 @@ export function AddExpenseTemplate({
     }
   }, [members]);
 
+  useEffect(() => {
+    (async () => {
+      const { status } =
+        await ImagePicker.requestMediaLibraryPermissionsAsync();
+
+      if (status !== 'granted') {
+        Alert.alert(
+          'Quyền bị từ chối',
+          'Cần quyền truy cập ảnh để thêm hóa đơn'
+        );
+      }
+    })();
+  }, []);
 
   // ✅ LOADING GUARD
   if (members.length === 0) {
@@ -131,10 +142,13 @@ export function AddExpenseTemplate({
                 { backgroundColor: color.input },
               ]}
             >
+             
+
               <Text style={{ fontSize: 20 }}>
                 {item.category_icon || '💰'}
               </Text>
             </View>
+
 
             <View style={{ flex: 1, marginLeft: 12 }}>
               <Text style={[styles.transTitle, { color: color.text }]}>
@@ -177,6 +191,7 @@ export function AddExpenseTemplate({
                 </Text>
               )}
             </View>
+
 
           </View>
         )}
@@ -266,6 +281,44 @@ export function AddExpenseTemplate({
                   }
                 </Text>
               )}
+              {/* ===== IMAGE PICKER (GIỮ UI) ===== */}
+              <Text style={styles.label}>Hóa đơn / Ảnh</Text>
+              <View style={styles.imageRow}>
+  {/* ADD IMAGE */}
+  <TouchableOpacity style={styles.imagePicker} onPress={onPickImage}>
+    <MaterialCommunityIcons name="camera-plus" size={26} color="#64748B" />
+    <Text style={styles.imageText}>Thêm ảnh</Text>
+  </TouchableOpacity>
+
+  {images.map((img) => (
+    <View key={img.uri} style={styles.imageWrapper}>
+      <TouchableOpacity onPress={() => onPreviewImage(img.uri)}>
+        <Image source={{ uri: img.uri }} style={styles.imagePreview} />
+      </TouchableOpacity>
+
+      {/* REMOVE */}
+      <TouchableOpacity
+        style={styles.removeBtn}
+        onPress={() =>
+          Alert.alert(
+            "Xóa ảnh?",
+            "Bạn có chắc muốn xóa ảnh này?",
+            [
+              { text: "Hủy", style: "cancel" },
+              { text: "Xóa", style: "destructive", onPress: () => onRemoveImage(img.uri) },
+            ]
+          )
+        }
+      >
+        <MaterialCommunityIcons
+          name="close-circle"
+          size={20}
+          color="#ef4444"
+        />
+      </TouchableOpacity>
+    </View>
+  ))}
+</View>
 
               <View
                 style={[
@@ -299,7 +352,8 @@ export function AddExpenseTemplate({
                   onSelect={(ids) => setSelectedMemberIds(ids as string[])}
                 />             
               </View>
-                  
+               
+   
               <Button
                 title={isAdding ? '...' : `✓ ${t.group_detail.add_expense_btn}`}
                 onPress={handleSubmit}
@@ -307,7 +361,7 @@ export function AddExpenseTemplate({
                 style={{ backgroundColor: color.primary }}
               />
             </View>
-
+                    
             <Text
               style={[styles.sectionTitle, { color: color.text }]}
             >
@@ -401,4 +455,46 @@ const styles = StyleSheet.create({
     textAlign: "center",
     includeFontPadding: false,
   },
+  imageRow: {
+  flexDirection: 'row',
+  gap: 12,
+  marginTop: 8,
+  flexWrap: 'wrap',
+},
+
+imagePicker: {
+  width: 80,
+  height: 80,
+  borderRadius: 12,
+  borderWidth: 1,
+  borderColor: '#CBD5E1',
+  alignItems: 'center',
+  justifyContent: 'center',
+  backgroundColor: '#F8FAFC',
+},
+
+imageText: {
+  fontSize: 11,
+  color: '#64748B',
+  marginTop: 4,
+},
+
+imagePreview: {
+  width: 80,
+  height: 80,
+  borderRadius: 12,
+},
+label: { marginTop: 10, fontWeight: '600' },
+imageWrapper: {
+  position: "relative",
+},
+
+removeBtn: {
+  position: "absolute",
+  top: -6,
+  right: -6,
+  backgroundColor: "#fff",
+  borderRadius: 12,
+},
+
 });
