@@ -284,24 +284,42 @@ export function AddExpenseTemplate({
               {/* ===== IMAGE PICKER (GIỮ UI) ===== */}
               <Text style={styles.label}>Hóa đơn / Ảnh</Text>
               <View style={styles.imageRow}>
-                <TouchableOpacity style={styles.imagePicker} onPress={onPickImage}>
-                  <MaterialCommunityIcons name="camera-plus" size={26} color="#64748B" />
-                  <Text style={styles.imageText}>Thêm ảnh</Text>
-                </TouchableOpacity>
+  {/* ADD IMAGE */}
+  <TouchableOpacity style={styles.imagePicker} onPress={onPickImage}>
+    <MaterialCommunityIcons name="camera-plus" size={26} color="#64748B" />
+    <Text style={styles.imageText}>Thêm ảnh</Text>
+  </TouchableOpacity>
 
-                {images.map((img) => (
-                  <TouchableOpacity
-                    key={img.uri}
-                    onPress={() => onPreviewImage(img.uri)}
-                    onLongPress={() => onRemoveImage(img.uri)} // ✅
-                  >
-                    <Image
-                      source={{ uri: img.uri }}
-                      style={styles.imagePreview}
-                    />
-                  </TouchableOpacity>
-                ))}
-              </View>
+  {images.map((img) => (
+    <View key={img.uri} style={styles.imageWrapper}>
+      <TouchableOpacity onPress={() => onPreviewImage(img.uri)}>
+        <Image source={{ uri: img.uri }} style={styles.imagePreview} />
+      </TouchableOpacity>
+
+      {/* REMOVE */}
+      <TouchableOpacity
+        style={styles.removeBtn}
+        onPress={() =>
+          Alert.alert(
+            "Xóa ảnh?",
+            "Bạn có chắc muốn xóa ảnh này?",
+            [
+              { text: "Hủy", style: "cancel" },
+              { text: "Xóa", style: "destructive", onPress: () => onRemoveImage(img.uri) },
+            ]
+          )
+        }
+      >
+        <MaterialCommunityIcons
+          name="close-circle"
+          size={20}
+          color="#ef4444"
+        />
+      </TouchableOpacity>
+    </View>
+  ))}
+</View>
+
               <View
                 style={[
                   styles.rowPicker,
@@ -467,5 +485,16 @@ imagePreview: {
   borderRadius: 12,
 },
 label: { marginTop: 10, fontWeight: '600' },
+imageWrapper: {
+  position: "relative",
+},
+
+removeBtn: {
+  position: "absolute",
+  top: -6,
+  right: -6,
+  backgroundColor: "#fff",
+  borderRadius: 12,
+},
 
 });
