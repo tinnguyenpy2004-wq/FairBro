@@ -172,6 +172,7 @@ export const translations = {
       payer: "Payer",
       split_with: "Split with",
       people: "people",
+      receipt_image: "Receipt / Image", // Added
     },
     group_settings: {
       title: "Group Settings",
@@ -224,6 +225,16 @@ export const translations = {
       group_label: "Group",
       filter_by_group: "Filter by Group",
       uploaded_by: "Uploaded by",
+    },
+    upload: {
+      permission_denied: "Permission Denied",
+      permission_request: "Need permission to access gallery.",
+      add_image: "Add Image",
+      delete_confirm: "Delete Image?",
+      delete_desc: "Are you sure you want to delete this image?",
+      cancel: "Cancel",
+      delete: "Delete",
+      success: "Image uploaded successfully",
     },
     common: {
       guest: "Guest",

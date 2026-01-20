@@ -4,9 +4,11 @@ import { Ionicons } from '@expo/vector-icons';
 import { useLanguageStore } from '@/services/store/language.store';
 import { useColorScheme } from 'nativewind';
 
+import { TabType } from "@/services/api/group.api";
+
 interface BottomNavbarProps {
-  active: 'expense' | 'balance' | 'setting';
-  onChange: (tab: 'expense' | 'balance' | 'setting') => void;
+  active: TabType;
+  onChange: (tab: TabType) => void;
 }
 
 const PRIMARY = '#3B82F6';
@@ -39,7 +41,6 @@ function TabItem({
     </TouchableOpacity>
   );
 }
-
 export function BottomNavbar({ active, onChange }: BottomNavbarProps) {
   const t = useLanguageStore((s) => s.t);
   const { colorScheme } = useColorScheme();
@@ -62,6 +63,13 @@ export function BottomNavbar({ active, onChange }: BottomNavbarProps) {
         label={t.group_detail.balance}
         active={active === 'balance'}
         onPress={() => onChange('balance')}
+      />
+
+       <TabItem
+        icon="images-outline"
+        label={t.gallery?.title || "Photos"}
+        active={active === 'photos'}
+        onPress={() => onChange('photos')}
       />
 
       <TabItem

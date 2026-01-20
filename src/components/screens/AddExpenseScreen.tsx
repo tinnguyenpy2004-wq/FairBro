@@ -19,6 +19,7 @@ import { AddExpenseTemplate } from "../templates/AddExpenseTemplate";
 import {
   getGroupDetailApi,
   GroupDetailResponse,
+  TabType,
 } from "@/services/api/group.api";
 import { Transaction, TransactionPayload } from "@/domain/models/Expense";
 import {
@@ -29,6 +30,7 @@ import { uploadTransactionAttachmentsApi } from "@/services/api/upload.api";
 import { Category } from "@/domain/models/Category";
 import { getCategoriesApi } from "@/services/api/category";
 import { GroupBalanceScreen } from "./GroupBalanceScreen";
+import { GroupPhotosScreen } from "./GroupPhotosScreen";
 import * as ImagePicker from "expo-image-picker";
 
 export default function AddExpenseScreen() {
@@ -36,7 +38,7 @@ export default function AddExpenseScreen() {
   const route = useRoute<any>();
   const { groupId } = route.params;
 
-  const [tab, setTab] = useState<"expense" | "balance" | "setting">("expense");
+  const [tab, setTab] = useState<TabType>("expense");
   const [data, setData] = useState<GroupDetailResponse | null>(null);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
@@ -155,8 +157,8 @@ export default function AddExpenseScreen() {
   return (
     <GroupDetailTemplate
       title={data?.group.name || "FairBro Group"}
-      tab={tab as any}
-      onTabChange={(t) => setTab(t as any)}
+      tab={tab}
+      onTabChange={setTab}
       onBack={() => navigation.goBack()}
     >
       {tab === "expense" && (
@@ -193,6 +195,9 @@ export default function AddExpenseScreen() {
           />
         </TouchableOpacity>
       </Modal>
+
+      {tab === "photos" && <GroupPhotosScreen groupId={data.group.id} />}
+
       {tab === "balance" && (
         <GroupBalanceScreen
           route={{ params: { groupId: data.group.id, members: data.members } }}

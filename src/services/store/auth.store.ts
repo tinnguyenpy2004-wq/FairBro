@@ -1,8 +1,8 @@
-// src/services/store/auth.store.ts
 import { create } from "zustand";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { User } from "@/domain/models/User";
 import { loginApi, guestLoginApi } from "@/services/api/auth.api";
+import { TokenManager } from "@/services/api/token.manager";
 
 type AuthState = {
   user?: User;
@@ -12,6 +12,8 @@ type AuthState = {
   login: (email: string, password: string) => Promise<void>;
   loginAsGuest: () => Promise<void>;
   logout: () => void;
+  // Add an initializer if needed, but for now just fix the circular dep
+  restoreSession: () => Promise<void>;
 };
 
 export const useAuthStore = create<AuthState>((set, get) => ({
@@ -26,12 +28,11 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     try {
       const data = await loginApi(email, password);
       
-      // Extract token correctly based on log logs
-      // Response: { token: { access_token: "...", ... }, ... }
       const accessToken = data.token?.access_token;
       
       if (accessToken) {
         await AsyncStorage.setItem("token", accessToken);
+        TokenManager.setToken(accessToken);
         set({ token: accessToken });
       }
 
@@ -71,10 +72,11 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       console.log("📥 API RESPONSE:", data);
 
       await AsyncStorage.setItem("token", data.token);
+      TokenManager.setToken(data.token);
 
       set({
         user: {
-          id: data.user_id, // Map correctly to User model
+          id: data.user_id, 
           name: data.full_name,
           isGuest: true,
           avatar: null
@@ -90,6 +92,21 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   logout: async () => {
     await AsyncStorage.removeItem("token");
+    TokenManager.setToken(null);
     set({ user: undefined, token: undefined });
   },
+
+  restoreSession: async () => {
+     // Helper to restore session on app launch
+     try {
+       const token = await AsyncStorage.getItem("token");
+       if (token) {
+         TokenManager.setToken(token);
+         set({ token });
+         // Ideally fetch user profile here too
+       }
+     } catch (e) {
+       console.error("Failed to restore session", e);
+     }
+  }
 }));

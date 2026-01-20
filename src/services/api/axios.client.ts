@@ -1,6 +1,6 @@
 import axios from "axios";
 import { API_BASE_URL } from "@/config/env";
-import { useAuthStore } from "@/services/store/auth.store";
+import { TokenManager } from "@/services/api/token.manager";
 
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
@@ -12,7 +12,7 @@ export const apiClient = axios.create({
 
 apiClient.interceptors.request.use(
   (config) => {
-    const token = useAuthStore.getState().token;
+    const token = TokenManager.getToken();
 
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
@@ -42,11 +42,29 @@ apiClient.interceptors.response.use(
     console.log("✅ API RESPONSE:", response.data);
     return response;
   },
-  (error) => {
+  async (error) => {
+    const originalRequest = error.config;
+
+    // Retry once if network error (status undefined)
+    if (
+      originalRequest &&
+      !originalRequest._retry &&
+      (!error.response || error.response.status === undefined)
+    ) {
+      console.log("🔄 Retrying request due to Network Error:", originalRequest.url);
+      originalRequest._retry = true;
+      try {
+        return await apiClient(originalRequest);
+      } catch (retryError) {
+        return Promise.reject(retryError);
+      }
+    }
+
     console.error("❌ API ERROR:", {
       url: error?.config?.url,
       status: error?.response?.status,
       data: error?.response?.data,
+      message: error.message,
     });
 
     return Promise.reject(error);

@@ -37,7 +37,7 @@ export interface GroupDebtsResponse {
   debts: DebtItem[];
 }
 
-export type TabType = 'expense' | 'balance' | 'setting';
+export type TabType = 'expense' | 'balance' | 'setting' | 'photos';
 
 // ... existing code ...
 
