@@ -1,4 +1,3 @@
-// src/services/api/axios.client.ts
 import axios from "axios";
 import { API_BASE_URL } from "@/config/env";
 import { useAuthStore } from "@/services/store/auth.store";
@@ -6,9 +5,7 @@ import { useAuthStore } from "@/services/store/auth.store";
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
   timeout: 15000,
-  headers: {
-    "Content-Type": "application/json",
-  },
+  // ❌ KHÔNG set Content-Type mặc định
 });
 
 /* ================= REQUEST ================= */
@@ -21,16 +18,21 @@ apiClient.interceptors.request.use(
       config.headers.Authorization = `Bearer ${token}`;
     }
 
+    // 🚨 QUAN TRỌNG: FormData → để Axios tự set Content-Type + boundary
+    if (config.data instanceof FormData) {
+      delete config.headers["Content-Type"];
+    }
+
     console.log("➡️ API REQUEST:", {
       url: config.url,
       method: config.method,
       hasToken: !!token,
-      data: config.data,
+      isFormData: config.data instanceof FormData,
     });
 
     return config;
   },
-  (error) => Promise.reject(error)
+  (error) => Promise.reject(error),
 );
 
 /* ================= RESPONSE ================= */
@@ -48,5 +50,5 @@ apiClient.interceptors.response.use(
     });
 
     return Promise.reject(error);
-  }
+  },
 );
