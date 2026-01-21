@@ -7,7 +7,7 @@ export default {
     version: "1.0.0",
     orientation: "portrait",
     icon: "./assets/icon.png",
-    scheme: "fairbro",
+    scheme: "namapp",
     userInterfaceStyle: "light",
     newArchEnabled: true,
 
