@@ -1,12 +1,12 @@
 import React from "react";
-import { useMagicLogin } from "@/viewmodels/useMagicLogin";
+import { useMagicLogin} from "@/viewmodels/useMagicLogin";
 import { MagicLoginTemplate } from "@/components/templates/MagicLoginTemplate";
 
 export function MagicLoginScreen() {
   const { 
     email, setEmail, 
     fullName, setFullName, 
-    loading, onRequestLink 
+    loading, onRequestLink, loginAsGuest
   } = useMagicLogin();
 
   return (
@@ -15,6 +15,7 @@ export function MagicLoginScreen() {
       fullName={fullName} setFullName={setFullName}
       loading={loading}
       onSubmit={onRequestLink}
+      onGuest={loginAsGuest}
     />
   );
 }

@@ -9,10 +9,25 @@ import { useAuthStore } from '@/services/store/auth.store';
 export function useMagicLogin() {
   const navigation = useNavigation<any>();
   const loginWithMagicToken = useAuthStore((s) => s.loginWithMagicToken);
+  const loginAsGuestStore = useAuthStore((s) => s.loginAsGuest);
   
   const [email, setEmail] = useState('');
   const [fullName, setFullName] = useState('');
   const [loading, setLoading] = useState(false);
+
+
+  const loginAsGuest = async () => {
+      try {
+        await loginAsGuestStore();
+        navigation.replace("Main");
+      } catch {
+        Toast.show({
+          type: "error",
+          text1: "Không thể đăng nhập với tư cách khách",
+        });
+      }
+    };
+  
 
   // 1. Gửi yêu cầu Magic Link
   const onRequestLink = async () => {
@@ -76,5 +91,6 @@ export function useMagicLogin() {
     setFullName,
     loading,
     onRequestLink,
+    loginAsGuest,
   };
 }
