@@ -1,34 +1,22 @@
 import { create } from "zustand";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { User } from "@/domain/models/User";
-import { loginApi, guestLoginApi } from "@/services/api/auth.api";
+import { guestLoginApi, authApi } from "@/services/api/auth.api";
 import { TokenManager } from "@/services/api/token.manager";
-
-type AuthState = {
-  user?: User;
-  token?: string;
-  isLoading: boolean;
-
-  login: (email: string, password: string) => Promise<void>;
-  loginAsGuest: () => Promise<void>;
-  logout: () => void;
-  // Add an initializer if needed, but for now just fix the circular dep
-  restoreSession: () => Promise<void>;
-};
+import { AuthState } from "@/domain/models/AuthState";
 
 export const useAuthStore = create<AuthState>((set, get) => ({
   user: undefined,
   token: undefined,
   isLoading: false,
 
-  login: async (email, password) => {
+  loginWithMagicToken: async (token: string) => {
     if (get().isLoading) return;
-
     set({ isLoading: true });
+
     try {
-      const data = await loginApi(email, password);
+      const data = await authApi.exchangeToken(token);
       
-      const accessToken = data.token?.access_token;
+      const accessToken = data.access_token;
       
       if (accessToken) {
         await AsyncStorage.setItem("token", accessToken);
@@ -36,15 +24,11 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         set({ token: accessToken });
       }
 
-      set({ 
-        user: {
-            id: data.user_id ||(data as any).id, 
-            name: data.full_name, 
-            email: data.email,
-            isGuest: data.is_guest,
-            avatar: data.avatar_url
-        } 
-      });
+      // Giả định API trả về user info trong response hoặc cần gọi API get profile
+      // Ở đây map tạm thời từ response nếu có, hoặc set user cơ bản
+      if (data.user) {
+         set({ user: { id: data.user.id, name: data.user.full_name, email: data.user.email, avatar: data.user.avatar_url } });
+      }
     } finally {
       set({ isLoading: false });
     }
@@ -52,11 +36,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   loginAsGuest: async () => {
     if (get().isLoading) {
-      console.log("⛔ loginAsGuest BLOCKED (already loading)");
       return;
     }
 
-    console.log("🏪 STORE loginAsGuest START");
     set({ isLoading: true });
 
     try {
@@ -65,11 +47,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         device_id: "android",
       };
 
-      console.log("📦 PAYLOAD:", payload);
-
       const data = await guestLoginApi(payload);
-
-      console.log("📥 API RESPONSE:", data);
 
       await AsyncStorage.setItem("token", data.token);
       TokenManager.setToken(data.token);
@@ -83,8 +61,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         },
         token: data.token,
       });
-
-      console.log("✅ STORE SET USER DONE");
     } finally {
       set({ isLoading: false });
     }
