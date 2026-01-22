@@ -4,8 +4,6 @@ import { MagicLoginScreen } from "@/components/screens/MagicLoginScreen";
 
 export type AuthStackParamList = {
   Login: undefined;
-  SignUp: undefined;
-  ForgotPassword: undefined;
 };
 
 const Stack = createNativeStackNavigator<AuthStackParamList>();
