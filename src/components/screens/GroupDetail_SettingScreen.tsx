@@ -26,10 +26,20 @@ export function GroupDetail_SettingScreen({
   onRefresh,
 }: Props) {
   const currentUser = useAuthStore((s) => s.user);
-  const isOwner =
-    !!groupData?.owner_id &&
-    !!currentUser?.id &&
-    groupData.owner_id === currentUser.id;
+  const isOwner = React.useMemo(() => {
+    if (!groupData || !currentUser) return false;
+    
+    // 1. Check ID directly
+    if (groupData.owner_id === currentUser.id) return true;
+
+    // 2. Check Member List (Fallback)
+    if (members) {
+      const me = members.find((m) => m.user.id === currentUser.id);
+      if (me && me.role === 'owner') return true;
+    }
+
+    return false;
+  }, [groupData?.owner_id, currentUser?.id, members]);
 
   // ===== STATE =====
   const [isEditModal, setIsEditModal] = useState(false);
