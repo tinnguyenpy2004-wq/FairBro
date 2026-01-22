@@ -3,7 +3,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { guestLoginApi, authApi } from "@/services/api/auth.api";
 import { TokenManager } from "@/services/api/token.manager";
 import { AuthState } from "@/domain/models/AuthState";
-
+import { getDeviceId } from "@/utils/device";
 export const useAuthStore = create<AuthState>((set, get) => ({
   user: undefined,
   token: undefined,
@@ -14,16 +14,15 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     set({ isLoading: true });
 
     try {
-
       const payload = {
         token: token,
         device_id: "android",
       };
 
       const data = await authApi.exchangeToken(payload);
-      
+
       const accessToken = data.access_token;
-      
+
       if (accessToken) {
         await AsyncStorage.setItem("token", accessToken);
         TokenManager.setToken(accessToken);
@@ -31,7 +30,14 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       }
 
       if (data.user) {
-         set({ user: { id: data.user.id, name: data.user.full_name, email: data.user.email, avatar: data.user.avatar_url } });
+        set({
+          user: {
+            id: data.user.id,
+            name: data.user.full_name,
+            email: data.user.email,
+            avatar: data.user.avatar_url,
+          },
+        });
       }
     } finally {
       set({ isLoading: false });
@@ -39,16 +45,16 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   loginAsGuest: async () => {
-    if (get().isLoading) {
-      return;
-    }
+    if (get().isLoading || get().token) return; // 🔥 FIX
 
     set({ isLoading: true });
 
     try {
+      const deviceId = await getDeviceId();
+
       const payload = {
         full_name: "Guest",
-        device_id: "android",
+        device_id: deviceId,
       };
 
       const data = await guestLoginApi(payload);
@@ -58,10 +64,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
       set({
         user: {
-          id: data.user_id, 
+          id: data.user_id,
           name: data.full_name,
           isGuest: true,
-          avatar: null
+          avatar: null,
         },
         token: data.token,
       });
@@ -77,16 +83,16 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   restoreSession: async () => {
-     // Helper to restore session on app launch
-     try {
-       const token = await AsyncStorage.getItem("token");
-       if (token) {
-         TokenManager.setToken(token);
-         set({ token });
-         // Ideally fetch user profile here too
-       }
-     } catch (e) {
-       console.error("Failed to restore session", e);
-     }
-  }
+    // Helper to restore session on app launch
+    try {
+      const token = await AsyncStorage.getItem("token");
+      if (token) {
+        TokenManager.setToken(token);
+        set({ token });
+        // Ideally fetch user profile here too
+      }
+    } catch (e) {
+      console.error("Failed to restore session", e);
+    }
+  },
 }));
