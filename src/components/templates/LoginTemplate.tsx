@@ -1,7 +1,7 @@
 import { View, StyleSheet, TouchableOpacity } from "react-native";
 import { useState } from "react";
 import BrandHeader from "@/components/molecules/BrandHeader";
-import FormInput from "@/components/molecules/FormInput";
+import FormInput from "@/components/atoms/Input/FormInput";
 import AppButton from "@/components/atoms/Button/AppButton";
 import SocialLoginButtons from "@/components/molecules/SocialLoginButtons";
 import AppText from "@/components/atoms/Text/AppText";

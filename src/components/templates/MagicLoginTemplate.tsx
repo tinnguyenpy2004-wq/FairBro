@@ -1,8 +1,10 @@
 import React, { useState } from "react";
-import { View, StyleSheet } from "react-native";
-import FormInput from "@/components/molecules/FormInput";
+import { View, StyleSheet, ImageBackground } from "react-native";
 import AppButton from "@/components/atoms/Button/AppButton";
 import AppText from "@/components/atoms/Text/AppText";
+import { Input } from "../atoms/Input/Input";
+import BrandHeader from "../molecules/BrandHeader";
+import SocialLoginButtons from "../molecules/SocialLoginButtons";
 
 type Props = {
   email: string;
@@ -12,6 +14,9 @@ type Props = {
   setFullName: (v: string) => void;
   onSubmit: () => void;
   onGuest: () => Promise<void> | void;
+
+  onGoogle: () => void;
+  onFacebook: () => void;
 };
 
 export function MagicLoginTemplate(props: Props) {
@@ -21,7 +26,6 @@ export function MagicLoginTemplate(props: Props) {
   const onGuestPress = async () => {
     if (guestLoading) return;
 
-    console.log("👆 GUEST BUTTON CLICKED");
     setGuestLoading(true);
     try {
       await props.onGuest();
@@ -31,53 +35,79 @@ export function MagicLoginTemplate(props: Props) {
   };
 
   return (
-    <View style={styles.container}>
-      <View style={styles.header}>
-        <AppText size="xl" weight="bold" align="center">Đăng nhập không mật khẩu</AppText>
-        <AppText align="center" color="gray">Nhập email để nhận link đăng nhập thần kỳ</AppText>
+    <ImageBackground
+      source={require('../../../assets/bg.jpg')}
+      style={styles.container}
+      resizeMode="cover"
+    >
+      <View style={styles.overlay} />
+
+      <View style={styles.container}>
+
+        <BrandHeader />
+        <View style={styles.header}>
+          <AppText size="xl" weight="bold" align="center">Đăng nhập không mật khẩu</AppText>
+          <AppText align="center" color="secondary">Nhập email để nhận link đăng nhập</AppText>
+        </View>
+
+        <View style={styles.form}>
+          <Input
+            iconName="account-outline"
+            value={props.fullName}
+            onChangeText={props.setFullName}
+            placeholder="Nhập tên hiển thị"
+            autoCapitalize="words"
+          />
+
+          <Input
+            iconName="email-outline"
+            value={props.email}
+            onChangeText={props.setEmail}
+            placeholder="name@example.com"
+            keyboardType="email-address"
+            autoCapitalize="none"
+            autoCorrect={false}
+          />
+
+          <AppButton
+            title="Gửi Link Đăng Nhập"
+            onPress={props.onSubmit}
+            disabled={props.loading}
+          />
+
+          <AppButton
+            title="Tiếp tục với tư cách khách"
+            variant="ghost"
+            onPress={onGuestPress}
+            disabled={guestLoading}
+          />
+
+          <AppText align="center" color="secondary">
+            Hoặc
+          </AppText>
+
+          <SocialLoginButtons
+            onGoogle={props.onGoogle}
+            onFacebook={props.onFacebook}
+          />
+        </View>
       </View>
 
-      <View style={styles.form}>
-        <FormInput
-          label="Họ và tên"
-          value={props.fullName}
-          onChangeText={props.setFullName}
-          placeholder="Nhập tên hiển thị"
-        />
+    </ImageBackground>
 
-        <FormInput
-          label="Email"
-          value={props.email}
-          onChangeText={props.setEmail}
-          type="email"
-          placeholder="name@example.com"
-        />
-
-        <AppButton
-          title="Gửi Link Đăng Nhập"
-          onPress={props.onSubmit}
-          loading={props.loading}
-          disabled={props.loading}
-        />
-
-        <AppButton
-          title="Tiếp tục với tư cách khách"
-          variant="ghost"
-          onPress={onGuestPress}
-          disabled={guestLoading}
-        />
-
-      </View>
-    </View>
   );
 }
 
 const styles = StyleSheet.create({
+
   container: {
     flex: 1,
-    padding: 24,
+    padding: 12,
     justifyContent: 'center',
-    backgroundColor: '#fff', // Nên dùng theme color
+  },
+  overlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(255, 255, 255, 0.5)',
   },
   header: {
     marginBottom: 32,
@@ -85,5 +115,5 @@ const styles = StyleSheet.create({
   },
   form: {
     gap: 16,
-  }
+  },
 });
