@@ -1,62 +1,148 @@
-import { TouchableOpacity, View, StyleSheet } from 'react-native';
-import { Text } from '../../atoms/Text/Text';
+import React, { useState } from 'react';
+import {
+  View,
+  StyleSheet,
+  TouchableOpacity,
+  FlatList,
+} from 'react-native';
+import { Text } from '@/components/atoms/Text/Text';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { useColorScheme } from 'nativewind';
+
+interface PickerOption {
+  id: string;
+  label: string;
+}
 
 interface PickerRowProps {
   label: string;
-  value: string;
   icon: string;
-  onPressValue?: () => void; // Thêm prop để xử lý sự kiện nhấn
+  value: string;
+  options: PickerOption[];
+  multiple?: boolean;
+  selectedIds?: string[];
+  onSelect: (value: string | string[]) => void;
 }
 
-export function PickerRow({ label, value, icon, onPressValue }: PickerRowProps) {
-  return (
-    <View style={styles.container}>
-      {/* Phía bên trái: Icon và Nhãn (Không nhấn được) */}
-      <View style={styles.left}>
-        <MaterialCommunityIcons name={icon as any} size={20} color="#94a3b8" />
-        <Text style={styles.label}>{label}</Text>
-      </View>
+export function PickerRow({
+  label,
+  icon,
+  value,
+  options,
+  multiple = false,
+  selectedIds = [],
+  onSelect,
+}: PickerRowProps) {
+  const [open, setOpen] = useState(false);
+  const { colorScheme } = useColorScheme();
+  const isDark = colorScheme === 'dark';
 
-      {/* Phía bên phải: Giá trị và Mũi tên (Có thể nhấn được) */}
-      <TouchableOpacity style={styles.right} onPress={onPressValue} activeOpacity={0.7}>
-        <Text style={styles.value}>{value}</Text>
-        <MaterialCommunityIcons name="chevron-down" size={20} color="#94a3b8" />
+  const textColor = isDark ? '#F8FAFC' : '#1E293B'; // slate-50 : slate-800
+  const subTextColor = isDark ? '#94A3B8' : '#64748B'; // slate-400 : slate-500
+  const dropdownBg = isDark ? '#334155' : '#e8e9f0'; // slate-700 : gray-200
+  const dropdownText = isDark ? '#F8FAFC' : '#0a0a0a';
+
+  return (
+    <View>
+      {/* ===== ROW ===== */}
+      <TouchableOpacity
+        style={styles.row}
+        onPress={() => setOpen(!open)}
+      >
+        <View style={styles.left}>
+          <MaterialCommunityIcons name={icon as any} size={20} color={textColor} />
+          <Text style={[styles.label, { color: textColor }]}>{label}</Text>
+        </View>
+
+        <View style={styles.right}>
+          <Text style={[styles.value, { color: subTextColor }]}>{value}</Text>
+          <MaterialCommunityIcons
+            name={open ? 'chevron-up' : 'chevron-down'}
+            size={20}
+            color={subTextColor}
+          />
+        </View>
       </TouchableOpacity>
+
+      {/* ===== INLINE DROPDOWN ===== */}
+      {open && (
+        <View style={[styles.dropdown, { backgroundColor: dropdownBg }]}>
+          <FlatList
+            data={options}
+            keyExtractor={i => i.id}
+            scrollEnabled={options.length > 5}
+            style={{ maxHeight: 220 }}
+            renderItem={({ item }) => {
+              const checked = selectedIds.includes(item.id);
+              const itemColor = dropdownText;
+
+              return (
+                <TouchableOpacity
+                  style={styles.item}
+                  onPress={() => {
+                    if (multiple) {
+                      const next = checked
+                        ? selectedIds.filter(id => id !== item.id)
+                        : [...selectedIds, item.id];
+                      onSelect(next);
+                    } else {
+                      onSelect(item.id);
+                      setOpen(false);
+                    }
+                  }}
+                >
+                  <Text style={[styles.itemText, { color: itemColor }]}>{item.label}</Text>
+
+                  {multiple ? (
+                    <MaterialCommunityIcons
+                      name={
+                        checked
+                          ? 'checkbox-marked'
+                          : 'checkbox-blank-outline'
+                      }
+                      size={18}
+                      color={itemColor}
+                    />
+                  ) : (
+                    <MaterialCommunityIcons
+                      name="check"
+                      size={18}
+                      color={itemColor}
+                      style={{ opacity: checked ? 1 : 0 }}
+                    />
+                  )}
+                </TouchableOpacity>
+              );
+            }}
+          />
+        </View>
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  row: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
     paddingVertical: 14,
-    borderBottomWidth: 0.5,
-    borderBottomColor: '#1e293b',
-  },
-  left: { 
-    flexDirection: 'row', 
-    alignItems: 'center' 
-  },
-  right: { 
-    flexDirection: 'row', 
     alignItems: 'center',
-    backgroundColor: '#3b82f6',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 8,
   },
-  label: { 
-    color: '#94a3b8', 
-    marginLeft: 10,
-    fontSize: 15,
+  left: { flexDirection: 'row', alignItems: 'center' },
+  label: { marginLeft: 8, fontSize: 15 },
+  right: { flexDirection: 'row', alignItems: 'center' },
+  value: { marginRight: 6 },
+
+  dropdown: {
+    borderRadius: 12,
+    paddingVertical: 6,
+    marginBottom: 8,
   },
-  value: { 
-    color: '#fff', 
-    fontWeight: '600', 
-    marginRight: 4,
-    fontSize: 15,
-  }
+  item: {
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  itemText: { fontSize: 16 },
 });

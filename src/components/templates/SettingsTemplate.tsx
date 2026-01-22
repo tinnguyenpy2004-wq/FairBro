@@ -17,6 +17,8 @@ type Props = {
   language: Language;
   onSelectLanguage: (lang: Language) => void;
   t: any; // Type this properly if possible, but 'any' is safe for quick iteration
+  onEditProfile?: () => void;
+  onDeleteProfile?: () => void;
 };
 
 export default function SettingsTemplate(props: Props) {
@@ -42,6 +44,11 @@ export default function SettingsTemplate(props: Props) {
           <Text className="text-lg font-bold text-slate-900 dark:text-white">{props.name || t.common.guest}</Text>
           <Text className="text-slate-500 dark:text-slate-400 text-sm">{props.email || t.common.not_logged_in}</Text>
         </View>
+        {props.email && (
+           <TouchableOpacity onPress={props.onEditProfile} className="p-2">
+             <Ionicons name="create-outline" size={24} color={isDark ? "#9CA3AF" : "#4B5563"} />
+           </TouchableOpacity>
+        )}
       </View>
 
       {/* Settings Section */}
@@ -107,11 +114,22 @@ export default function SettingsTemplate(props: Props) {
 
       {/* Footer / Logout */}
       <TouchableOpacity 
-        className="bg-white dark:bg-slate-800 p-4 rounded-xl border border-red-100 dark:border-red-900/30 items-center active:bg-red-50 dark:active:bg-red-900/10" 
+        className="bg-white dark:bg-slate-800 p-4 rounded-xl border border-red-100 dark:border-red-900/30 items-center active:bg-red-50 dark:active:bg-red-900/20" 
         onPress={props.onLogout}
+        activeOpacity={0.7}
       >
         <Text className="text-red-500 font-bold text-base">{t.settings.logout}</Text>
       </TouchableOpacity>
+
+      {/* Delete Account */}
+      {props.onDeleteProfile && (
+        <TouchableOpacity 
+            className="mt-6 items-center p-2"
+            onPress={props.onDeleteProfile}
+        >
+            <Text className="text-slate-400 dark:text-slate-600 font-medium text-sm">{t.settings.delete_account}</Text>
+        </TouchableOpacity>
+      )}
 
       {/* Language Modal */}
       <Modal

@@ -1,19 +1,19 @@
-import { User } from "src/domain/models/User";
+import { apiClient } from "./axios.client";
+import { MagicLoginRequestPayload, AuthResponse, GuestLoginPayload, MagicLoginResponse, ExchangeTokenPayload } from "@/domain/models/Auth";
 
-export async function loginApi(
-  account: string,
-  password: string
-): Promise<User> {
-  // fake delay
-  await new Promise((r) => setTimeout(r, 800));
-
-  if (account === "admin" && password === "123456") {
-    return {
-      id: "1",
-      name: "Admin",
-      email: "admin@fairbro.app",
-    };
+export const authApi = {
+  requestMagicLink: async (payload: MagicLoginRequestPayload): Promise<MagicLoginResponse> => {
+    const res = await apiClient.post("/api/v1/auth/magic-login-request", payload);
+    return res.data;
+  },
+  
+  exchangeToken: async (payload: ExchangeTokenPayload): Promise<AuthResponse> => {
+    const res = await apiClient.post("/api/v1/auth/exchange-token", payload);
+    return res.data;
   }
+};
 
-  throw new Error("Invalid credentials");
+export async function guestLoginApi(payload: GuestLoginPayload) {
+  const res = await apiClient.post("/api/v1/auth/guest", payload);
+  return res.data;
 }

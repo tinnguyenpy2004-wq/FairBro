@@ -1,27 +1,23 @@
 import "./src/main.css";
 import { StatusBar } from "expo-status-bar";
-import { StyleSheet, Text, View } from "react-native";
-import React, { useEffect } from "react";
+import React from "react";
 import AppNavigator from "@/navigation/AppNavigator";
-import { useAuth } from "@/viewmodels/useAuth";
+import Toast from "react-native-toast-message";
+import { toastConfig } from "@/config/toast";
+import { useAuthStore } from "@/services/store/auth.store";
 
 export default function App() {
-  const { isAuthenticated, loginAsGuest } = useAuth();
+  const restoreSession = useAuthStore((s) => s.restoreSession);
 
-  useEffect(() => {
-    if (!isAuthenticated) {
-      loginAsGuest();
-    }
-  }, [isAuthenticated]);
+  React.useEffect(() => {
+    restoreSession();
+  }, []);
 
-  return <AppNavigator />;
+  return (
+    <>
+      <StatusBar style="auto" />
+      <AppNavigator />
+      <Toast config={toastConfig} topOffset={60} />
+    </>
+  );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#fff",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-});

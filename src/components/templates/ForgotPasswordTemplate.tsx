@@ -1,48 +1,55 @@
-import React from 'react';
-import { View, StyleSheet, SafeAreaView, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
-import { ForgotPasswordForm } from '../organisms/ForgotPasswordForm';
+import { View } from "react-native";
+import FormInput from "@/components/atoms/Input/FormInput";
+import AppButton from "@/components/atoms/Button/AppButton";
+import AppText from "@/components/atoms/Text/AppText";
 
-interface ForgotPasswordTemplateProps {
+type Props = {
   email: string;
-  emailError?: string;
-  onEmailChange: (text: string) => void;
-  onSubmit: () => void;
-  onBack: () => void;
-}
+  emailError: string;
+  loading: boolean;
+  success: boolean;
 
-export const ForgotPasswordTemplate: React.FC<ForgotPasswordTemplateProps> = (props) => {
-  return (
-    <SafeAreaView style={styles.container}>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        style={styles.keyboardView}
-      >
-        <ScrollView contentContainerStyle={styles.scrollContent} bounces={false}>
-          <View style={styles.contentContainer}>
-            <ForgotPasswordForm {...props} />
-          </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
-  );
+  setEmail: (v: string) => void;
+  onSendResetLink: () => void;
+  onBackToLogin: () => void;
 };
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#050505', // Màu nền màn hình (đen/tối)
-  },
-  keyboardView: {
-    flex: 1,
-  },
-  scrollContent: {
-    flexGrow: 1,
-    justifyContent: 'center',
-    padding: 20,
-  },
-  contentContainer: {
-    width: '100%',
-    maxWidth: 400,
-    alignSelf: 'center',
-  },
-});
+export default function ForgotPasswordTemplate(props: Props) {
+  if (props.success) {
+    return (
+      <View style={{ padding: 24, gap: 16 }}>
+        <AppText align="center">
+          Nếu email tồn tại, hệ thống đã gửi hướng dẫn đặt lại mật khẩu.
+          {"\n"}Vui lòng kiểm tra hộp thư (và Spam).
+        </AppText>
+
+        <AppButton title="Quay lại đăng nhập" onPress={props.onBackToLogin} />
+      </View>
+    );
+  }
+
+  return (
+    <View style={{ padding: 24, gap: 16 }}>
+      <FormInput
+        label="Email"
+        value={props.email}
+        onChangeText={props.setEmail}
+        error={props.emailError}
+        type="email"
+      />
+
+      <AppButton
+        title="Gửi link đặt lại mật khẩu"
+        onPress={props.onSendResetLink}
+        loading={props.loading}
+        disabled={props.loading}
+      />
+
+      <AppButton
+        title="Quay lại đăng nhập"
+        variant="ghost"
+        onPress={props.onBackToLogin}
+      />
+    </View>
+  );
+}

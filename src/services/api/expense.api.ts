@@ -1,0 +1,47 @@
+/* ================= API ================= */
+
+import { ApiTransaction, Transaction, TransactionPayload, TransactionResponse } from "@/domain/models/Expense";
+import { apiClient } from "./axios.client";
+
+export const createTransactionApi = async (
+  groupId: string,
+  payload: TransactionPayload
+): Promise<TransactionResponse> => {
+  const res = await apiClient.post(
+    `/api/v1/groups/${groupId}/transactions`,
+    payload
+  );
+
+  return res.data;
+};
+
+
+// 🔥 ADAPTER
+const mapApiTransaction = (t: ApiTransaction): Transaction => ({
+  id: t.id,
+  title: t.title,
+  amount: Number(t.amount),
+  currency: t.currency,
+  transaction_date: t.transaction_date,
+  payer_name: t.payer_name,
+  category_name: t.category_name,
+  category_icon: t.category_icon,
+  type: t.type,
+  your_share: t.your_share ? Number(t.your_share) : undefined,
+});
+/* ================= API ================= */
+
+export const getTransactionsApi = async (
+  groupId: string,
+  page = 1,
+  limit = 20
+) => {
+  const res = await apiClient.get(`/api/v1/groups/${groupId}/transactions`, {
+    params: { page, limit },
+  });
+
+  return {
+    ...res.data,
+    transactions: res.data.transactions.map(mapApiTransaction),
+  };
+};

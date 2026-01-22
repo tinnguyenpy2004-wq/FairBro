@@ -1,40 +1,60 @@
-import React, { useState } from 'react';
-import { Alert, useColorScheme } from 'react-native';
-import { CreateGroupTemplate } from '../../components/templates/CreateGroupTemplate';
-import { Colors } from '../../constants/Colors';
-import { createGroupApi } from '../../services/api/group.api';
+import { useState } from "react";
+import { useColorScheme } from "react-native";
+import Toast from "react-native-toast-message";
+import { useNavigation } from "@react-navigation/native";
 
-export function CreateGroupScreen({ navigation }: any) {
-  const theme = useColorScheme() || 'light';
+import { CreateGroupTemplate } from "@/components/templates/CreateGroupTemplate";
+import { createGroupApi } from "@/services/api/group.api";
+import { Colors } from "@/constants/Colors";
+import { CreateGroupPayload } from "@/domain/models/Group";
+
+export function CreateGroupScreen() {
+  const navigation = useNavigation<any>();
+  const theme = useColorScheme() || "light";
   const color = Colors[theme];
 
-  const [form, setForm] = useState({
-    name: '',
-    description: '',
-    group_type: 'trip' as 'trip' | 'home' | 'couple' | 'other',
-    currency: 'VND',
-    budget: ''
-  });
   const [loading, setLoading] = useState(false);
 
-  const handleCreate = async () => {
-    if (!form.name.trim()) return Alert.alert("Thông báo", "Tên nhóm không được để trống");
+  const [form, setForm] = useState<CreateGroupPayload>({
+    name: "",
+    description: "",
+    group_type: "trip",
+    currency: "VND",
+    budget: 0,
+  });
 
-    setLoading(true);
-    try {
-      const response = await createGroupApi({
-        ...form,
-        budget: Number(form.budget) || 0
+  const onSubmit = async () => {
+    if (!form.name.trim()) {
+      Toast.show({
+        type: "error",
+        text1: "Lỗi",
+        text2: "Vui lòng nhập tên nhóm",
       });
-      
-      // Khi thành công, API trả về invite_code, có thể dùng để hiện Modal mời thành viên
-      Alert.alert(
-        "Thành công!", 
-        `Mã mời của bạn là: ${response.invite_code}`,
-        [{ text: "OK", onPress: () => navigation.replace('GroupDetail', { groupId: response.id }) }]
-      );
+      return;
+    }
+
+    try {
+      setLoading(true);
+
+      await createGroupApi({
+        ...form,
+        budget: Number(form.budget),
+      });
+
+      Toast.show({
+        type: "success",
+        text1: "Thành công",
+        text2: "Tạo nhóm thành công",
+      });
+
+      // 🔥 quay về + reload
+      navigation.goBack();
     } catch (err: any) {
-      Alert.alert("Lỗi", err.response?.data?.message || "Tạo nhóm thất bại");
+      Toast.show({
+        type: "error",
+        text1: "Lỗi",
+        text2: err?.response?.data?.message || "Không thể tạo nhóm",
+      });
     } finally {
       setLoading(false);
     }
@@ -46,7 +66,7 @@ export function CreateGroupScreen({ navigation }: any) {
       form={form}
       setForm={setForm}
       loading={loading}
-      onSubmit={handleCreate}
+      onSubmit={onSubmit}
       onBack={() => navigation.goBack()}
     />
   );

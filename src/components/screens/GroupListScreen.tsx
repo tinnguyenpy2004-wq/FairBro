@@ -1,139 +1,118 @@
-// import { useEffect, useState } from "react";
-// import { ActivityIndicator, View, StyleSheet } from "react-native";
-// import { getGroups, Group } from "@/services/api/group.api";
-// import { GroupListTemplate } from "@/components/templates/GroupListTemplate";
+// src/components/screens/GroupListScreen.tsx
+import { useState, useCallback } from "react";
+import { View, StyleSheet, ActivityIndicator } from "react-native";
+import Toast from "react-native-toast-message";
+import { useFocusEffect } from "@react-navigation/native";
 
-// export function GroupListScreen() {
-//   const [groups, setGroups] = useState<Group[]>([]);
-//   const [loading, setLoading] = useState(true);
-
-//   useEffect(() => {
-//     let mounted = true; // 👈 chặn memory leak
-
-//     const loadGroups = async () => {
-//       console.log("🚀 loadGroups start");
-
-//       try {
-//         const res = await Promise.race([
-//           getGroups("ACCESS_TOKEN"),
-//           new Promise<Group[]>((_, reject) =>
-//             setTimeout(() => reject("TIMEOUT"), 5000)
-//           ),
-//         ]);
-
-//         console.log("✅ API success", res);
-//         if (mounted) setGroups(res);
-//       } catch (err) {
-//         console.log("❌ API fail → dùng MOCK", err);
-
-//         if (mounted) {
-//           setGroups([
-//             {
-//               id: "g1",
-//               name: "Da Lat Trip 2024",
-//               group_type: "trip",
-//               role: "owner",
-//               member_count: 4,
-//               your_balance: 150000,
-//               currency: "VND",
-//             },
-//             {
-//               id: "g2",
-//               name: "Tiền nhà tháng 1",
-//               group_type: "home",
-//               role: "member",
-//               member_count: 2,
-//               your_balance: -2000000,
-//               currency: "VND",
-//             },
-//           ]);
-//         }
-//       } finally {
-//         console.log("🧹 setLoading(false)");
-//         if (mounted) setLoading(false);
-//       }
-//     };
-
-//     loadGroups();
-
-//     return () => {
-//       mounted = false;
-//     };
-//   }, []);
-
-//   if (loading) {
-//     console.log("⏳ loading...");
-//     return (
-//       <View style={styles.loading}>
-//         <ActivityIndicator size="large" />
-//       </View>
-//     );
-//   }
-
-//   const totalBalance = groups.reduce(
-//     (sum, g) => sum + g.your_balance,
-//     0
-//   );
-
-//   return (
-//     <GroupListTemplate
-//       groups={groups}
-//       totalBalance={totalBalance}
-//     />
-//   );
-// }
-
-// const styles = StyleSheet.create({
-//   loading: {
-//     flex: 1,
-//     justifyContent: "center",
-//     alignItems: "center",
-//   },
-// });
-import { View, StyleSheet } from "react-native";
 import { GroupListTemplate } from "@/components/templates/GroupListTemplate";
-import { Group } from "@/services/api/group.api";
+import { getGroups, Group } from "@/services/api/group.api";
+import { joinGroupByCodeApi } from "@/services/api/group.api";
 
 export function GroupListScreen() {
-  const groups: Group[] = [
-    {
-      id: "g1",
-      name: "Da Lat Trip 2024",
-      group_type: "trip",
-      role: "owner",
-      member_count: 4,
-      your_balance: 150000,
-      currency: "VND",
-    },
-    {
-      id: "g2",
-      name: "Tiền nhà tháng 1",
-      group_type: "home",
-      role: "member",
-      member_count: 2,
-      your_balance: -2000000,
-      currency: "VND",
-    },
-  ];
+  const [groups, setGroups] = useState<Group[]>([]);
+  const [loading, setLoading] = useState(false);
 
-  const totalBalance = groups.reduce(
-    (sum, g) => sum + g.your_balance,
-    0
+  // modal join
+  const [showJoinModal, setShowJoinModal] = useState(false);
+  const [inviteCode, setInviteCode] = useState("");
+  const [keyword, setKeyword] = useState("");
+  
+  const loadGroups = async () => {
+    try {
+      setLoading(true);
+      const data = await getGroups();
+      setGroups(data);
+    } catch (err: any) {
+      Toast.show({
+        type: "error",
+        text1: "Lỗi",
+        text2: "Không thể tải danh sách nhóm",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useFocusEffect(
+    useCallback(() => {
+      loadGroups();
+    }, []),
   );
 
+  // 🔥 JOIN GROUP
+  const handleJoinGroup = async () => {
+    if (!inviteCode.trim()) {
+      Toast.show({
+        type: "error",
+        text1: "Lỗi",
+        text2: "Vui lòng nhập mã mời",
+      });
+      return;
+    }
+
+    // cho phép paste cả link
+    const code = inviteCode.includes("/")
+      ? inviteCode.split("/").pop()!
+      : inviteCode.trim();
+
+    try {
+      await joinGroupByCodeApi(code);
+      Toast.show({
+        type: "success",
+        text1: "Thành công",
+        text2: "Bạn đã tham gia nhóm",
+      });
+      setShowJoinModal(false);
+      setInviteCode("");
+      loadGroups();
+    } catch (err: any) {
+      const apiError = err?.response?.data;
+
+      let message = "Không thể tham gia nhóm";
+      switch (apiError?.error) {
+        case "INVALID_CODE":
+          message = "Mã mời không hợp lệ";
+          break;
+        case "ALREADY_JOINED":
+          message = "Bạn đã ở trong nhóm này";
+          break;
+        case "CODE_EXPIRED":
+          message = "Mã mời đã hết hạn";
+          break;
+        default:
+          message = apiError?.message || message;
+      }
+
+      Toast.show({ type: "error", text1: "Lỗi", text2: message });
+    }
+  };
+
+  if (loading) {
+    return (
+      <View className="flex-1 justify-center items-center bg-slate-50 dark:bg-slate-900">
+        <ActivityIndicator size="large" color="#3B82F6" />
+      </View>
+    );
+  }
+  const filteredGroups = groups.filter((g) =>
+    g.name.toLowerCase().includes(keyword.toLowerCase())
+  );
+
+
   return (
-    <View style={styles.container}>
+    <View className="flex-1 bg-slate-50 dark:bg-slate-900">
       <GroupListTemplate
-        groups={groups}
-        totalBalance={totalBalance}
+        groups={filteredGroups}
+        keyword={keyword}
+        onChangeKeyword={setKeyword}
+        onPressAdd={() => setShowJoinModal(true)}
+        showJoinModal={showJoinModal}
+        inviteCode={inviteCode}
+        onChangeInviteCode={setInviteCode}
+        onCloseJoin={() => setShowJoinModal(false)}
+        onJoinGroup={handleJoinGroup}
       />
+
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,                 // 🔥 BẮT BUỘC
-    backgroundColor: "#F8FAFC",
-  },
-});

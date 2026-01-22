@@ -104,28 +104,74 @@ export function CreateGroupTemplate({
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
-  scrollContent: { padding: 20 },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 10, marginBottom: 20 },
-  headerTitle: { fontSize: 18, fontWeight: '700' },
-  form: { marginTop: 10 },
-  label: { fontSize: 13, fontWeight: '600', marginBottom: 6 },
+  container: {
+    flex: 1,
+  },
+
+  scrollContent: {
+    padding: 20,
+  },
+
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 24,
+  },
+
+  headerTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    letterSpacing: 0.3,
+  },
+
+  form: {
+    gap: 16,
+  },
+
+  label: {
+    fontSize: 13,
+    fontWeight: '600',
+    marginBottom: 6,
+  },
+
+  /* ===== GROUP TYPE ===== */
   typeGrid: {
-  flexDirection: 'row',
-  flexWrap: 'wrap',
-  justifyContent: 'space-between',
-  rowGap: 12,
-},
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    rowGap: 12,
+  },
 
   typeCard: {
-  width: '48%',
-  height: 90,
-  padding: 10,
-  borderRadius: 12,
-  borderWidth: 1.5,
-  alignItems: 'center',
-  justifyContent: 'center',
-},
+    width: '48%',
+    height: 96,
+    borderRadius: 16,
+    borderWidth: 1.5,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#FFFFFF',
+    shadowColor: '#000',
+    shadowOpacity: 0.05,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 3,
+  },
 
-  currencyBox: { height: 50, borderRadius: 12, justifyContent: 'center', alignItems: 'center' }
+  /* ===== INPUT ===== */
+  input: {
+    height: 50,
+    borderRadius: 14,
+    paddingHorizontal: 14,
+    fontSize: 15,
+    borderWidth: 1,
+  },
+
+  currencyBox: {
+    height: 50,
+    borderRadius: 14,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 1,
+  },
 });

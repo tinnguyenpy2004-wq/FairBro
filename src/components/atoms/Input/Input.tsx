@@ -12,7 +12,7 @@ export function Input({ iconName, style, ...props }: Props) {
         <MaterialCommunityIcons
           name={iconName as any}
           size={20}
-          color="#94a3b8"
+          color="gray"
           style={styles.icon}
         />
       )}
@@ -32,7 +32,7 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#0f172a',
+    backgroundColor: '#F2F2F2',
     borderRadius: 8,
     paddingHorizontal: 12,
     marginBottom: 12,
