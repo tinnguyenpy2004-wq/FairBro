@@ -15,7 +15,8 @@ export function GroupListScreen() {
   // modal join
   const [showJoinModal, setShowJoinModal] = useState(false);
   const [inviteCode, setInviteCode] = useState("");
-
+  const [keyword, setKeyword] = useState("");
+  
   const loadGroups = async () => {
     try {
       setLoading(true);
@@ -93,13 +94,17 @@ export function GroupListScreen() {
       </View>
     );
   }
+  const filteredGroups = groups.filter((g) =>
+    g.name.toLowerCase().includes(keyword.toLowerCase())
+  );
+
 
   return (
     <View className="flex-1 bg-slate-50 dark:bg-slate-900">
       <GroupListTemplate
-        groups={groups}
-        searchKeyword=""
-        onChangeSearchKeyword={() => {}}
+        groups={filteredGroups}
+        keyword={keyword}
+        onChangeKeyword={setKeyword}
         onPressAdd={() => setShowJoinModal(true)}
         showJoinModal={showJoinModal}
         inviteCode={inviteCode}
@@ -107,6 +112,7 @@ export function GroupListScreen() {
         onCloseJoin={() => setShowJoinModal(false)}
         onJoinGroup={handleJoinGroup}
       />
+
     </View>
   );
 }
