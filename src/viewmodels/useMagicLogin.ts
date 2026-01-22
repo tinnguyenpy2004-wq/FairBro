@@ -101,5 +101,12 @@ export function useMagicLogin() {
     loading,
     onRequestLink,
     loginAsGuest,
+
+    loginWithFacebook: () => {
+      Toast.show({ type: "info", text1: "Coming soon" });
+    },
+    loginWithGoogle: () => {
+      Toast.show({ type: "info", text1: "Coming soon" });
+    },
   };
 }

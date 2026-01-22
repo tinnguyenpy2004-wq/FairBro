@@ -6,7 +6,8 @@ export function MagicLoginScreen() {
   const { 
     email, setEmail, 
     fullName, setFullName, 
-    loading, onRequestLink, loginAsGuest
+    loading, onRequestLink, 
+    loginAsGuest, loginWithGoogle, loginWithFacebook
   } = useMagicLogin();
 
   return (
@@ -16,6 +17,8 @@ export function MagicLoginScreen() {
       loading={loading}
       onSubmit={onRequestLink}
       onGuest={loginAsGuest}
+      onGoogle={loginWithGoogle}
+      onFacebook={loginWithFacebook}
     />
   );
 }

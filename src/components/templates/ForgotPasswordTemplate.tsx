@@ -1,5 +1,5 @@
 import { View } from "react-native";
-import FormInput from "@/components/molecules/FormInput";
+import FormInput from "@/components/atoms/Input/FormInput";
 import AppButton from "@/components/atoms/Button/AppButton";
 import AppText from "@/components/atoms/Text/AppText";
 
