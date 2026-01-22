@@ -1,5 +1,5 @@
 import { apiClient } from "./axios.client";
-import { MagicLoginRequestPayload, AuthResponse, GuestLoginPayload, MagicLoginResponse } from "@/domain/models/Auth";
+import { MagicLoginRequestPayload, AuthResponse, GuestLoginPayload, MagicLoginResponse, ExchangeTokenPayload } from "@/domain/models/Auth";
 
 export const authApi = {
   requestMagicLink: async (payload: MagicLoginRequestPayload): Promise<MagicLoginResponse> => {
@@ -7,8 +7,8 @@ export const authApi = {
     return res.data;
   },
   
-  exchangeToken: async (token: string): Promise<AuthResponse> => {
-    const res = await apiClient.post("/api/v1/auth/exchange-token", { token });
+  exchangeToken: async (payload: ExchangeTokenPayload): Promise<AuthResponse> => {
+    const res = await apiClient.post("/api/v1/auth/exchange-token", payload);
     return res.data;
   }
 };

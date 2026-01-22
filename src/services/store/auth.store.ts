@@ -14,7 +14,13 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     set({ isLoading: true });
 
     try {
-      const data = await authApi.exchangeToken(token);
+
+      const payload = {
+        token: token,
+        device_id: "android",
+      };
+
+      const data = await authApi.exchangeToken(payload);
       
       const accessToken = data.access_token;
       
@@ -24,8 +30,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         set({ token: accessToken });
       }
 
-      // Giả định API trả về user info trong response hoặc cần gọi API get profile
-      // Ở đây map tạm thời từ response nếu có, hoặc set user cơ bản
       if (data.user) {
          set({ user: { id: data.user.id, name: data.user.full_name, email: data.user.email, avatar: data.user.avatar_url } });
       }
