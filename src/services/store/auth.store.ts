@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { guestLoginApi, authApi } from "@/services/api/auth.api";
+import { getMeApi } from "@/services/api/user.api";
 import { TokenManager } from "@/services/api/token.manager";
 import { AuthState } from "@/domain/models/AuthState";
 import { getDeviceId } from "@/utils/device";
@@ -89,7 +90,14 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       if (token) {
         TokenManager.setToken(token);
         set({ token });
-        // Ideally fetch user profile here too
+        
+        // 🔥 Restore User Profile
+        try {
+          const user = await getMeApi();
+          set({ user });
+        } catch (err) {
+          console.error("Failed to fetch user profile", err);
+        }
       }
     } catch (e) {
       console.error("Failed to restore session", e);
