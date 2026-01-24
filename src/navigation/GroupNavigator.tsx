@@ -216,7 +216,15 @@ export default function GroupNavigator() {
           onPress={() => setShowAction(false)}
           style={styles.overlay}
         >
-          <View style={[styles.sheet, { backgroundColor: bgColor }]}>
+          <View style={[
+            styles.sheet, 
+            { 
+              backgroundColor: bgColor, 
+              marginBottom: 60 + insets.bottom + 10, // TabBar height + padding
+              marginHorizontal: 16,
+              borderRadius: 20 // Rounded all corners
+            }
+          ]}>
             <TouchableOpacity
               style={styles.action}
               onPress={() => {
