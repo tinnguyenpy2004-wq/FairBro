@@ -22,14 +22,7 @@ export default function AppNavigator() {
   return (
     <NavigationContainer>
       <Stack.Navigator screenOptions={{ headerShown: false }}>
-        {/* AUTH FLOW */}
-        <Stack.Screen name="Auth" component={AuthNavigator} />
-
-        {/* MAIN FLOW */}
         <Stack.Screen name="Main" component={GroupNavigator} />
-
-        {/* FULL SCREEN (NO TAB) */}
-        {/* FULL SCREEN (NO TAB) */}
         <Stack.Screen name="AddExpense" component={AddExpenseScreen} />
         <Stack.Screen name="CreateGroup" component={CreateGroupScreen} />
         <Stack.Screen name="DebtDetail" component={GroupDebtDetailScreen} />
