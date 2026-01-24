@@ -5,3 +5,8 @@ export type User = {
   avatar?: string | null;
   isGuest?: boolean;
 };
+
+export type TempMember={
+  group_id : string;
+  mem_ib : string;
+}

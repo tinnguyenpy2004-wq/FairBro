@@ -5,8 +5,8 @@ import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import AuthNavigator from "./AuthNavigator";
 import GroupNavigator from "./GroupNavigator";
 import AddExpenseScreen from "@/components/screens/AddExpenseScreen";
-import { CreateGroupScreen } from "@/components/screens/CreateGroupScreen";
 import { GroupDebtDetailScreen } from "@/components/screens/GroupDebtDetailScreen";
+import CreateGroupScreen from "@/components/screens/CreateGroupScreen";
 
 export type RootStackParamList = {
   Auth: undefined;

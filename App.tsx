@@ -9,10 +9,10 @@ import AuthGate from "@/navigation/AuthGate";
 
 export default function App() {
   return (
-    <>
+    <SafeAreaProvider>
       <StatusBar style="auto" />
       <AuthGate />
       <Toast config={toastConfig} topOffset={60} />
-    </>
+    </SafeAreaProvider>
   );
 }

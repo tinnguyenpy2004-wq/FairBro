@@ -6,7 +6,6 @@ import {
   Modal, 
   TextInput, 
   ActivityIndicator,
-  Share
 } from 'react-native';
 import { Text } from '../atoms/Text/Text';
 import { GroupInfo, GroupMember } from '../../services/api/group.api';
@@ -14,11 +13,12 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useLanguageStore } from '@/services/store/language.store';
 import { useColorScheme } from 'nativewind';
-
+import { useAuthStore } from '@/services/store/auth.store';
+import { NativeSyntheticEvent, TextInputSubmitEditingEventData, TextInputFocusEventData } from 'react-native';
 interface Props {
   groupData?: GroupInfo;
   members?: GroupMember[];
-  
+  currentUserId? :string;
   // Permissions
   canEdit: boolean;
   canDelete: boolean;
@@ -42,6 +42,12 @@ interface Props {
   onLeave: () => void;
   onDeleteGroup: () => void;
   onNavigate: (name: string) => void;
+
+  onUpdateMemberName: (memberId: string, newName: string) => void;
+  onDeleteMember: (memberId: string) => void;
+  isAdding: boolean;
+  onToggleAdd: () => void;
+  onConfirmAdd: (name: string) => void;
 }
 
 export function GroupDetail_SettingsTemplate({ 
@@ -65,12 +71,17 @@ export function GroupDetail_SettingsTemplate({
 
   onLeave, 
   onDeleteGroup,
-  onNavigate 
+  onNavigate ,
+  onDeleteMember,
+  onUpdateMemberName,
+  isAdding, 
+  onConfirmAdd,
+  onToggleAdd
 }: Props) {
   const t = useLanguageStore((s) => s.t);
   const { colorScheme } = useColorScheme();
   const isDark = colorScheme === 'dark';
-  
+  const currentUser = useAuthStore((s) => s.user);
   // Icon colors
   const menuIconColor = isDark ? "#E2E8F0" : "#1E293B"; // slate-200 : slate-800
   const chevronColor = isDark ? "#64748B" : "#cbd5e1"; // slate-500 : slate-300
@@ -108,26 +119,67 @@ export function GroupDetail_SettingsTemplate({
 
       {/* 2. Members Section */}
       <View className="flex-row justify-between items-center mb-3">
-        <Text className="text-slate-500 dark:text-slate-400 font-bold uppercase text-xs">{t.groups.members} ({members?.length})</Text>
-        <TouchableOpacity onPress={() => onNavigate('AddMember')}>
+        <Text className="text-slate-500 dark:text-slate-400 font-bold uppercase text-xs">
+          {t.groups.members} ({members?.length})
+        </Text>
+        <TouchableOpacity onPress={onToggleAdd}>
           <Text className="text-blue-500 font-bold">+ {t.group_detail.add_member}</Text>
         </TouchableOpacity>
       </View>
 
       <View className="bg-white dark:bg-slate-800 rounded-3xl px-4 shadow-sm mb-6">
         {members?.map((member, index) => (
-          <View key={member.user.id} className={`flex-row items-center py-3.5 ${index !== 0 ? 'border-t border-slate-100 dark:border-slate-700' : ''}`}>
+          <View 
+            key={member.user.id} 
+            className={`flex-row items-center py-3.5 ${index !== 0 ? 'border-t border-slate-100 dark:border-slate-700' : ''}`}
+          >
+            {/* Avatar */}
             <View className={`w-10 h-10 rounded-full justify-center items-center ${member.role === 'owner' ? 'bg-sky-500' : 'bg-pink-400'}`}>
               <Text className="text-white font-bold text-sm">{member.user.name.charAt(0)}</Text>
             </View>
-            <View className="ml-3">
-              <Text className="text-slate-800 dark:text-slate-100 font-bold text-sm">{member.user.name}</Text>
-              <Text className="text-slate-400 text-xs">{member.role === 'owner' ? 'Admin' : 'Member'}</Text>
+
+            {/* Name Input & Role */}
+            <View className="ml-3 flex-1">
+              <TextInput
+                className="text-slate-800 dark:text-slate-100 font-bold text-sm p-0"
+                defaultValue={member.user.name}
+                onBlur={(e: any) => onUpdateMemberName(member.user.id, e.nativeEvent.text)}
+                placeholder="Tên thành viên..."
+                placeholderTextColor="#94a3b8"
+              />
+              <Text className="text-slate-400 text-xs">
+                {member.role === 'owner' ? 'Admin' : 'Member'}
+              </Text>
             </View>
+
+            {/* Delete Action - Chỉ hiện nếu can_delete là true hoặc theo logic của bạn */}
+           {canEdit && member.user.id !== currentUser?.id  && (
+              <TouchableOpacity onPress={() => onDeleteMember(member.user.id)}>
+                <MaterialCommunityIcons name="minus-circle-outline" size={22} color="#ef4444" />
+              </TouchableOpacity>
+            )}
           </View>
         ))}
+        {isAdding && (
+    <View className="flex-row items-center py-3.5 border-t border-slate-100 dark:border-slate-700">
+      <View className="w-10 h-10 rounded-full bg-slate-200 dark:bg-slate-600 justify-center items-center">
+        <MaterialCommunityIcons name="account-plus" size={20} color="gray" />
       </View>
-
+      <View className="ml-3 flex-1">
+        <TextInput
+          className="text-slate-800 dark:text-slate-100 font-bold text-sm p-0"
+          placeholder="Nhập tên thành viên mới..."
+          autoFocus
+          returnKeyType="done"
+          // Sử dụng đúng type cho Submit
+          onSubmitEditing={(e: any) => onConfirmAdd(e.nativeEvent.text)}
+          onBlur={(e: any) => onConfirmAdd(e.nativeEvent.text)}
+                />
+      </View>
+    </View>
+  )}
+      </View>
+        
       {/* 3. Invite Section */}
       {canEdit && (
         <View className="bg-white dark:bg-slate-800 rounded-3xl px-4 py-4 mb-6 shadow-sm">
@@ -161,7 +213,7 @@ export function GroupDetail_SettingsTemplate({
             )}
         </View>
       )}
-
+      
       {/* 4. Settings Menu Section */}
       <View className="bg-white dark:bg-slate-800 rounded-3xl px-4 mb-6 shadow-sm">
         <MenuRow 

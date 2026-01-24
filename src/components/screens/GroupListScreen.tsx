@@ -1,28 +1,34 @@
-// src/components/screens/GroupListScreen.tsx
-import { useState, useCallback } from "react";
-import { View, StyleSheet, ActivityIndicator } from "react-native";
+import { useState, useCallback, useEffect } from "react";
+import { View, ActivityIndicator } from "react-native";
 import Toast from "react-native-toast-message";
-import { useFocusEffect } from "@react-navigation/native";
+import {
+  useFocusEffect,
+  useRoute,
+  useNavigation,
+} from "@react-navigation/native";
 
 import { GroupListTemplate } from "@/components/templates/GroupListTemplate";
-import { getGroups, Group } from "@/services/api/group.api";
-import { joinGroupByCodeApi } from "@/services/api/group.api";
+import { getGroups, Group, joinGroupByCodeApi } from "@/services/api/group.api";
 
 export function GroupListScreen() {
+  const route = useRoute<any>();
+  const navigation = useNavigation<any>();
+
   const [groups, setGroups] = useState<Group[]>([]);
   const [loading, setLoading] = useState(false);
 
-  // modal join
   const [showJoinModal, setShowJoinModal] = useState(false);
   const [inviteCode, setInviteCode] = useState("");
   const [keyword, setKeyword] = useState("");
-  
+
+  /* ================= LOAD GROUPS ================= */
+
   const loadGroups = async () => {
     try {
       setLoading(true);
       const data = await getGroups();
       setGroups(data);
-    } catch (err: any) {
+    } catch {
       Toast.show({
         type: "error",
         text1: "Lỗi",
@@ -39,7 +45,18 @@ export function GroupListScreen() {
     }, []),
   );
 
-  // 🔥 JOIN GROUP
+  /* ================= OPEN JOIN MODAL FROM NAV ================= */
+  useEffect(() => {
+    if (route.params?.openJoin) {
+      setShowJoinModal(true);
+
+      // ✅ CLEAR PARAM NGAY SAU KHI DÙNG
+      navigation.setParams({ openJoin: false });
+    }
+  }, [route.params?.openJoin]);
+
+  /* ================= JOIN GROUP ================= */
+
   const handleJoinGroup = async () => {
     if (!inviteCode.trim()) {
       Toast.show({
@@ -50,18 +67,19 @@ export function GroupListScreen() {
       return;
     }
 
-    // cho phép paste cả link
     const code = inviteCode.includes("/")
       ? inviteCode.split("/").pop()!
       : inviteCode.trim();
 
     try {
       await joinGroupByCodeApi(code);
+
       Toast.show({
         type: "success",
         text1: "Thành công",
         text2: "Bạn đã tham gia nhóm",
       });
+
       setShowJoinModal(false);
       setInviteCode("");
       loadGroups();
@@ -87,6 +105,8 @@ export function GroupListScreen() {
     }
   };
 
+  /* ================= UI ================= */
+
   if (loading) {
     return (
       <View className="flex-1 justify-center items-center bg-slate-50 dark:bg-slate-900">
@@ -94,10 +114,10 @@ export function GroupListScreen() {
       </View>
     );
   }
-  const filteredGroups = groups.filter((g) =>
-    g.name.toLowerCase().includes(keyword.toLowerCase())
-  );
 
+  const filteredGroups = groups.filter((g) =>
+    g.name.toLowerCase().includes(keyword.toLowerCase()),
+  );
 
   return (
     <View className="flex-1 bg-slate-50 dark:bg-slate-900">
@@ -112,7 +132,6 @@ export function GroupListScreen() {
         onCloseJoin={() => setShowJoinModal(false)}
         onJoinGroup={handleJoinGroup}
       />
-
     </View>
   );
 }

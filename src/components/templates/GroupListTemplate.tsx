@@ -35,34 +35,41 @@ export const GroupListTemplate: React.FC<Props> = ({
 }) => {
   const t = useLanguageStore((s) => s.t);
   const { colorScheme } = useColorScheme();
-  const isDark = colorScheme === 'dark';
+  const isDark = colorScheme === "dark";
 
   return (
-    <SafeAreaView className="flex-1 bg-slate-50 dark:bg-slate-900" edges={['top', 'left', 'right']}>
+    <SafeAreaView
+      className="flex-1 bg-slate-50 dark:bg-slate-900"
+      edges={["top", "left", "right"]}
+    >
       <View className="flex-1 px-4 pt-2">
         {/* HEADER */}
         <View className="flex-row justify-between items-center mb-4">
-            <Text className="text-3xl font-extrabold text-slate-900 dark:text-white">
-                {t.groups.title}
-            </Text>
-            <TouchableOpacity 
-                onPress={onPressAdd}
-                className="w-10 h-10 rounded-full bg-slate-200 dark:bg-slate-700 justify-center items-center"
-            >
-                <MaterialCommunityIcons name="plus" size={24} color={isDark ? "white" : "#0F172A"} />
-            </TouchableOpacity>
+          <Text className="text-3xl font-extrabold text-slate-900 dark:text-white">
+            {t.groups.title}
+          </Text>
+          <TouchableOpacity
+            onPress={onPressAdd}
+            className="w-10 h-10 rounded-full bg-slate-200 dark:bg-slate-700 justify-center items-center"
+          >
+            <MaterialCommunityIcons
+              name="plus"
+              size={24}
+              color={isDark ? "white" : "#0F172A"}
+            />
+          </TouchableOpacity>
         </View>
 
         {/* SEARCH */}
         <View className="flex-row items-center bg-slate-100 dark:bg-slate-800 rounded-xl px-3 h-12 mb-4">
-            <MaterialCommunityIcons name="magnify" size={20} color="#94A3B8" />
-            <TextInput
-                placeholder={t.groups.search_placeholder}
-                placeholderTextColor="#94A3B8"
-                value={keyword}
-                onChangeText={onChangeKeyword}
-                className="flex-1 ml-2 text-slate-900 dark:text-white text-base"
-            />
+          <MaterialCommunityIcons name="magnify" size={20} color="#94A3B8" />
+          <TextInput
+            placeholder={t.groups.search_placeholder}
+            placeholderTextColor="#94A3B8"
+            value={keyword}
+            onChangeText={onChangeKeyword}
+            className="flex-1 ml-2 text-slate-900 dark:text-white text-base"
+          />
         </View>
 
         {/* Group list */}
@@ -72,35 +79,41 @@ export const GroupListTemplate: React.FC<Props> = ({
 
         {/* JOIN MODAL */}
         <Modal visible={showJoinModal} transparent animationType="fade">
-            <View className="flex-1 bg-black/50 justify-center items-center px-4">
-                <View className="w-full bg-white dark:bg-slate-800 rounded-2xl p-6">
-                    <Text className="text-xl font-bold text-slate-900 dark:text-white mb-4">
-                        {t.groups.join_group}
-                    </Text>
+          <View className="flex-1 bg-black/50 justify-center items-center px-4">
+            <View className="w-full bg-white dark:bg-slate-800 rounded-2xl p-6">
+              <Text className="text-xl font-bold text-slate-900 dark:text-white mb-4">
+                {t.groups.join_group}
+              </Text>
 
-                    <TextInput
-                        placeholder={t.groups.join_placeholder}
-                        placeholderTextColor="#94A3B8"
-                        value={inviteCode}
-                        onChangeText={onChangeInviteCode}
-                        className="bg-slate-100 dark:bg-slate-700 rounded-xl p-4 text-slate-900 dark:text-white mb-4"
-                        autoCapitalize="characters"
-                    />
+              <TextInput
+                placeholder={t.groups.join_placeholder}
+                placeholderTextColor="#94A3B8"
+                value={inviteCode}
+                onChangeText={onChangeInviteCode}
+                className="bg-slate-100 dark:bg-slate-700 rounded-xl p-4 text-slate-900 dark:text-white mb-4"
+                autoCapitalize="characters"
+              />
 
-                    <TouchableOpacity 
-                        onPress={onJoinGroup}
-                        className="bg-blue-500 rounded-xl py-3.5 items-center mb-3"
-                    >
-                        <Text className="text-white font-bold text-base">{t.groups.join_btn}</Text>
-                    </TouchableOpacity>
+              <TouchableOpacity
+                onPress={onJoinGroup}
+                className="bg-blue-500 rounded-xl py-3.5 items-center mb-3"
+              >
+                <Text className="text-white font-bold text-base">
+                  {t.groups.join_btn}
+                </Text>
+              </TouchableOpacity>
 
-                    <TouchableOpacity onPress={onCloseJoin} className="items-center py-2">
-                        <Text className="text-slate-500 dark:text-slate-400 font-semibold">{t.groups.close}</Text>
-                    </TouchableOpacity>
-                </View>
+              <TouchableOpacity
+                onPress={onCloseJoin}
+                className="items-center py-2"
+              >
+                <Text className="text-slate-500 dark:text-slate-400 font-semibold">
+                  {t.groups.close}
+                </Text>
+              </TouchableOpacity>
             </View>
+          </View>
         </Modal>
-
       </View>
     </SafeAreaView>
   );
