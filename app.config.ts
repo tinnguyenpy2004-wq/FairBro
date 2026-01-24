@@ -5,11 +5,14 @@ export default {
     name: "FairBro",
     slug: "FairBro",
     version: "1.0.0",
+
     orientation: "portrait",
     icon: "./assets/icon.png",
-    scheme: "namapp",
+
+    // 👉 scheme chỉ để fallback
+    scheme: "fairbro",
+
     userInterfaceStyle: "light",
-    newArchEnabled: true,
 
     splash: {
       image: "./assets/splash-icon.png",
@@ -19,16 +22,34 @@ export default {
 
     ios: {
       supportsTablet: true,
+
+      // 🔥 BẮT BUỘC cho Universal Link
+      associatedDomains: ["applinks:fairbro.com"],
     },
 
     android: {
       package: "com.fairbro.app",
+
+      // 🔥 BẮT BUỘC cho App Link
+      intentFilters: [
+        {
+          action: "VIEW",
+          autoVerify: true,
+          data: [
+            {
+              scheme: "https",
+              host: "fairbro.com",
+              pathPrefix: "/invite",
+            },
+          ],
+          category: ["BROWSABLE", "DEFAULT"],
+        },
+      ],
+
       adaptiveIcon: {
         foregroundImage: "./assets/adaptive-icon.png",
         backgroundColor: "#ffffff",
       },
-      edgeToEdgeEnabled: true,
-      predictiveBackGestureEnabled: false,
     },
 
     web: {
@@ -37,10 +58,13 @@ export default {
 
     plugins: ["expo-font", "expo-web-browser"],
 
-    // 🔥 QUAN TRỌNG NHẤT
     extra: {
       apiBaseUrl: process.env.EXPO_PUBLIC_API_BASE_URL,
       env: process.env.APP_ENV || "development",
+
+      eas: {
+        projectId: "e239f582-4a7e-4a2e-8185-b09234084e08",
+      },
     },
   },
 };
