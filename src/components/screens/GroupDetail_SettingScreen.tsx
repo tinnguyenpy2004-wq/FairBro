@@ -13,6 +13,7 @@ import {
 import { useAuthStore } from "@/services/store/auth.store";
 import * as Clipboard from "expo-clipboard";
 import { useNavigation, useRoute } from "@react-navigation/native";
+import { addTempMemberApi, deleteTempMember, updateTempMemberApi } from "@/services/api/user.api";
 
 interface Props {
   groupData?: GroupInfo;
@@ -52,6 +53,7 @@ export function GroupDetail_SettingScreen({
   const route = useRoute<any>();
 
   const groupId = route.params?.groupId || groupData?.id;
+  const [isAdding, setIsAdding] = useState(false);
 
   // ===== HANDLERS =====
   const handleSaveName = async () => {
@@ -155,6 +157,71 @@ export function GroupDetail_SettingScreen({
     );
   };
 
+// Trong function GroupDetail_SettingScreen:
+
+  // 1. Handler Xóa thành viên
+  const handleDeleteMember = async (memberId: string) => {
+    if (!groupId) return;
+
+    Alert.alert(
+      "Xóa thành viên",
+      "Bạn có chắc chắn muốn xóa thành viên này khỏi nhóm?",
+      [
+        { text: "Hủy", style: "cancel" },
+        {
+          text: "Xóa",
+          style: "destructive",
+          onPress: async () => {
+            try {
+              await deleteTempMember(groupId, memberId);
+              Toast.show({ type: "success", text1: "Đã xóa thành viên" });
+              onRefresh?.(); // Gọi lại để load lại danh sách mới
+            } catch (err: any) {
+              Toast.show({
+                type: "error",
+                text1: "Lỗi",
+                text2: err?.response?.data?.message || "Không thể xóa thành viên",
+              });
+            }
+          },
+        },
+      ]
+    );
+  };
+
+  // 2. Handler Cập nhật tên thành viên (Sửa trực tiếp)
+  const handleUpdateMemberName = async (memberId: string, name: string) => {
+    if (!groupId || !name.trim()) return;
+
+    try {
+      await updateTempMemberApi(groupId, memberId, name.trim());
+      Toast.show({ type: "success", text1: "Đã cập nhật tên" });
+      onRefresh?.();
+    } catch (err: any) {
+      Toast.show({
+        type: "error",
+        text1: "Lỗi",
+        text2: err?.response?.data?.message || "Cập nhật thất bại",
+      });
+    }
+  };
+
+  const handleInlineAdd = async (fullName: string) => {
+    if (!fullName.trim()) {
+      setIsAdding(false); // Nếu không nhập gì thì đóng hàng nhập
+      return;
+    }
+
+    try {
+      await addTempMemberApi(groupId, fullName.trim());
+      Toast.show({ type: "success", text1: "Đã thêm thành viên" });
+      onRefresh?.(); // Load lại danh sách
+    } catch (err: any) {
+      Toast.show({ type: "error", text1: "Lỗi", text2: "Không thể thêm" });
+    } finally {
+      setIsAdding(false); // Xong thì ẩn hàng nhập
+    }
+  };
   return (
     <GroupDetail_SettingsTemplate
       groupData={groupData}
@@ -178,6 +245,12 @@ export function GroupDetail_SettingScreen({
       onCopyInvite={handleCopyInvite}
       canDelete={isOwner}
       onDeleteGroup={handleDeleteGroup}
+      onDeleteMember={handleDeleteMember}
+      onUpdateMemberName={handleUpdateMemberName}
+      currentUserId={currentUser?.id}
+      isAdding={isAdding}
+      onToggleAdd={() => setIsAdding(!isAdding)}
+      onConfirmAdd={handleInlineAdd}
     />
   );
 }

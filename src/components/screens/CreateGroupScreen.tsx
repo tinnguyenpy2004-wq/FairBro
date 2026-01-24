@@ -1,73 +1,39 @@
-import { useState } from "react";
-import { useColorScheme } from "react-native";
-import Toast from "react-native-toast-message";
-import { useNavigation } from "@react-navigation/native";
+import React from 'react';
+import { Alert, useColorScheme } from 'react-native';
+import { CreateGroupTemplate } from '@/components/templates/CreateGroupTemplate';
+import { useNavigation } from '@react-navigation/native';
+import { useCreateGroupViewModel } from '@/viewmodels/useCreateGroup';
+import { Colors } from '@/constants/Colors';
 
-import { CreateGroupTemplate } from "@/components/templates/CreateGroupTemplate";
-import { createGroupApi } from "@/services/api/group.api";
-import { Colors } from "@/constants/Colors";
-import { CreateGroupPayload } from "@/domain/models/Group";
-
-export function CreateGroupScreen() {
-  const navigation = useNavigation<any>();
-  const theme = useColorScheme() || "light";
+export default function CreateGroupScreen() {
+  const theme = useColorScheme() || 'light';
   const color = Colors[theme];
+  const navigation = useNavigation();
 
-  const [loading, setLoading] = useState(false);
-
-  const [form, setForm] = useState<CreateGroupPayload>({
-    name: "",
-    description: "",
-    group_type: "trip",
-    currency: "VND",
-    budget: 0,
-  });
+  const vm = useCreateGroupViewModel();
 
   const onSubmit = async () => {
-    if (!form.name.trim()) {
-      Toast.show({
-        type: "error",
-        text1: "Lỗi",
-        text2: "Vui lòng nhập tên nhóm",
-      });
-      return;
-    }
-
     try {
-      setLoading(true);
-
-      await createGroupApi({
-        ...form,
-        budget: Number(form.budget),
-      });
-
-      Toast.show({
-        type: "success",
-        text1: "Thành công",
-        text2: "Tạo nhóm thành công",
-      });
-
-      // 🔥 quay về + reload
+      await vm.submit();
+      Alert.alert('Thành công', 'Tạo nhóm thành công 🎉');
       navigation.goBack();
-    } catch (err: any) {
-      Toast.show({
-        type: "error",
-        text1: "Lỗi",
-        text2: err?.response?.data?.message || "Không thể tạo nhóm",
-      });
-    } finally {
-      setLoading(false);
+    } catch {
+      Alert.alert('Lỗi', 'Không thể tạo nhóm');
     }
   };
 
   return (
     <CreateGroupTemplate
       color={color}
-      form={form}
-      setForm={setForm}
-      loading={loading}
+      form={vm.form}
+      setForm={vm.setForm}
+      members={vm.members}
+      setMembers={vm.setMembers}
+      loading={vm.loading}
       onSubmit={onSubmit}
+      onAddMember={vm.addMember}
       onBack={() => navigation.goBack()}
     />
   );
 }
+

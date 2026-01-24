@@ -1,9 +1,10 @@
-import { createStackNavigator } from "@react-navigation/stack";
-import { GroupListScreen } from "@/components/screens/GroupListScreen";
-import AddExpenseScreen from "@/components/screens/AddExpenseScreen";
-import { GroupDebtDetailScreen } from "@/components/screens/GroupDebtDetailScreen";
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import AddExpenseScreen from '@/components/screens/AddExpenseScreen';
+import { GroupDebtDetailScreen } from '@/components/screens/GroupDebtDetailScreen';
+import CreateGroupScreen from '@/components/screens/CreateGroupScreen';
+import { GroupListScreen } from '@/components/screens/GroupListScreen';
 
-const Stack = createStackNavigator();
+const Stack = createNativeStackNavigator();
 
 export default function GroupsStackNavigator() {
   return (

@@ -15,7 +15,6 @@ import { useLanguageStore } from "@/services/store/language.store";
 import GroupsStackNavigator from "./GroupsStackNavigator";
 import GroupDetailScreen from "@/components/screens/GroupDetailScreen";
 import SettingsScreen from "@/components/screens/SettingsScreen";
-import { CreateGroupScreen } from "@/components/screens/CreateGroupScreen";
 import { DebtDetailScreen } from "@/components/screens/DebtDetailScreen";
 import BalanceScreen from "@/components/screens/BalanceScreen";
 import GlobalReceiptsScreen from "@/components/screens/GlobalReceiptsScreen";
@@ -77,6 +76,7 @@ function AvatarBadge() {
 /* ================= MAIN NAV ================= */
 
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import CreateGroupScreen from "@/components/screens/CreateGroupScreen";
 
 export default function GroupNavigator() {
   const { colorScheme } = useColorScheme();

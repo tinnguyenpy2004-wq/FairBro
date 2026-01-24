@@ -2,6 +2,7 @@ import axios from "axios";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { User } from "@/domain/models/User";
 import { API_BASE_URL } from "@/config/env";
+import { apiClient } from "./axios.client";
 
 // Helper to get token manually without modifying axios.client.ts
 const getAuthHeaders = async () => {
@@ -101,4 +102,32 @@ export const getGlobalBalanceSummary = async (): Promise<GlobalBalanceSummary> =
     },
   });
   return response.data;
+};
+
+export async function deleteTempMember(
+  groupId: string,
+  memberId: string,
+): Promise<void> {
+  await apiClient.delete(
+    `/api/v1/groups/${groupId}/temp-members/${memberId}`,
+  );
+}
+
+export const updateTempMemberApi = async (
+  groupId: string,
+  memberId: string,
+  name: string,
+) => {
+  const res = await apiClient.patch(
+    `/api/v1/groups/${groupId}/temp-members/${memberId}`,
+    { name },
+  );
+  return res.data;
+};
+
+export const addTempMemberApi = async (groupId: string, fullName: string) => {
+  const { data } = await apiClient.post(`/api/v1/groups/${groupId}/temp-members`, {
+    full_name: fullName, // Phải là full_name
+  });
+  return data;
 };
