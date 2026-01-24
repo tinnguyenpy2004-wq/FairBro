@@ -7,13 +7,12 @@ import {
 } from "react-native";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { Ionicons } from "@expo/vector-icons";
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation, getFocusedRouteNameFromRoute } from "@react-navigation/native";
 import { useColorScheme } from "nativewind";
 import { useAuthStore } from "@/services/store/auth.store";
 import { useLanguageStore } from "@/services/store/language.store"; 
 
 import GroupsStackNavigator from "./GroupsStackNavigator";
-import GroupDetailScreen from "@/components/screens/GroupDetailScreen";
 import SettingsScreen from "@/components/screens/SettingsScreen";
 import { CreateGroupScreen } from "@/components/screens/CreateGroupScreen";
 import { DebtDetailScreen } from "@/components/screens/DebtDetailScreen";
@@ -124,16 +123,28 @@ export default function GroupNavigator() {
       <Tab.Screen
         name="GroupsTab"
         component={GroupsStackNavigator}
-        options={{
-          headerShown: false, // GroupsStack has its own headers usually, or we hide it here
-          tabBarLabel: t.navigation.create_group.replace("Tạo nhóm", t.groups.title) || "Groups", // Fallback logic if needed, but t.groups.title is better
-          tabBarIcon: ({ focused, color }) => (
-            <Ionicons
-              name={focused ? "people" : "people-outline"}
-              size={24}
-              color={color}
-            />
-          ),
+        options={({ route }) => {
+           const routeName = getFocusedRouteNameFromRoute(route) ?? "GroupList";
+           // Hide tab bar if we are on GroupDetail, AddExpense, or any other detail screen
+           if (["GroupDetail", "AddExpense", "DebtDetail"].includes(routeName)) {
+             return {
+               headerShown: false,
+               tabBarStyle: { display: "none" },
+             };
+           }
+           // Default tab bar style for GroupList
+           return {
+            headerShown: false,
+            // Revert to original tabBarStyle logic if needed, or just copy the style object from below
+            tabBarLabel: t.groups.title || "Groups",
+            tabBarIcon: ({ focused, color }) => (
+                <Ionicons
+                name={focused ? "people" : "people-outline"}
+                size={24}
+                color={color}
+                />
+            ),
+           };
         }}
       />
 

@@ -50,6 +50,9 @@ export const translations = {
       payer: "Người trả",
       split_with: "Chia cho",
       people: "người",
+      no_expenses: "Chưa có chi tiêu nào",
+      my_expenses: "Chi tiêu của tôi",
+      total_expenses: "Tổng chi tiêu",
     },
     group_settings: {
       title: "Cài đặt nhóm",
@@ -119,6 +122,17 @@ export const translations = {
       enter_full_info: "Vui lòng nhập đầy đủ thông tin",
       error: "Có lỗi xảy ra",
     },
+    transaction: {
+      edit: "Sửa",
+      delete: "Xóa",
+      save: "Lưu",
+      delete_confirm: "Xóa khoản chi?",
+      delete_message: "Bạn có chắc chắn muốn xóa khoản chi này?",
+      update_success: "Cập nhật thành công",
+      delete_success: "Xóa thành công",
+      attachments: "Đính kèm",
+      edit_title: "Sửa chi tiêu",
+    }
 
   },
   en: {
@@ -172,7 +186,10 @@ export const translations = {
       payer: "Payer",
       split_with: "Split with",
       people: "people",
-      receipt_image: "Receipt / Image", // Added
+      no_expenses: "No expenses yet",
+      receipt_image: "Receipt / Image", 
+      my_expenses: "My Expenses",
+      total_expenses: "Total Expenses",
     },
     group_settings: {
       title: "Group Settings",
@@ -242,6 +259,17 @@ export const translations = {
       enter_full_info: "Please enter full information",
       error: "An error occurred",
     },
+    transaction: {
+      edit: "Edit",
+      delete: "Delete",
+      save: "Save",
+      delete_confirm: "Delete Expense?",
+      delete_message: "Are you sure you want to delete this expense?",
+      update_success: "Expense updated",
+      delete_success: "Expense deleted",
+      attachments: "Attachments",
+      edit_title: "Edit Expense",
+    }
 
   }
 };

@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useLanguageStore } from '@/services/store/language.store';
 import { useColorScheme } from 'nativewind';
 
-import { TabType } from "@/services/api/group.api";
+import type { TabType } from "@/services/api/group.api";
 
 interface BottomNavbarProps {
   active: TabType;
