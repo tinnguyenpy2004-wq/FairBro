@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { View, TouchableOpacity, StyleSheet, Text, Modal } from "react-native";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { Ionicons } from "@expo/vector-icons";
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation, getFocusedRouteNameFromRoute } from "@react-navigation/native";
 import { useColorScheme } from "nativewind";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -115,27 +115,40 @@ export default function GroupNavigator() {
             height: 60 + insets.bottom,
             paddingBottom: insets.bottom || 10,
             paddingTop: 10,
-          },
-          tabBarLabelStyle: styles.label,
-          tabBarActiveTintColor: PRIMARY,
-          tabBarInactiveTintColor: inactiveColor,
-        }}
-      >
-        <Tab.Screen
-          name="GroupsTab"
-          component={GroupsStackNavigator}
-          options={{
+        },
+        tabBarLabelStyle: styles.label,
+        tabBarActiveTintColor: PRIMARY,
+        tabBarInactiveTintColor: inactiveColor,
+      }}
+    >
+      <Tab.Screen
+        name="GroupsTab"
+        component={GroupsStackNavigator}
+        options={({ route }) => {
+           const routeName = getFocusedRouteNameFromRoute(route) ?? "GroupList";
+           // Hide tab bar if we are on GroupDetail, AddExpense, or any other detail screen
+           if (["GroupDetail", "AddExpense", "DebtDetail", "TransactionDetail", "CreateGroup"].includes(routeName)) {
+             return {
+               headerShown: false,
+               tabBarStyle: { display: "none" },
+             };
+           }
+           // Default tab bar style for GroupList
+           return {
             headerShown: false,
+            // Revert to original tabBarStyle logic if needed, or just copy the style object from below
             tabBarLabel: t.groups.title || "Groups",
             tabBarIcon: ({ focused, color }) => (
-              <Ionicons
+                <Ionicons
                 name={focused ? "people" : "people-outline"}
                 size={24}
                 color={color}
-              />
+                />
             ),
-          }}
-        />
+           };
+        }}
+      />
+
 
         <Tab.Screen
           name="Balance"
@@ -203,7 +216,15 @@ export default function GroupNavigator() {
           onPress={() => setShowAction(false)}
           style={styles.overlay}
         >
-          <View style={[styles.sheet, { backgroundColor: bgColor }]}>
+          <View style={[
+            styles.sheet, 
+            { 
+              backgroundColor: bgColor, 
+              marginBottom: 60 + insets.bottom + 10, // TabBar height + padding
+              marginHorizontal: 16,
+              borderRadius: 20 // Rounded all corners
+            }
+          ]}>
             <TouchableOpacity
               style={styles.action}
               onPress={() => {

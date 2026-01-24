@@ -5,7 +5,7 @@ export interface TransactionPayload {
   payer_id: string;
   category_id?: string;
   transaction_date: string;
-  split_type: 'equal' | 'exact' | 'percentage';
+  split_type: 'equal' | 'custom' | 'parts';
   splits: { user_id: string; share_amount: number }[];
   attachments?: TransactionAttachment[];
 }
@@ -29,6 +29,7 @@ export interface ApiTransaction {
   amount: string; 
   currency: string;
   transaction_date: string;
+  payer_id: string; // Added to support calculation
   payer_name: string;
   category_name: string;
   category_icon: string;

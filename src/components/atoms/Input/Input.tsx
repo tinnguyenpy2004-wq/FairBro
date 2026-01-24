@@ -21,7 +21,7 @@ export function Input({ iconName, style, ...props }: Props) {
         placeholderTextColor="#64748b"
         style={[
           styles.input,
-          { color: (style as any)?.color || '#000' }
+          { color: (style as any)?.color || '#000' } // ✅ lấy color truyền từ ngoài
         ]}
       />
     </View>

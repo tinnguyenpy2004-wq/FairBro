@@ -1,9 +1,10 @@
 import React from "react";
 import { View, StyleSheet } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useColorScheme } from "nativewind";
 import { Header } from "../molecules/Header/Header";
 import { BottomNavbar } from "../organisms/BottomNavbar/BottomNavbar";
-import { TabType } from "../../services/api/group.api";
+import type { TabType } from "../../services/api/group.api";
 
 interface GroupDetailTemplateProps {
   title: string;
@@ -21,10 +22,15 @@ export function GroupDetailTemplate({
   onBack,
 }: GroupDetailTemplateProps) {
   const insets = useSafeAreaInsets();
+  const { colorScheme } = useColorScheme(); // NativeWind hook or RN hook if you use it globally
+  // Assuming NativeWind is used or RN appearance
+  // If useColorScheme is from 'nativewind' imported in other files, let's verify imports first.
+  // Previous files used: import { useColorScheme } from "nativewind";
+  const isDark = colorScheme === 'dark';
 
   return (
-    <View style={[styles.container, { paddingBottom: insets.bottom }]}>
-      <View style={{ paddingTop: insets.top, backgroundColor: "#020617" }}>
+    <View style={[styles.container, { paddingBottom: insets.bottom, backgroundColor: isDark ? "#020617" : "#F8FAFC" }]}>
+      <View style={{ paddingTop: insets.top, backgroundColor: isDark ? "#020617" : "#F8FAFC" }}>
         <Header title={title} onBack={onBack} subTitle="Group Details" />
       </View>
 
