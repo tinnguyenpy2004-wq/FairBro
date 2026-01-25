@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import {
   View,
   StyleSheet,
@@ -7,11 +7,16 @@ import {
   Alert,
   useColorScheme,
   TouchableOpacity,
+  ScrollView,
+  SafeAreaView,
+  KeyboardAvoidingView,
+  Platform,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Toast from "react-native-toast-message";
 import { Text } from "../atoms/Text/Text";
 import { Button } from "../atoms/Button/Button";
-import { Input } from "../atoms/Input/Input";
+import { Input } from "../atoms/Input/Input"; // Restore Input if available, or usage of simple TextInput
 import { PickerRow } from "../molecules/PickerRow/PickerRow";
 import { Colors } from "../../constants/Colors";
 import { GroupMember } from "@/domain/models/Group";
@@ -19,13 +24,13 @@ import { useLanguageStore } from "@/services/store/language.store";
 import { useAuthStore } from "@/services/store/auth.store";
 import { Category } from "@/domain/models/Category";
 import { Transaction, TransactionPayload } from "@/domain/models/Expense";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { MaterialCommunityIcons, Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import { Image } from "react-native";
 
 interface Props {
   groupId: string;
-  expenses: Transaction[];
+  expenses: Transaction[]; 
   members: GroupMember[];
   currency: string;
   categories: Category[];
@@ -34,10 +39,23 @@ interface Props {
   onPickImage: () => void;
   onPreviewImage: (uri: string) => void;
   onRemoveImage: (uri: string) => void;
+  initialData?: any;
 }
 
+type SplitType = 'equal' | 'custom' | 'parts';
+
+// Helper to format currency input
+const formatNumber = (num: string) => {
+  if (!num) return "";
+  const cleaned = num.replace(/\D/g, "");
+  return cleaned.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+};
+
+const parseNumber = (formatted: string) => {
+  return formatted.replace(/,/g, "");
+};
+
 export function AddExpenseTemplate({
-  expenses,
   members,
   currency,
   categories,
@@ -46,78 +64,193 @@ export function AddExpenseTemplate({
   onPickImage,
   onPreviewImage,
   onRemoveImage,
+  initialData,
 }: Props) {
   const theme = useColorScheme() || "dark";
   const color = Colors[theme];
+  // Revert specific background colors to match original design or theme
+  const bgColor = color.background;
+  const cardColor = color.card;
+  const textColor = color.text;
+  const subTextColor = color.subText;
+
   const t = useLanguageStore((s) => s.t);
-  const currentUserName = useAuthStore((state) => state.user?.name);
-
-  // ✅ SAFE STATE
-  const [payerId, setPayerId] = useState<string>("");
-  const [selectedMemberIds, setSelectedMemberIds] = useState<string[]>([]);
+  
+  // STATE
   const [title, setTitle] = useState("");
-  const [amount, setAmount] = useState("");
-  const [isAdding, setIsAdding] = useState(false);
+  const [amount, setAmount] = useState(""); // Stores formatted string
+  const [payerId, setPayerId] = useState<string>("");
   const [categoryId, setCategoryId] = useState<string | undefined>(undefined);
-  // ✅ SYNC STATE WHEN MEMBERS LOADED
+  const [isAdding, setIsAdding] = useState(false);
+
+  // SPLIT LOGIC STATE
+  const [splitType, setSplitType] = useState<SplitType>('equal');
+  // Store values for each user: boolean (for equal), number (for parts/amount)
+  const [memberSplits, setMemberSplits] = useState<Record<string, { selected: boolean; value: string }>>({});
+
+  // INITIAL LOAD
   useEffect(() => {
-    if (members.length > 0) {
+    // Default Payer
+    if (!payerId && members.length > 0) {
       setPayerId(members[0].user.id);
-      setSelectedMemberIds(members.map((m) => m.user.id));
     }
-  }, [members]);
-
-  useEffect(() => {
-    (async () => {
-      const { status } =
-        await ImagePicker.requestMediaLibraryPermissionsAsync();
-
-      if (status !== "granted") {
-        Toast.show({
-          type: "error",
-          text1: "Quyền bị từ chối",
-          text2: "Cần quyền truy cập ảnh để thêm hóa đơn",
-        });
-      }
-    })();
-  }, []);
-
-  // ✅ LOADING GUARD
-  if (members.length === 0) {
-    return (
-      <View
-        style={[styles.screen, { backgroundColor: color.background }]}
-      ></View>
-    );
-  }
-
-  const handleSubmit = async () => {
-    if (!members.length) return;
-
-    const numAmount = parseFloat(amount);
-    if (!title.trim() || isNaN(numAmount) || numAmount <= 0) {
-      Toast.show({
-        type: "error",
-        text1: t.common.error || "Error",
-        text2: t.common.enter_full_info || "Please enter all fields",
+    
+    // Default Splits
+    if (members.length > 0 && Object.keys(memberSplits).length === 0) {
+      const initialSplits: Record<string, any> = {};
+      members.forEach(m => {
+        initialSplits[m.user.id] = { selected: true, value: "1" }; // Default 1 part
       });
+      setMemberSplits(initialSplits);
+    }
+
+    // Load Initial Data (Edit Mode)
+    if (initialData) {
+      setTitle(initialData.title || "");
+      setAmount(initialData.amount ? formatNumber(String(parseFloat(initialData.amount))) : "");
+      if (initialData.payer_id || initialData.payer?.id) {
+          setPayerId(initialData.payer_id || initialData.payer?.id);
+      }
+      if (initialData.category_id) setCategoryId(initialData.category_id);
+      
+      // Load Split Data
+      if (initialData.split_type) {
+         setSplitType(initialData.split_type as SplitType);
+         const newSplits: Record<string, any> = {};
+         // Initialize all members first
+         members.forEach(m => newSplits[m.user.id] = { selected: false, value: "0" });
+         
+         if (initialData.splits) {
+             initialData.splits.forEach((s: any) => {
+                 const uid = s.user_id || s.id;
+                 newSplits[uid] = { 
+                     selected: true, 
+                     value: s.share_amount ? String(s.share_amount) : (initialData.split_type === 'parts' ? "1" : "0")
+                 };
+             });
+         }
+         setMemberSplits(newSplits);
+      }
+    }
+  }, [members, initialData]);
+
+  // Handle Split Value Change
+  const handleSplitChange = (userId: string, val: string) => {
+    // For 'parts', we want integer usually, but let's allow string input. For 'custom' amounts, format it.
+    let cleanVal = val;
+    if (splitType === 'custom') {
+       cleanVal = parseNumber(val);
+    }
+    setMemberSplits(prev => ({
+      ...prev,
+      [userId]: { ...prev[userId], value: cleanVal, selected: true } 
+    }));
+  };
+
+  const handleToggleMember = (userId: string) => {
+    setMemberSplits(prev => ({
+      ...prev,
+      [userId]: { ...prev[userId], selected: !prev[userId].selected }
+    }));
+  };
+
+  // Select All / Deselect All
+  const isAllSelected = members.every(m => memberSplits[m.user.id]?.selected);
+  const handleSelectAll = () => {
+    const newState = !isAllSelected;
+    setMemberSplits(prev => {
+        const next = { ...prev };
+        members.forEach(m => {
+            if (next[m.user.id]) {
+                next[m.user.id] = { ...next[m.user.id], selected: newState };
+            }
+        });
+        return next;
+    });
+  };
+
+  // Stepper for Parts
+  const stepPart = (userId: string, delta: number) => {
+      setMemberSplits(prev => {
+          const currentVal = parseFloat(prev[userId]?.value || "0") || 0;
+          const newVal = Math.max(0, currentVal + delta);
+          return {
+              ...prev,
+              [userId]: { 
+                  ...prev[userId], 
+                  value: String(newVal),
+                  selected: newVal > 0 // Auto-select if > 0, deselect if 0? Or just keep selection logic independent? 
+                  // User asked for "like Tricount", usually if count > 0 it is included. 
+                  // But let's keep "selected" as the primary inclusion flag for now to be safe, or sync them.
+                  // Let's stick to "selected" checkbox being the master switch, but + increments value.
+                  // Actually, better UX: if I press +, it should auto-check.
+              }
+          };
+      });
+  };
+
+
+  // CALCULATE DISPLAY AMOUNTS
+  const calculatedSplits = useMemo(() => {
+    const totalAmount = parseFloat(parseNumber(amount)) || 0;
+    const result: Record<string, number> = {};
+    
+    const activeMembers = members.filter(m => memberSplits[m.user.id]?.selected);
+
+    if (splitType === 'equal') {
+       if (activeMembers.length === 0) return {};
+       const share = totalAmount / activeMembers.length;
+       activeMembers.forEach(m => { result[m.user.id] = share; });
+    } else if (splitType === 'parts') {
+       let totalParts = 0;
+       activeMembers.forEach(m => {
+           totalParts += parseFloat(memberSplits[m.user.id]?.value || "0") || 0;
+       });
+       if (totalParts === 0) return {};
+       activeMembers.forEach(m => {
+           const part = parseFloat(memberSplits[m.user.id]?.value || "0") || 0;
+           result[m.user.id] = (totalAmount * part) / totalParts;
+       });
+    } else if (splitType === 'custom') {
+        members.forEach(m => {
+            if (memberSplits[m.user.id]?.selected) {
+                 result[m.user.id] = parseFloat(memberSplits[m.user.id]?.value || "0") || 0;
+            }
+        });
+    }
+    return result;
+  }, [amount, splitType, memberSplits, members]);
+
+
+  // SUBMIT
+  const handleSubmit = async () => {
+    if (!title.trim()) {
+      Toast.show({ type: "error", text1: "Error", text2: "Nhập tên khoản chi" });
+      return;
+    }
+    const numAmount = parseFloat(parseNumber(amount));
+    if (isNaN(numAmount) || numAmount <= 0) {
+      Toast.show({ type: "error", text1: "Error", text2: "Nhập số tiền hợp lệ" });
       return;
     }
 
-    const participantIds =
-      selectedMemberIds.length > 0
-        ? selectedMemberIds
-        : members.map((m) => m.user.id);
+    const finalSplits = Object.entries(calculatedSplits).map(([uid, share]) => ({
+        user_id: uid,
+        share_amount: share
+    })).filter(s => s.share_amount > 0);
 
-    const baseShare = Math.floor(numAmount / participantIds.length);
+    if (finalSplits.length === 0) {
+        Toast.show({ type: "error", text1: "Error", text2: "Chọn ít nhất 1 người chia tiền" });
+        return;
+    }
 
-    const splits = participantIds.map((userId, index) => ({
-      user_id: userId,
-      share_amount:
-        index === 0
-          ? baseShare + (numAmount - baseShare * participantIds.length)
-          : baseShare,
-    }));
+    if (splitType === 'custom') {
+        const sum = finalSplits.reduce((acc, curr) => acc + curr.share_amount, 0);
+        if (Math.abs(sum - numAmount) > 100) { 
+             Toast.show({ type: "error", text1: "Error", text2: `Tổng chia (${sum.toLocaleString()}) không khớp tổng tiền (${numAmount.toLocaleString()})` });
+             return;
+        }
+    }
 
     setIsAdding(true);
     try {
@@ -128,265 +261,261 @@ export function AddExpenseTemplate({
         payer_id: payerId,
         category_id: categoryId,
         transaction_date: new Date().toISOString(),
-        split_type: "equal",
-        splits,
+        split_type: splitType,
+        splits: finalSplits,
       });
-
-      setTitle("");
-      setAmount("");
-      setCategoryId(undefined);
     } finally {
       setIsAdding(false);
     }
   };
 
+  const insets = useSafeAreaInsets();
+
+  /* 
+     Fix for keyboard covering input:
+     - On Android, we enable 'padding' but with 0 offset. 
+     - This works with the OS's native adjustResize to ensure the input is pushed up just enough, 
+     - without adding the extra header height gap causing the 'large white space'.
+  */
   return (
-    <View style={[styles.screen, { backgroundColor: color.background }]}>
-      <FlatList
-        data={expenses}
-        keyExtractor={(item) => item.id}
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 30 }}
-        renderItem={({ item }) => (
-          <View style={[styles.transItem, { backgroundColor: color.card }]}>
-            <View
-              style={[styles.categoryCircle, { backgroundColor: color.input }]}
-            >
-              <Text style={{ fontSize: 20 }}>{item.category_icon || "💰"}</Text>
-            </View>
+    <KeyboardAvoidingView 
+      style={{ flex: 1, backgroundColor: bgColor }}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'padding'} 
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 0}
+    >
+      <ScrollView 
+        contentContainerStyle={{ flexGrow: 1, padding: 16, paddingBottom: 100 }}
+        keyboardShouldPersistTaps="handled"
+      >
+          
+        {/* INPUT FORM WITHOUT CARD */}
+        <Input
+            placeholder={t.group_detail.expense_content_placeholder}
+            value={title}
+            onChangeText={setTitle}
+            style={{ backgroundColor: color.input, color: textColor, marginBottom: 20 }}
+            placeholderTextColor={subTextColor}
+        />
 
-            <View style={{ flex: 1, marginLeft: 12 }}>
-              <Text style={[styles.transTitle, { color: color.text }]}>
-                {item.title}
-              </Text>
-              <Text style={[styles.transMeta, { color: color.subText }]}>
-                {item.payer_name} • {item.category_name || "General"}
-              </Text>
-            </View>
+        <View style={styles.amountBox}>
+            <Text style={[styles.currencyLabel, { color: color.primary }]}>
+                {currency === "VND" ? "₫" : "$"}
+            </Text>
+            <TextInput
+                style={[styles.amountInput, { color: textColor }]}
+                keyboardType="numeric"
+                placeholder="0"
+                placeholderTextColor={subTextColor}
+                value={amount}
+                onChangeText={(t) => setAmount(formatNumber(t))}
+            />
+        </View>
 
-            <View style={{ alignItems: "flex-end" }}>
-              {/* AMOUNT */}
-              <Text
-                style={[
-                  styles.transAmount,
-                  {
-                    color:
-                      item.type === "expense" ? color.text : color.settlement,
-                  },
-                ]}
-              >
-                {item.type === "expense" ? "-" : "+"}
-                {item.amount.toLocaleString()} {item.currency}
-              </Text>
-
-              {/* YOUR SHARE */}
-              {item.type === "expense" &&
-                item.your_share !== undefined &&
-                item.your_share > 0 &&
-                item.payer_name !== currentUserName && (
-                  <Text
-                    style={{
-                      fontSize: 12,
-                      color: color.subText,
-                      marginTop: 2,
-                    }}
-                  >
-                    {t.balance.you_owe}: {item.your_share.toLocaleString()}{" "}
-                    {item.currency}
-                  </Text>
-                )}
-            </View>
-          </View>
-        )}
-        ListHeaderComponent={
-          <View style={styles.header}>
-            <View style={[styles.card, { backgroundColor: color.card }]}>
-              <View style={styles.cardHeader}>
-                <Text style={[styles.cardTitle, { color: color.text }]}>
-                  {t.group_detail.new_expense_title}
-                </Text>
-              </View>
-
-              <Input
-                placeholder={t.group_detail.expense_content_placeholder}
-                value={title}
-                onChangeText={setTitle}
-                style={{
-                  backgroundColor: color.input,
-                  color: color.text,
-                }}
-                placeholderTextColor={color.subText}
-              />
-
-              <View style={styles.amountBox}>
-                <Text style={[styles.currencyLabel, { color: color.primary }]}>
-                  {currency === "VND" ? "₫" : "$"}
-                </Text>
-                <TextInput
-                  style={[styles.amountInput, { color: color.text }]}
-                  keyboardType="numeric"
-                  placeholder="0"
-                  placeholderTextColor={color.subText}
-                  value={amount}
-                  onChangeText={setAmount}
-                />
-              </View>
-
-              {/* Category Selection */}
-              <View style={styles.categoryRow}>
+        <View style={styles.categoryRow}>
                 <FlatList
-                  data={categories}
-                  horizontal
-                  showsHorizontalScrollIndicator={false}
-                  keyExtractor={(item) => item.id}
-                  contentContainerStyle={{ paddingHorizontal: 4 }}
-                  renderItem={({ item }) => {
+                data={categories}
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                keyExtractor={(item) => item.id}
+                contentContainerStyle={{ paddingHorizontal: 4 }}
+                renderItem={({ item }) => {
                     const selected = item.id === categoryId;
                     return (
-                      <TouchableOpacity
+                        <TouchableOpacity
                         onPress={() => setCategoryId(item.id)}
-                        style={[
-                          styles.categoryItem,
-                          {
-                            backgroundColor: selected
-                              ? color.primary
-                              : color.input,
-                          },
-                        ]}
-                      >
-                        <Text style={styles.categoryIcon}>{item.icon}</Text>
-                      </TouchableOpacity>
+                        style={[styles.categoryItem, { backgroundColor: selected ? color.primary : color.input }]}
+                        >
+                            <Text style={styles.categoryIcon}>{item.icon}</Text>
+                        </TouchableOpacity>
                     );
-                  }}
+                }}
                 />
-              </View>
-              {categoryId && (
-                <Text
-                  style={{
-                    marginBottom: 12,
-                    color: color.subText,
-                    fontSize: 13,
-                    marginLeft: 4,
-                  }}
-                >
-                  {categories?.find((c) => c.id === categoryId)?.name}
+        </View>
+        {categoryId && (
+                <Text style={{ marginBottom: 12, color: subTextColor, fontSize: 13, marginLeft: 4 }}>
+                    {categories?.find((c) => c.id === categoryId)?.name}
                 </Text>
-              )}
-              {/* ===== IMAGE PICKER ===== */}
-              <Text style={[styles.label, {color: color.text}]}>{t.group_detail.receipt_image || "Hóa đơn / Ảnh"}</Text>
-              <View style={styles.imageRow}>
-                  <TouchableOpacity style={[styles.imagePicker, {backgroundColor: color.input, borderColor: color.border}]} onPress={onPickImage}>
-                    <MaterialCommunityIcons name="camera-plus" size={26} color={color.subText} />
-                    <Text style={[styles.imageText, {color: color.subText}]}>{t.upload?.add_image || "Thêm ảnh"}</Text>
-                  </TouchableOpacity>
+        )}
 
-                  {images.map((img) => (
-                    <View key={img.uri} style={styles.imageWrapper}>
-                      <TouchableOpacity onPress={() => onPreviewImage(img.uri)}>
-                        <Image source={{ uri: img.uri }} style={styles.imagePreview} />
-                      </TouchableOpacity>
+        <Text style={[styles.label, {color: textColor}]}>{t.group_detail.receipt_image || "Hóa đơn / Ảnh"}</Text>
+        <View style={styles.imageRow}>
+                <TouchableOpacity style={[styles.imagePicker, {backgroundColor: color.input, borderColor: color.border}]} onPress={onPickImage}>
+                <MaterialCommunityIcons name="camera-plus" size={26} color={subTextColor} />
+                <Text style={[styles.imageText, {color: subTextColor}]}>{t.upload?.add_image || "Thêm ảnh"}</Text>
+                </TouchableOpacity>
 
-                      <TouchableOpacity
-                        style={[styles.removeBtn, {backgroundColor: color.card}]}
-                        onPress={() =>
-                          Alert.alert(
-                            t.upload?.delete_confirm || "Xóa ảnh?",
-                            t.upload?.delete_desc || "Bạn chắc chắn?",
-                            [
-                              { text: t.upload?.cancel || "Hủy", style: "cancel" },
-                              { text: t.upload?.delete || "Xóa", style: "destructive", onPress: () => onRemoveImage(img.uri) },
-                            ]
-                          )
-                        }
-                      >
-                        <MaterialCommunityIcons
-                          name="close-circle"
-                          size={24}
-                          color="#ef4444"
-                        />
-                      </TouchableOpacity>
+                {images.map((img) => (
+                <View key={img.uri} style={styles.imageWrapper}>
+                    <TouchableOpacity onPress={() => onPreviewImage(img.uri)}>
+                            <Image source={{ uri: img.uri }} style={styles.imagePreview} />
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                        style={[styles.removeBtn, {backgroundColor: cardColor}]}
+                        onPress={() => Alert.alert("Delete?", "Sure?", [{text:"Cancel"},{text:"Delete", onPress:()=>onRemoveImage(img.uri)}])}
+                    >
+                        <MaterialCommunityIcons name="close-circle" size={24} color="#ef4444" />
+                    </TouchableOpacity>
+                </View>
+                ))}
+        </View>
+
+        <View style={[styles.rowPicker, { borderTopColor: color.border }]}>
+                <PickerRow
+                    label={t.group_detail.payer}
+                    icon="account-outline"
+                    value={members.find((m) => m.user.id === payerId)?.user.name || ""}
+                    options={members.map((m) => ({ id: m.user.id, label: m.user.name }))}
+                    onSelect={(id) => setPayerId(id as string)}
+                />
+                
+                {/* SPLIT TYPE PICKER & SELECT ALL CHECKBOX */}
+                <View style={{ marginTop: 20 }}>
+                     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
+                         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                             <TouchableOpacity 
+                                onPress={handleSelectAll}
+                                style={{ flexDirection: 'row', alignItems: 'center' }}
+                            >
+                                 <MaterialCommunityIcons 
+                                    name={isAllSelected ? "checkbox-marked" : "checkbox-blank-outline"} 
+                                    size={24} 
+                                    color={color.primary} 
+                                 />
+                                 <Text style={{ marginLeft: 8, fontSize: 16, fontWeight: '600', color: textColor }}>Split</Text>
+                             </TouchableOpacity>
+                         </View>
+
+                         <View style={{ flexDirection: 'row', backgroundColor: color.input, borderRadius: 8, padding: 4 }}>
+                            {(['equal', 'parts', 'custom'] as SplitType[]).map((type) => (
+                                <TouchableOpacity
+                                    key={type}
+                                    onPress={() => setSplitType(type)}
+                                    style={{
+                                        paddingHorizontal: 10,
+                                        paddingVertical: 6,
+                                        borderRadius: 6,
+                                        backgroundColor: splitType === type ? color.card : 'transparent'
+                                    }}
+                                >
+                                    <Text style={{ 
+                                        color: splitType === type ? textColor : subTextColor,
+                                        fontWeight: splitType === type ? 'bold' : 'normal',
+                                        fontSize: 12,
+                                        textTransform: 'capitalize'
+                                    }}>
+                                        {type === 'custom' ? 'Amounts' : type}
+                                    </Text>
+                                </TouchableOpacity>
+                            ))}
+                        </View>
+                     </View>
+                </View>
+        </View>
+
+        {/* === SPLIT LIST SECTION === */}
+        <View style={{ backgroundColor: cardColor, borderRadius: 16, overflow: 'hidden', flex: 1 }}>
+            {members.map((member, index) => {
+                const splitData = memberSplits[member.user.id] || { selected: false, value: "0" };
+                const isSelected = splitData.selected;
+                const share = calculatedSplits[member.user.id] || 0;
+                
+                return (
+                    <View key={member.user.id} style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        padding: 16,
+                        borderBottomWidth: index !== members.length - 1 ? 1 : 0,
+                        borderBottomColor: color.border
+                    }}>
+                        <TouchableOpacity onPress={() => handleToggleMember(member.user.id)}>
+                            <MaterialCommunityIcons 
+                            name={isSelected ? "checkbox-marked" : "checkbox-blank-outline"} 
+                            size={24} 
+                            color={isSelected ? color.primary : subTextColor} 
+                            />
+                        </TouchableOpacity>
+
+                        <View style={{ flex: 1, marginLeft: 12 }}>
+                            <Text style={{ fontWeight: '600', color: textColor }}>{member.user.name}</Text>
+                        </View>
+
+                        {/* CONTROLS */}
+                        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                            
+                            {/* EQUAL MODE */}
+                            {splitType === 'equal' && (
+                                <Text style={{ color: isSelected ? textColor : subTextColor }}>
+                                    {isSelected ? `${share.toLocaleString()} ${currency === "VND" ? "₫" : currency}` : "-"}
+                                </Text>
+                            )}
+
+                            {/* PARTS MODE */}
+                            {splitType === 'parts' && (
+                                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                                    <View style={{ marginRight: 12, alignItems: 'flex-end' }}>
+                                            <Text style={{ fontSize: 16, fontWeight: 'bold', color: textColor }}>{splitData.value}x</Text>
+                                            <Text style={{ fontSize: 10, color: subTextColor }}>{share.toLocaleString()} {currency === "VND" ? "₫" : currency}</Text>
+                                    </View>
+                                    <View style={{ flexDirection: 'row', backgroundColor: color.input, borderRadius: 8, alignItems: 'center' }}>
+                                        <TouchableOpacity onPress={() => stepPart(member.user.id, -1)} style={{ padding: 8 }}>
+                                                <MaterialCommunityIcons name="minus" size={20} color={textColor} />
+                                        </TouchableOpacity>
+                                        <View style={{ width: 1, height: 16, backgroundColor: subTextColor }} />
+                                        <TouchableOpacity onPress={() => stepPart(member.user.id, 1)} style={{ padding: 8 }}>
+                                                <MaterialCommunityIcons name="plus" size={20} color={textColor} />
+                                        </TouchableOpacity>
+                                    </View>
+                                </View>
+                            )}
+
+                            {/* CUSTOM AMOUNT MODE */}
+                            {splitType === 'custom' && (
+                                <TextInput
+                                    style={{ 
+                                        color: textColor, 
+                                        fontSize: 16, 
+                                        textAlign: 'right', 
+                                        minWidth: 100, 
+                                        padding: 8,
+                                        backgroundColor: color.input,
+                                        borderRadius: 8
+                                    }}
+                                    value={splitData.value ? formatNumber(splitData.value) : ""}
+                                    onChangeText={(t) => handleSplitChange(member.user.id, t)}
+                                    keyboardType="numeric"
+                                    placeholder="0"
+                                    placeholderTextColor={subTextColor}
+                                />
+                            )}
+
+                        </View>
                     </View>
-                  ))}
-              </View>
+                );
+            })}
+        </View>
+        
+        {/* Spacer to push button to bottom if content is short */}
+        <View style={{ height: 20 }} />
 
-              <View
-                style={[styles.rowPicker, { borderTopColor: color.border }]}
-              >
-                <PickerRow
-                  label={t.group_detail.payer}
-                  icon="account-outline"
-                  value={
-                    members.find((m) => m.user.id === payerId)?.user.name || ""
-                  }
-                  options={members.map((m) => ({
-                    id: m.user.id,
-                    label: m.user.name,
-                  }))}
-                  onSelect={(id) => setPayerId(id as string)}
-                />
+        {/* BUTTON INSIDE SCROLLVIEW */}
+        <Button 
+            title={isAdding ? "..." : (initialData ? (t.transaction?.save || "Save") : (t.group_detail?.add_expense_btn || "Add Transaction"))}
+            onPress={handleSubmit}
+            style={{ backgroundColor: color.primary }}
+            disabled={isAdding}
+        />
 
-                <PickerRow
-                  label={t.group_detail.split_with}
-                  icon="account-group-outline"
-                  value={`${selectedMemberIds.length > 0 ? selectedMemberIds.length : members.length} ${t.group_detail.people}`}
-                  options={members.map((m) => ({
-                    id: m.user.id,
-                    label: m.user.name,
-                  }))}
-                  multiple
-                  selectedIds={selectedMemberIds}
-                  onSelect={(ids) => setSelectedMemberIds(ids as string[])}
-                />
-              </View>
-
-              <Button
-                title={isAdding ? "..." : `✓ ${t.group_detail.add_expense_btn}`}
-                onPress={handleSubmit}
-                disabled={isAdding}
-                style={{ backgroundColor: color.primary }}
-              />
-            </View>
-
-            <Text style={[styles.sectionTitle, { color: color.text }]}>
-              {t.group_detail.recent_activity}
-            </Text>
-          </View>
-        }
-      />
-    </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1 },
-  header: { paddingBottom: 10 },
-  card: {
-    margin: 16,
-    borderRadius: 20,
-    padding: 20,
-    elevation: 4,
-    shadowColor: "#000",
-    shadowOpacity: 0.05,
-    shadowRadius: 10,
-  },
-  cardHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 15,
-  },
-  cardTitle: { fontSize: 18, fontWeight: "700" },
-  qrButton: {
-    width: 38,
-    height: 38,
-    borderRadius: 12,
-    justifyContent: "center",
-    alignItems: "center",
-  },
   amountBox: {
     flexDirection: "row",
     alignItems: "center",
     marginBottom: 20,
+    marginTop: 20,
   },
   currencyLabel: {
     fontSize: 24,
@@ -394,34 +523,6 @@ const styles = StyleSheet.create({
     marginRight: 10,
   },
   amountInput: { fontSize: 32, fontWeight: "bold", flex: 1 },
-  rowPicker: { borderTopWidth: 1, paddingTop: 10, marginBottom: 15 },
-  sectionTitle: {
-    fontSize: 18,
-    fontWeight: "700",
-    marginLeft: 16,
-    marginBottom: 12,
-  },
-  transItem: {
-    flexDirection: "row",
-    alignItems: "center",
-    padding: 15,
-    marginHorizontal: 16,
-    marginBottom: 10,
-    borderRadius: 16,
-  },
-  categoryCircle: {
-    width: 45,
-    height: 45,
-    borderRadius: 23,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  transTitle: { fontSize: 16, fontWeight: "600" },
-  transMeta: { fontSize: 12 },
-  transAmount: { fontSize: 15, fontWeight: "700" },
-  closeBtn: {
-    marginTop: 14,
-  },
   categoryRow: {
     marginBottom: 16,
   },
@@ -436,47 +537,39 @@ const styles = StyleSheet.create({
   categoryIcon: {
     fontSize: 25,
     textAlign: "center",
-    includeFontPadding: false,
   },
+  label: { marginTop: 10, fontWeight: "600" },
   imageRow: {
     flexDirection: "row",
     gap: 12,
     marginTop: 8,
     flexWrap: "wrap",
   },
-
   imagePicker: {
     width: 80,
     height: 80,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: "#CBD5E1",
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#F8FAFC",
   },
-
   imageText: {
     fontSize: 11,
-    color: "#64748B",
     marginTop: 4,
   },
-
+  imageWrapper: {
+    position: 'relative'
+  },
   imagePreview: {
     width: 80,
     height: 80,
     borderRadius: 12,
   },
-  label: { marginTop: 10, fontWeight: "600" },
-  imageWrapper: {
-    position: "relative",
-  },
-
   removeBtn: {
     position: "absolute",
     top: -6,
     right: -6,
-    backgroundColor: "#fff",
     borderRadius: 12,
   },
+  rowPicker: { borderTopWidth: 1, paddingTop: 10, marginBottom: 15 },
 });

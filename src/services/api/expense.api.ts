@@ -15,6 +15,21 @@ export const createTransactionApi = async (
   return res.data;
 };
 
+export const updateTransactionApi = async (
+  transactionId: string,
+  payload: Partial<TransactionPayload>
+): Promise<TransactionResponse> => {
+  const res = await apiClient.patch(
+    `/api/v1/transactions/${transactionId}`,
+    payload
+  );
+  return res.data;
+};
+
+export const deleteTransactionApi = async (transactionId: string): Promise<void> => {
+  await apiClient.delete(`/api/v1/transactions/${transactionId}`);
+};
+
 
 // 🔥 ADAPTER
 const mapApiTransaction = (t: ApiTransaction): Transaction => ({
@@ -23,6 +38,7 @@ const mapApiTransaction = (t: ApiTransaction): Transaction => ({
   amount: Number(t.amount),
   currency: t.currency,
   transaction_date: t.transaction_date,
+  payer_id: t.payer_id,
   payer_name: t.payer_name,
   category_name: t.category_name,
   category_icon: t.category_icon,
@@ -44,4 +60,9 @@ export const getTransactionsApi = async (
     ...res.data,
     transactions: res.data.transactions.map(mapApiTransaction),
   };
+};
+
+export const getTransactionDetailApi = async (transactionId: string) => {
+  const res = await apiClient.get(`/api/v1/transactions/${transactionId}`);
+  return res.data; // Returns what user provided roughly
 };

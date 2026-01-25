@@ -5,8 +5,10 @@ import {
   StyleSheet,
   Modal,
   TouchableOpacity,
-  Image
+  Image,
+  Text as RNText // Use if needed, but we used AppText usually
 } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import Toast from "react-native-toast-message";
 import {
   useNavigation,
@@ -21,10 +23,12 @@ import {
   GroupDetailResponse,
   TabType,
 } from "@/services/api/group.api";
+import { useLanguageStore } from "@/services/store/language.store";
 import { Transaction, TransactionPayload } from "@/domain/models/Expense";
 import {
   createTransactionApi,
   getTransactionsApi,
+  updateTransactionApi
 } from "@/services/api/expense.api";
 import { uploadTransactionAttachmentsApi } from "@/services/api/upload.api";
 import { Category } from "@/domain/models/Category";
@@ -33,10 +37,17 @@ import { GroupBalanceScreen } from "./GroupBalanceScreen";
 import { GroupPhotosScreen } from "./GroupPhotosScreen";
 import * as ImagePicker from "expo-image-picker";
 
+import { useColorScheme } from "nativewind";
+import { Colors } from "@/constants/Colors";
+
 export default function AddExpenseScreen() {
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
-  const { groupId } = route.params;
+  const { groupId, transaction } = route.params;
+
+  const { colorScheme } = useColorScheme();
+  const isDark = colorScheme === "dark";
+  const colors = Colors[isDark ? "dark" : "light"];
 
   const [tab, setTab] = useState<TabType>("expense");
   const [data, setData] = useState<GroupDetailResponse | null>(null);
@@ -45,6 +56,8 @@ export default function AddExpenseScreen() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [images, setImages] = useState<ImagePicker.ImagePickerAsset[]>([]);
   const [previewUri, setPreviewUri] = useState<string | null>(null);
+  const t = useLanguageStore((s) => s.t);
+
 
   /* ================= FETCH ================= */
 
@@ -84,26 +97,38 @@ export default function AddExpenseScreen() {
     if (!data?.group.id) return;
 
     try {
-      // 1. Create Transaction
-      const res = await createTransactionApi(data.group.id, payload);
-      
-      // 2. Upload Images (if any)
-      if (images.length > 0 && res.id) {
-          const files = images.map((img, index) => ({
-              uri: img.uri,
-              name: img.fileName || `receipt_${Date.now()}_${index}.jpg`,
-              type: img.mimeType || 'image/jpeg',
-          }));
-          await uploadTransactionAttachmentsApi(data.group.id, res.id, files);
+      if (transaction) {
+          // UPDATE
+          await updateTransactionApi(transaction.id, payload);
+          Toast.show({
+            type: "success",
+            text1: t.transaction?.update_success || "Cập nhật thành công",
+          });
+      } else {
+          // CREATE
+          const res = await createTransactionApi(data.group.id, payload);
+          // 2. Upload Images (if any)
+            if (images.length > 0 && res.id) {
+                const files = images.map((img, index) => ({
+                    uri: img.uri,
+                    name: img.fileName || `receipt_${Date.now()}_${index}.jpg`,
+                    type: img.mimeType || 'image/jpeg',
+                }));
+                await uploadTransactionAttachmentsApi(data.group.id, res.id, files);
+            }
+          Toast.show({
+            type: "success",
+            text1: "Thành công",
+            text2: "Khoản chi đã được lưu!",
+          });
       }
 
-      Toast.show({
-        type: "success",
-        text1: "Thành công",
-        text2: "Khoản chi đã được lưu!",
-      });
       setImages([]); // Clear images
-      fetchAllData();
+      if (transaction) {
+          navigation.goBack(); // Go back to Detail if editing
+      } else {
+        fetchAllData(); // Refresh list if adding
+      }
     } catch (err: any) {
       Toast.show({
         type: "error",
@@ -146,35 +171,48 @@ export default function AddExpenseScreen() {
 
   if (loading || !data) {
     return (
-      <View style={styles.loadingCenter}>
-        <ActivityIndicator size="large" />
+      <View style={[styles.loadingCenter, { backgroundColor: isDark ? colors.background : "#F8F9FB" }]}> 
+        <ActivityIndicator size="large" color={colors.primary} />
       </View>
     );
   }
 
   /* ================= UI ================= */
 
+  /* ================= UI ================= */
+
   return (
-    <GroupDetailTemplate
-      title={data?.group.name || "FairBro Group"}
-      tab={tab}
-      onTabChange={setTab}
-      onBack={() => navigation.goBack()}
-    >
-      {tab === "expense" && (
+      <View style={{ flex: 1, backgroundColor: isDark ? colors.background : "#fff" }}>
+        {/* Custom Header similar to GroupDetailTemplate but just for this screen */}
+        {/* Or we can reuse GroupDetailTemplate but hide bottom bar? User said "Screen 2" just for adding. 
+            Ideally it should look like a modal or a separate screen. 
+            Let's keep it simple: Just header + Form. 
+        */}
+        <View style={{ paddingTop: 40, paddingHorizontal: 16, paddingBottom: 10, flexDirection: 'row', alignItems: 'center' }}>
+            <TouchableOpacity onPress={() => navigation.goBack()} style={{ padding: 8 }}>
+                <Ionicons name="arrow-back" size={24} color={isDark ? "#fff" : "#000"} /> 
+                {/* We should use theme colors properly later, but keeping it simple for now or use NativeWind/Colors */}
+            </TouchableOpacity>
+            <View style={{ marginLeft: 16 }}>
+               <RNText style={{ fontSize: 18, fontWeight: '700', color: isDark ? "#fff" : "#000" }}>{transaction ? (t.transaction?.edit_title || "Edit Expense") : t.group_detail.add_expense}</RNText>
+               <RNText style={{ fontSize: 12, color: isDark ? "#94A3B8" : "#666" }}>{data?.group.name}</RNText>
+            </View>
+        </View>
+
         <AddExpenseTemplate
           groupId={data.group.id}
-          expenses={transactions}
+          expenses={[]} // No longer showing list here
           members={data?.members || []}
           currency={data?.group.currency || "VND"}
           categories={categories}
           onAddTransaction={handleAddTransaction}
+          initialData={transaction}
           images={images}
           onPickImage={pickImage}
           onPreviewImage={setPreviewUri}
           onRemoveImage={removeImage}
         />
-      )}
+
       <Modal visible={!!previewUri} transparent animationType="fade">
         <TouchableOpacity
           style={{
@@ -195,23 +233,7 @@ export default function AddExpenseScreen() {
           />
         </TouchableOpacity>
       </Modal>
-
-      {tab === "photos" && <GroupPhotosScreen groupId={data.group.id} />}
-
-      {tab === "balance" && (
-        <GroupBalanceScreen
-          route={{ params: { groupId: data.group.id, members: data.members } }}
-        />
-      )}
-
-      {tab === "setting" && (
-        <GroupDetail_SettingScreen
-          groupData={data?.group}
-          members={data?.members}
-          onRefresh={fetchAllData}
-        />
-      )}
-    </GroupDetailTemplate>
+    </View>
   );
 }
 

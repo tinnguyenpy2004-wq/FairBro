@@ -15,9 +15,11 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     set({ isLoading: true });
 
     try {
+      const deviceId = await getDeviceId();
+
       const payload = {
-        token: token,
-        device_id: "android",
+        token,
+        device_id: deviceId,
       };
 
       const data = await authApi.exchangeToken(payload);
@@ -90,7 +92,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       if (token) {
         TokenManager.setToken(token);
         set({ token });
-        
+
         // 🔥 Restore User Profile
         try {
           const user = await getMeApi();

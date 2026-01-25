@@ -9,7 +9,6 @@ export default {
     icon: "./assets/icon.png",
     scheme: "namapp",
     userInterfaceStyle: "light",
-    newArchEnabled: true,
 
     splash: {
       image: "./assets/splash-icon.png",

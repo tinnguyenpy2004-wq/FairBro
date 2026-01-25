@@ -1,13 +1,25 @@
-
 import { create } from 'zustand';
-import { Group } from '../api/group.api';
+import { CreateGroupPayload, Group } from '@/domain/models/Group';
+import { createGroupApi, getGroupsApi } from '@/services/api/group.api';
 
-type GroupState = {
+interface GroupStore {
   groups: Group[];
-  setGroups: (groups: Group[]) => void;
-};
+  createGroup: (payload: CreateGroupPayload) => Promise<void>;
+  fetchGroups: () => Promise<void>;
+}
 
-export const useGroupStore = create<GroupState>((set) => ({
+export const useGroupStore = create<GroupStore>((set) => ({
   groups: [],
-  setGroups: (groups) => set({ groups }),
+
+  fetchGroups: async () => {
+    const data = await getGroupsApi();
+    set({ groups: data });
+  },
+
+  createGroup: async (payload) => {
+    await createGroupApi(payload);
+    // refresh list after create
+    const groups = await getGroupsApi();
+    set({ groups });
+  },
 }));

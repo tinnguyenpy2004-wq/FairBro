@@ -16,7 +16,7 @@ export function GroupList({ groups }: { groups: Group[] }) {
         <GroupItem
           group={item}
           onPress={() =>
-            navigation.navigate("AddExpense", {
+            navigation.navigate("GroupDetail", {
               groupId: item.id,
             })
           }
