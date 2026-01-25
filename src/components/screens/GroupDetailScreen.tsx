@@ -5,13 +5,13 @@ import {
   StyleSheet,
   ActivityIndicator,
   TouchableOpacity,
-  // useColorScheme, // Remove RN one if using nativewind
+  Modal,
+  Alert
 } from "react-native";
 import { useColorScheme } from "nativewind";
 import { useNavigation, useRoute, useFocusEffect } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 import { GroupDetailTemplate } from "@/components/templates/GroupDetailTemplate";
-import { GroupDetail_SettingScreen } from "@/components/screens/GroupDetail_SettingScreen";
 import { GroupBalanceScreen } from "@/components/screens/GroupBalanceScreen";
 import { GroupPhotosScreen } from "@/components/screens/GroupPhotosScreen";
 import ExpenseItem from "@/components/molecules/ExpenseItem/ExpenseItem";
@@ -21,6 +21,8 @@ import {
   getGroupDetailApi,
   GroupDetailResponse,
   TabType,
+  deleteGroupApi,
+  leaveGroupApi
 } from "@/services/api/group.api";
 import { getTransactionsApi } from "@/services/api/expense.api";
 import { Transaction } from "@/domain/models/Expense";
@@ -56,6 +58,7 @@ export default function GroupDetailScreen() {
   const [data, setData] = useState<GroupDetailResponse | null>(null);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
+  const [showMenu, setShowMenu] = useState(false);
 
   // Calculate My Expenses
   const myExpenses = React.useMemo(() => {
@@ -88,6 +91,43 @@ export default function GroupDetailScreen() {
     }, [groupId])
   );
 
+  const handleMenuAction = (action: 'share' | 'edit' | 'delete' | 'leave') => {
+      setShowMenu(false);
+      switch(action) {
+          case 'share':
+              // Pass group name for display in Share Screen
+              navigation.navigate("GroupShare", { groupId, groupName: data?.group.name });
+              break;
+          case 'edit':
+              navigation.navigate("GroupEdit", { groupId });
+              break;
+          case 'leave': 
+               Alert.alert("Rời nhóm", "Bạn có chắc muốn rời nhóm?", [
+                  { text: 'Hủy', style: 'cancel'},
+                  { text: 'Rời', style: 'destructive', onPress: async () => {
+                      try {
+                          await leaveGroupApi(groupId);
+                          navigation.navigate("GroupList");
+                          Toast.show({type: 'success', text1: 'Đã rời nhóm'});
+                      } catch (e) { Toast.show({type: 'error', text1: 'Lỗi rời nhóm'}); }
+                  }}
+               ]);
+              break;
+          case 'delete':
+               Alert.alert("Xóa nhóm", "Hành động này không thể hoàn tác!", [
+                  { text: 'Hủy', style: 'cancel'},
+                  { text: 'Xóa', style: 'destructive', onPress: async () => {
+                      try {
+                          await deleteGroupApi(groupId);
+                          navigation.navigate("GroupList");
+                           Toast.show({type: 'success', text1: 'Đã xóa nhóm'});
+                      } catch (e) { Toast.show({type: 'error', text1: 'Lỗi xóa nhóm'}); }
+                  }}
+               ]);
+              break;
+      }
+  };
+
   if (loading || !data) {
     return (
       <View style={[styles.loadingCenter, { backgroundColor: color.background }]}>
@@ -106,15 +146,6 @@ export default function GroupDetailScreen() {
     }
     if (tab === "photos") {
       return <GroupPhotosScreen groupId={data.group.id} />;
-    }
-    if (tab === "setting") {
-      return (
-        <GroupDetail_SettingScreen
-          groupData={data?.group}
-          members={data?.members}
-          onRefresh={fetchAllData}
-        />
-      );
     }
 
     // Default: Expense List
@@ -213,8 +244,49 @@ export default function GroupDetailScreen() {
       tab={tab}
       onTabChange={setTab}
       onBack={() => navigation.goBack()}
+      rightIcon="dots-vertical"
+      onRightPress={() => setShowMenu(true)}
     >
       {renderContent()}
+
+      {/* Header Menu Modal */}
+      <Modal visible={showMenu} transparent animationType="fade">
+         <TouchableOpacity 
+            style={styles.menuOverlay} 
+            activeOpacity={1} 
+            onPress={() => setShowMenu(false)}
+         >
+            <View style={[styles.menuContainer, { backgroundColor: isDark ? '#1E293B' : 'white' }]}>
+                {/* Share */}
+                <TouchableOpacity onPress={() => handleMenuAction('share')} style={styles.menuItem}>
+                    <Ionicons name="share-social-outline" size={20} color={color.text} />
+                    <AppText style={[styles.menuText, { color: color.text }]}>{t.common?.share || "Share"}</AppText>
+                </TouchableOpacity>
+
+                {/* Edit */}
+                {data?.group.owner_id === currentUser?.id && (
+                  <TouchableOpacity onPress={() => handleMenuAction('edit')} style={styles.menuItem}>
+                      <Ionicons name="create-outline" size={20} color={color.text} />
+                      <AppText style={[styles.menuText, { color: color.text }]}>{t.common?.edit || "Edit"}</AppText>
+                  </TouchableOpacity>
+                )}
+                
+                {/* Leave */}
+                 <TouchableOpacity onPress={() => handleMenuAction('leave')} style={styles.menuItem}>
+                    <Ionicons name="exit-outline" size={20} color={color.text} />
+                    <AppText style={[styles.menuText, { color: color.text }]}>{t.group_settings?.leave_group || "Leave Group"}</AppText>
+                </TouchableOpacity>
+
+                {/* Delete */}
+                {data?.group.owner_id === currentUser?.id && (
+                   <TouchableOpacity onPress={() => handleMenuAction('delete')} style={styles.menuItem}>
+                      <Ionicons name="trash-outline" size={20} color="#EF4444" />
+                      <AppText style={[styles.menuText, { color: "#EF4444" }]}>{t.group_settings?.delete_group || "Delete Group"}</AppText>
+                  </TouchableOpacity>
+                )}
+            </View>
+         </TouchableOpacity>
+      </Modal>
     </GroupDetailTemplate>
   );
 }
@@ -242,4 +314,33 @@ const styles = StyleSheet.create({
     shadowRadius: 4.65,
     zIndex: 100, 
   },
+  menuOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.1)',
+    alignItems: 'flex-end',
+    justifyContent: 'flex-start',
+  },
+  menuContainer: {
+    width: 200,
+    borderRadius: 12,
+    marginTop: 60, // Adjust based on header height
+    marginRight: 16,
+    padding: 8,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 8,
+    elevation: 10,
+  },
+  menuItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+  },
+  menuText: {
+    marginLeft: 12,
+    fontSize: 16,
+    fontWeight: '500',
+  }
 });

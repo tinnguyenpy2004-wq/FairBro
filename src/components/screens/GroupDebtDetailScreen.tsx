@@ -43,6 +43,17 @@ export const GroupDebtDetailScreen = () => {
         }
     }, [groupId]);
 
+    // Hide Parent Tab Bar
+    useEffect(() => {
+      const parent = navigation.getParent();
+      if (parent) {
+        parent.setOptions({ tabBarStyle: { display: "none" } });
+        return () => {
+          parent.setOptions({ tabBarStyle: undefined });
+        };
+      }
+    }, [navigation]);
+
     if (loading) {
         return (
              <View className="flex-1 justify-center items-center bg-slate-50 dark:bg-slate-900">

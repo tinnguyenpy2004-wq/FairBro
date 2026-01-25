@@ -1,5 +1,6 @@
 import React from 'react';
-import { Alert, useColorScheme } from 'react-native';
+import { useColorScheme } from 'react-native';
+import Toast from 'react-native-toast-message';
 import { CreateGroupTemplate } from '@/components/templates/CreateGroupTemplate';
 import { useNavigation } from '@react-navigation/native';
 import { useCreateGroupViewModel } from '@/viewmodels/useCreateGroup';
@@ -15,10 +16,18 @@ export default function CreateGroupScreen() {
   const onSubmit = async () => {
     try {
       await vm.submit();
-      Alert.alert('Thành công', 'Tạo nhóm thành công 🎉');
+      Toast.show({
+        type: 'success',
+        text1: 'Thành công',
+        text2: 'Tạo nhóm thành công 🎉'
+      });
       navigation.goBack();
-    } catch {
-      Alert.alert('Lỗi', 'Không thể tạo nhóm');
+    } catch (e: any) {
+      Toast.show({
+        type: 'error',
+        text1: 'Lỗi',
+        text2: 'Không thể tạo nhóm'
+      });
     }
   };
 

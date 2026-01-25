@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import QRCode from 'react-native-qrcode-svg';
 import { 
   ScrollView, 
   View, 
@@ -85,6 +86,8 @@ export function GroupDetail_SettingsTemplate({
   // Icon colors
   const menuIconColor = isDark ? "#E2E8F0" : "#1E293B"; // slate-200 : slate-800
   const chevronColor = isDark ? "#64748B" : "#cbd5e1"; // slate-500 : slate-300
+  
+  const [showQR, setShowQR] = useState(false);
 
   return (
     <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-900 px-4" showsVerticalScrollIndicator={false}>
@@ -189,15 +192,24 @@ export function GroupDetail_SettingsTemplate({
 
             {inviteLink ? (
                 <>
-                    <TouchableOpacity 
-                        className="flex-row items-center bg-slate-50 dark:bg-slate-700 p-3 rounded-xl mb-3"
-                        onPress={onCopyInvite}
-                    >
-                        <Text className="flex-1 text-blue-600 dark:text-blue-400 font-semibold" numberOfLines={1}>
-                            {inviteLink}
-                        </Text>
-                        <MaterialCommunityIcons name="content-copy" size={20} color="#3b82f6" />
-                    </TouchableOpacity>
+                    <View className="flex-row gap-3 justify-center mb-3">
+                        <TouchableOpacity 
+                            className="flex-1 bg-slate-50 dark:bg-slate-700 p-3 rounded-xl flex-row items-center justify-between"
+                            onPress={onCopyInvite}
+                        >
+                             <Text className="flex-1 text-blue-600 dark:text-blue-400 font-semibold mr-2" numberOfLines={1}>
+                                {inviteLink}
+                            </Text>
+                            <MaterialCommunityIcons name="content-copy" size={20} color="#3b82f6" />
+                        </TouchableOpacity>
+                        
+                         <TouchableOpacity 
+                            className="bg-slate-50 dark:bg-slate-700 p-3 rounded-xl justify-center items-center"
+                            onPress={() => setShowQR(true)}
+                        >
+                            <MaterialCommunityIcons name="qrcode" size={24} color="#3b82f6" />
+                        </TouchableOpacity>
+                    </View>
                     
                     <TouchableOpacity onPress={onRegenerateInvite} className="items-center py-2">
                         <Text className="text-red-500 font-bold text-xs">{t.group_settings.regenerate_invite}</Text>
@@ -289,6 +301,26 @@ export function GroupDetail_SettingsTemplate({
             </View>
           </View>
         </View>
+      </Modal>
+
+      {/* QR Code Modal */}
+      <Modal visible={showQR} transparent animationType="fade">
+        <TouchableOpacity 
+            style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.8)', justifyContent: 'center', alignItems: 'center' }}
+            activeOpacity={1}
+            onPress={() => setShowQR(false)}
+        >
+            <View style={{ backgroundColor: 'white', padding: 24, borderRadius: 16, alignItems: 'center' }}>
+                <Text style={{ fontSize: 18, fontWeight: 'bold', marginBottom: 16, color: 'black' }}>Scan to Join</Text>
+                <View style={{ padding: 10, backgroundColor: 'white' }}>
+                    <QRCode 
+                        value={inviteLink || "error"}
+                        size={200}
+                    />
+                </View>
+                <Text style={{ marginTop: 16, color: '#64748B' }}>{groupData?.name}</Text>
+            </View>
+        </TouchableOpacity>
       </Modal>
 
       <View className="h-12" />

@@ -121,6 +121,8 @@ export const translations = {
       not_logged_in: "Chưa đăng nhập",
       enter_full_info: "Vui lòng nhập đầy đủ thông tin",
       error: "Có lỗi xảy ra",
+      share: "Chia sẻ",
+      edit: "Chỉnh sửa",
     },
     transaction: {
       edit: "Sửa",
@@ -258,6 +260,8 @@ export const translations = {
       not_logged_in: "Not signed in",
       enter_full_info: "Please enter full information",
       error: "An error occurred",
+      share: "Share",
+      edit: "Edit",
     },
     transaction: {
       edit: "Edit",

@@ -68,14 +68,14 @@ export function CreateGroupTemplate({
             onChangeText={(v: string) => setForm({ ...form, name: v })}
           />
 
-          <Text style={[styles.label, { marginTop: 12 }]}>Mô tả</Text>
+          <Text style={[styles.label, { marginTop: 12, color: color.text }]}>Mô tả</Text>
           <Input
             placeholder="Chuyến đi 3 ngày 2 đêm..."
             value={form.description}
             onChangeText={(v: string) => setForm({ ...form, description: v })}
           />
 
-          <Text style={[styles.label, { marginTop: 12 }]}>Loại nhóm</Text>
+          <Text style={[styles.label, { marginTop: 12, color: color.text }]}>Loại nhóm</Text>
           <View style={styles.typeGrid}>
             {groupTypes.map((type) => (
               <TouchableOpacity
@@ -100,12 +100,12 @@ export function CreateGroupTemplate({
                       : color.subText
                   }
                 />
-                <Text>{type.label}</Text>
+                <Text style={{ marginTop: 4, color: color.text }}>{type.label}</Text>
               </TouchableOpacity>
             ))}
           </View>
 
-          <Text style={[styles.label, { marginTop: 12 }]}>Thành viên</Text>
+          <Text style={[styles.label, { marginTop: 12, color: color.text }]}>Thành viên</Text>
           {members.map((m: string, i: number) => (
             <Input
               key={i}

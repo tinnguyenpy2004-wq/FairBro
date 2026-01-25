@@ -17,8 +17,7 @@ export function GroupListScreen() {
   const [groups, setGroups] = useState<Group[]>([]);
   const [loading, setLoading] = useState(false);
 
-  const [showJoinModal, setShowJoinModal] = useState(false);
-  const [inviteCode, setInviteCode] = useState("");
+
   const [keyword, setKeyword] = useState("");
 
   /* ================= LOAD GROUPS ================= */
@@ -45,65 +44,11 @@ export function GroupListScreen() {
     }, []),
   );
 
-  /* ================= OPEN JOIN MODAL FROM NAV ================= */
-  useEffect(() => {
-    if (route.params?.openJoin) {
-      setShowJoinModal(true);
 
-      // ✅ CLEAR PARAM NGAY SAU KHI DÙNG
-      navigation.setParams({ openJoin: false });
-    }
-  }, [route.params?.openJoin]);
 
   /* ================= JOIN GROUP ================= */
 
-  const handleJoinGroup = async () => {
-    if (!inviteCode.trim()) {
-      Toast.show({
-        type: "error",
-        text1: "Lỗi",
-        text2: "Vui lòng nhập mã mời",
-      });
-      return;
-    }
 
-    const code = inviteCode.includes("/")
-      ? inviteCode.split("/").pop()!
-      : inviteCode.trim();
-
-    try {
-      await joinGroupByCodeApi(code);
-
-      Toast.show({
-        type: "success",
-        text1: "Thành công",
-        text2: "Bạn đã tham gia nhóm",
-      });
-
-      setShowJoinModal(false);
-      setInviteCode("");
-      loadGroups();
-    } catch (err: any) {
-      const apiError = err?.response?.data;
-
-      let message = "Không thể tham gia nhóm";
-      switch (apiError?.error) {
-        case "INVALID_CODE":
-          message = "Mã mời không hợp lệ";
-          break;
-        case "ALREADY_JOINED":
-          message = "Bạn đã ở trong nhóm này";
-          break;
-        case "CODE_EXPIRED":
-          message = "Mã mời đã hết hạn";
-          break;
-        default:
-          message = apiError?.message || message;
-      }
-
-      Toast.show({ type: "error", text1: "Lỗi", text2: message });
-    }
-  };
 
   /* ================= UI ================= */
 
@@ -125,12 +70,12 @@ export function GroupListScreen() {
         groups={filteredGroups}
         keyword={keyword}
         onChangeKeyword={setKeyword}
-        onPressAdd={() => setShowJoinModal(true)}
-        showJoinModal={showJoinModal}
-        inviteCode={inviteCode}
-        onChangeInviteCode={setInviteCode}
-        onCloseJoin={() => setShowJoinModal(false)}
-        onJoinGroup={handleJoinGroup}
+        onPressAdd={() => {}} // Placeholder or remove from interface if cleaned up
+        showJoinModal={false} // Placeholder
+        inviteCode=""
+        onChangeInviteCode={() => {}}
+        onCloseJoin={() => {}}
+        onJoinGroup={() => {}}
       />
     </View>
   );

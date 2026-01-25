@@ -7,24 +7,39 @@ import GroupNavigator from "./GroupNavigator";
 import AddExpenseScreen from "@/components/screens/AddExpenseScreen";
 import { GroupDebtDetailScreen } from "@/components/screens/GroupDebtDetailScreen";
 import CreateGroupScreen from "@/components/screens/CreateGroupScreen";
+import JoinGroupScreen from "@/components/screens/JoinGroupScreen";
 
 export type RootStackParamList = {
   Auth: undefined;
   Main: undefined;
   AddExpense: undefined;
   CreateGroup: undefined;
+  JoinGroup: undefined;
   DebtDetail: { groupId: string };
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
+import * as Linking from 'expo-linking';
+
+const linking = {
+  prefixes: [Linking.createURL("/"), "namapp://"],
+  config: {
+    screens: {
+      JoinGroup: "join-group",
+      // Other screens can be added if needed, but only JoinGroup was requested
+    },
+  },
+};
+
 export default function AppNavigator() {
   return (
-    <NavigationContainer>
+    <NavigationContainer linking={linking}>
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         <Stack.Screen name="Main" component={GroupNavigator} />
         <Stack.Screen name="AddExpense" component={AddExpenseScreen} />
         <Stack.Screen name="CreateGroup" component={CreateGroupScreen} />
+        <Stack.Screen name="JoinGroup" component={JoinGroupScreen} />
         <Stack.Screen name="DebtDetail" component={GroupDebtDetailScreen} />
       </Stack.Navigator>
     </NavigationContainer>
