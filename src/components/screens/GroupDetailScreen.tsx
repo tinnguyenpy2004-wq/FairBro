@@ -42,32 +42,7 @@ export default function GroupDetailScreen() {
   
   // Hide Parent Tab Bar
   // Hide Parent Tab Bar on Focus
-  useFocusEffect(
-    useCallback(() => {
-      const parent = navigation.getParent();
-      if (parent) {
-        parent.setOptions({ tabBarStyle: { display: "none" } });
-      }
-      return () => {
-        // Only show if we are popping back to a screen that wants it?
-        // But since this is a Stack, and the parent is Tab...
-        // If we go BACK from here to GroupList (index 0), then we want tabs.
-        // We can leave this cleanup, but since we use FocusEffect, it runs on focus lost too?
-        // No, cleanup of useFocusEffect runs on blur.
-        // So when going to TransactionDetail (blur), tabs reappear?
-        // Yes. So TransactionDetail ALSO needs to hide them.
-        // OR we don't return cleanup here, and let the stack logic handle it?
-        // Actually, the cleanest way is: GroupDetail hides it. TransactionDetail hides it.
-        // If GroupDetail unblurs to TransactionDetail, tabs show (bad), then TransactionDetail hides (good).
-        // Might cause flicker. 
-        // Better: Check route name? 
-        // For now, let's keep it simple: cleanup shows tabs. TransactionDetail will hide them again on mount.
-        if (parent) {
-             parent.setOptions({ tabBarStyle: undefined });
-        }
-      };
-    }, [navigation])
-  );
+
   
   // Get Current User
   const currentUser = useAuthStore(s => s.user);

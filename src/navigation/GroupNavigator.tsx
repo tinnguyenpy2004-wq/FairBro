@@ -128,16 +128,30 @@ export default function GroupNavigator() {
       <Tab.Screen
         name="GroupsTab"
         component={GroupsStackNavigator}
-        options={{
-          headerShown: false,
-          tabBarLabel: t.groups.title || "Groups",
-          tabBarIcon: ({ focused, color }) => (
-            <Ionicons
-              name={focused ? "people" : "people-outline"}
-              size={24}
-              color={color}
-            />
-          ),
+        options={({ route }) => {
+          const routeName = getFocusedRouteNameFromRoute(route);
+          // Hide tab bar for all screens except the initial 'GroupList'
+          const shouldHide = routeName && routeName !== "GroupList";
+
+          return {
+            headerShown: false,
+            tabBarLabel: t.groups.title || "Groups",
+            tabBarStyle: shouldHide ? { display: "none" } : {
+              backgroundColor: bgColor,
+              borderTopColor: borderColor,
+              borderTopWidth: 1,
+              height: 60 + insets.bottom,
+              paddingBottom: insets.bottom || 10,
+              paddingTop: 10,
+            },
+            tabBarIcon: ({ focused, color }) => (
+              <Ionicons
+                name={focused ? "people" : "people-outline"}
+                size={24}
+                color={color}
+              />
+            ),
+          };
         }}
       />
 

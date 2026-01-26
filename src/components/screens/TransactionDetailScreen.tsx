@@ -43,19 +43,7 @@ export default function TransactionDetailScreen() {
 
   // Hide Parent Tab Bar
   // Hide Parent Tab Bar
-  useFocusEffect(
-    useCallback(() => {
-      const parent = navigation.getParent();
-      if (parent) {
-        parent.setOptions({ tabBarStyle: { display: "none" } });
-      }
-      return () => {
-        if (parent) {
-          parent.setOptions({ tabBarStyle: undefined });
-        }
-      };
-    }, [navigation])
-  );
+
 
   const fetchDetail = async () => {
     try {
