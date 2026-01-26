@@ -169,6 +169,7 @@ export const translations = {
       no_groups: "You are not in any groups",
       search_placeholder: "Search groups...",
       join_group: "Join Group",
+      join_desc: "Paste link invite or qr code",
       join_placeholder: "Enter code or invite link",
       join_btn: "Join",
       close: "Close",
