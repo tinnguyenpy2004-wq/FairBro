@@ -42,15 +42,8 @@ export default function TransactionDetailScreen() {
   );
 
   // Hide Parent Tab Bar
-  useEffect(() => {
-    const parent = navigation.getParent();
-    if (parent) {
-      parent.setOptions({ tabBarStyle: { display: "none" } });
-      return () => {
-        parent.setOptions({ tabBarStyle: undefined });
-      };
-    }
-  }, [navigation]);
+  // Hide Parent Tab Bar
+
 
   const fetchDetail = async () => {
     try {
