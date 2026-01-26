@@ -1,5 +1,7 @@
 // ================== ENUM / TYPE ==================
 
+import { TempMember } from "./User";
+
 export type GroupType = 'trip' | 'home' | 'couple' | 'other';
 
 export type GroupRole = 'owner' | 'admin' | 'member';
@@ -83,6 +85,8 @@ export interface JoinGroupResponse {
   group_id: string;
   name: string;
   role: GroupRole;
+  is_guest: boolean;
+  temp_members?: TempMember[];
 }
 
 export interface InviteLinkResponse {

@@ -6,7 +6,9 @@ export type User = {
   isGuest?: boolean;
 };
 
-export type TempMember={
-  group_id : string;
-  mem_ib : string;
-}
+export type TempMember = {
+  id: string;
+  full_name: string;
+  is_guest: true;
+  can_delete: boolean;
+};
