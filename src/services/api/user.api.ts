@@ -116,14 +116,17 @@ export async function deleteTempMember(
 export const updateTempMemberApi = async (
   groupId: string,
   memberId: string,
-  name: string,
+  fullName: string,
 ) => {
-  const res = await apiClient.patch(
+  const res = await apiClient.put(
     `/api/v1/groups/${groupId}/temp-members/${memberId}`,
-    { name },
+    {
+      full_name: fullName,
+    },
   );
   return res.data;
 };
+
 
 export const addTempMemberApi = async (groupId: string, fullName: string) => {
   const { data } = await apiClient.post(`/api/v1/groups/${groupId}/temp-members`, {

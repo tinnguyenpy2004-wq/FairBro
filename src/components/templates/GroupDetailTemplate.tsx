@@ -12,6 +12,8 @@ interface GroupDetailTemplateProps {
   tab: TabType;
   onTabChange: (tab: TabType) => void;
   onBack: () => void;
+  rightIcon?: string;
+  onRightPress?: () => void;
 }
 
 export function GroupDetailTemplate({
@@ -20,6 +22,8 @@ export function GroupDetailTemplate({
   tab,
   onTabChange,
   onBack,
+  rightIcon,
+  onRightPress
 }: GroupDetailTemplateProps) {
   const insets = useSafeAreaInsets();
   const { colorScheme } = useColorScheme(); // NativeWind hook or RN hook if you use it globally
@@ -31,7 +35,13 @@ export function GroupDetailTemplate({
   return (
     <View style={[styles.container, { paddingBottom: insets.bottom, backgroundColor: isDark ? "#020617" : "#F8FAFC" }]}>
       <View style={{ paddingTop: insets.top, backgroundColor: isDark ? "#020617" : "#F8FAFC" }}>
-        <Header title={title} onBack={onBack} subTitle="Group Details" />
+        <Header 
+          title={title} 
+          onBack={onBack} 
+          subTitle="Group Details" 
+          rightIcon={rightIcon}
+          onRightPress={onRightPress}
+        />
       </View>
 
       <View style={styles.content}>{children}</View>

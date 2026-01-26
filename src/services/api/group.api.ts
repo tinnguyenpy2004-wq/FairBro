@@ -132,3 +132,8 @@ export const deleteGroupApi = async (groupId: string) => {
   const res = await apiClient.delete(`/api/v1/groups/${groupId}`);
   return res.data as { message: string };
 };
+
+export const leaveGroupApi = async (groupId: string) => {
+  const res = await apiClient.post(`/api/v1/groups/${groupId}/leave`);
+  return res.data;
+};

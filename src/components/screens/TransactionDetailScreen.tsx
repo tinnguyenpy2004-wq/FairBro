@@ -41,6 +41,10 @@ export default function TransactionDetailScreen() {
     }, [transactionId])
   );
 
+  // Hide Parent Tab Bar
+  // Hide Parent Tab Bar
+
+
   const fetchDetail = async () => {
     try {
       // Don't set loading to true to avoid flickering on revisit, just silent update or initial load

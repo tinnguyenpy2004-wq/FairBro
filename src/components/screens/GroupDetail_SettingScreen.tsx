@@ -9,6 +9,7 @@ import {
   createGroupInviteApi,
   regenerateInviteApi,
   deleteGroupApi,
+  leaveGroupApi,
 } from "@/services/api/group.api";
 import { useAuthStore } from "@/services/store/auth.store";
 import * as Clipboard from "expo-clipboard";
@@ -83,7 +84,24 @@ export function GroupDetail_SettingScreen({
   const handleLeaveGroup = () => {
     Alert.alert("Rời nhóm", "Bạn có chắc chắn muốn rời khỏi nhóm?", [
       { text: "Hủy", style: "cancel" },
-      { text: "Rời nhóm", style: "destructive" },
+      { 
+        text: "Rời nhóm", 
+        style: "destructive",
+        onPress: async () => {
+             if (!groupId) return;
+             try {
+                 await leaveGroupApi(groupId);
+                 Toast.show({ type: "success", text1: "Đã rời nhóm" });
+                 navigation.navigate("GroupList");
+             } catch (err: any) {
+                 Toast.show({
+                     type: "error",
+                     text1: "Lỗi",
+                     text2: err?.response?.data?.message || "Không thể rời nhóm"
+                 });
+             }
+        }
+      },
     ]);
   };
 

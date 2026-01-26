@@ -79,6 +79,10 @@ function AvatarBadge() {
 
 /* ================= MAIN ================= */
 
+const EmptyComponent = () => null;
+
+/* ================= MAIN ================= */
+
 export default function GroupNavigator() {
   const navigation = useNavigation<any>();
   const { colorScheme } = useColorScheme();
@@ -125,27 +129,29 @@ export default function GroupNavigator() {
         name="GroupsTab"
         component={GroupsStackNavigator}
         options={({ route }) => {
-           const routeName = getFocusedRouteNameFromRoute(route) ?? "GroupList";
-           // Hide tab bar if we are on GroupDetail, AddExpense, or any other detail screen
-           if (["GroupDetail", "AddExpense", "DebtDetail", "TransactionDetail", "CreateGroup"].includes(routeName)) {
-             return {
-               headerShown: false,
-               tabBarStyle: { display: "none" },
-             };
-           }
-           // Default tab bar style for GroupList
-           return {
+          const routeName = getFocusedRouteNameFromRoute(route);
+          // Hide tab bar for all screens except the initial 'GroupList'
+          const shouldHide = routeName && routeName !== "GroupList";
+
+          return {
             headerShown: false,
-            // Revert to original tabBarStyle logic if needed, or just copy the style object from below
             tabBarLabel: t.groups.title || "Groups",
+            tabBarStyle: shouldHide ? { display: "none" } : {
+              backgroundColor: bgColor,
+              borderTopColor: borderColor,
+              borderTopWidth: 1,
+              height: 60 + insets.bottom,
+              paddingBottom: insets.bottom || 10,
+              paddingTop: 10,
+            },
             tabBarIcon: ({ focused, color }) => (
-                <Ionicons
+              <Ionicons
                 name={focused ? "people" : "people-outline"}
                 size={24}
                 color={color}
-                />
+              />
             ),
-           };
+          };
         }}
       />
 
@@ -168,7 +174,7 @@ export default function GroupNavigator() {
         {/* FAB */}
         <Tab.Screen
           name="Fab"
-          component={() => null}
+          component={EmptyComponent}
           options={{
             tabBarLabel: "",
             tabBarButton: () => (
@@ -220,7 +226,7 @@ export default function GroupNavigator() {
             styles.sheet, 
             { 
               backgroundColor: bgColor, 
-              marginBottom: 60 + insets.bottom + 10, // TabBar height + padding
+              marginBottom: 110 + insets.bottom, // Above FAB + TabBar
               marginHorizontal: 16,
               borderRadius: 20 // Rounded all corners
             }
@@ -240,13 +246,8 @@ export default function GroupNavigator() {
             <TouchableOpacity
               style={styles.action}
               onPress={() => {
-                navigation.navigate("Main", {
-                  screen: "GroupsTab",
-                  params: {
-                    screen: "GroupList",
-                    params: { openJoin: true },
-                  },
-                });
+                setShowAction(false);
+                navigation.navigate("JoinGroup");
               }}
             >
               <Text style={[styles.actionText, { color: textColor }]}>
