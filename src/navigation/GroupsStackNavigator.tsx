@@ -5,6 +5,9 @@ import GroupDetailScreen from "@/components/screens/GroupDetailScreen";
 import { GroupDebtDetailScreen } from "@/components/screens/GroupDebtDetailScreen";
 import TransactionDetailScreen from "@/components/screens/TransactionDetailScreen";
 import CreateGroupScreen from '@/components/screens/CreateGroupScreen';
+import GroupEditScreen from '@/components/screens/GroupEditScreen';
+import GroupShareScreen from '@/components/screens/GroupShareScreen';
+
 
 const Stack = createNativeStackNavigator();
 
@@ -17,6 +20,9 @@ export default function GroupsStackNavigator() {
       <Stack.Screen name="DebtDetail" component={GroupDebtDetailScreen} />
       <Stack.Screen name="TransactionDetail" component={TransactionDetailScreen} />
       <Stack.Screen name="CreateGroup" component={CreateGroupScreen} />
+      <Stack.Screen name="GroupEdit" component={GroupEditScreen} />
+      <Stack.Screen name="GroupShare" component={GroupShareScreen} />
+
     </Stack.Navigator>
   );
 }

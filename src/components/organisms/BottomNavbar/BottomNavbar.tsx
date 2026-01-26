@@ -72,12 +72,7 @@ export function BottomNavbar({ active, onChange }: BottomNavbarProps) {
         onPress={() => onChange('photos')}
       />
 
-      <TabItem
-        icon="settings-outline"
-        label={t.group_detail.settings}
-        active={active === 'setting'}
-        onPress={() => onChange('setting')}
-      />
+
     </View>
   );
 }

@@ -124,11 +124,7 @@ export default function AddExpenseScreen() {
       }
 
       setImages([]); // Clear images
-      if (transaction) {
-          navigation.goBack(); // Go back to Detail if editing
-      } else {
-        fetchAllData(); // Refresh list if adding
-      }
+      navigation.goBack(); // Always go back (both update and create)
     } catch (err: any) {
       Toast.show({
         type: "error",

@@ -7,12 +7,13 @@ interface HeaderProps {
   title: string;
   subTitle?: string;    
   rightText?: string;  
+  rightIcon?: string;
   onRightPress?: () => void;
   onBack?: () => void;
   showBack?: boolean;
 }
 
-export function Header({ title, subTitle, rightText, onRightPress, onBack, showBack = true }: HeaderProps) {
+export function Header({ title, subTitle, rightText, rightIcon, onRightPress, onBack, showBack = true }: HeaderProps) {
   const { colorScheme } = useColorScheme();
   const isDark = colorScheme === 'dark';
   
@@ -43,6 +44,11 @@ export function Header({ title, subTitle, rightText, onRightPress, onBack, showB
         {rightText && (
           <TouchableOpacity onPress={onRightPress} style={styles.rightButton}>
             <Text style={styles.rightText}>{rightText}</Text>
+          </TouchableOpacity>
+        )}
+        {rightIcon && (
+          <TouchableOpacity onPress={onRightPress} style={styles.rightButton}>
+             <MaterialCommunityIcons name={rightIcon as any} size={26} color={iconColor} />
           </TouchableOpacity>
         )}
       </View>
