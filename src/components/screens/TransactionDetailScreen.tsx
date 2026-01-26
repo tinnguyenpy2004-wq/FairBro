@@ -42,15 +42,20 @@ export default function TransactionDetailScreen() {
   );
 
   // Hide Parent Tab Bar
-  useEffect(() => {
-    const parent = navigation.getParent();
-    if (parent) {
-      parent.setOptions({ tabBarStyle: { display: "none" } });
+  // Hide Parent Tab Bar
+  useFocusEffect(
+    useCallback(() => {
+      const parent = navigation.getParent();
+      if (parent) {
+        parent.setOptions({ tabBarStyle: { display: "none" } });
+      }
       return () => {
-        parent.setOptions({ tabBarStyle: undefined });
+        if (parent) {
+          parent.setOptions({ tabBarStyle: undefined });
+        }
       };
-    }
-  }, [navigation]);
+    }, [navigation])
+  );
 
   const fetchDetail = async () => {
     try {

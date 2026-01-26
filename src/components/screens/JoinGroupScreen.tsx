@@ -67,7 +67,10 @@ export default function JoinGroupScreen() {
           text2: "Bạn đã tham gia nhóm",
         });
   
-        navigation.navigate("GroupList"); 
+        // Use replace to remove Join screen from stack and go to Main (Tab)
+        // Passing screen: "GroupsTab" ensures we land on the list
+        navigation.replace("Main", { screen: "GroupsTab", params: { screen: "GroupList" } });
+         
       } catch (err: any) {
         const apiError = err?.response?.data;
         let message = "Không thể tham gia nhóm";
@@ -79,9 +82,8 @@ export default function JoinGroupScreen() {
           text1: "Lỗi",
           text2: message || apiError?.message,
         });
-        setLoading(false); // Only stop loading on error, success navigates away (or stop it too if needed)
       } finally {
-        // setLoading(false); // If we navigate, we might unmount.
+        setLoading(false); 
       }
   };
 

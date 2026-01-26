@@ -41,15 +41,33 @@ export default function GroupDetailScreen() {
   const t = useLanguageStore((s) => s.t);
   
   // Hide Parent Tab Bar
-  React.useEffect(() => {
-    const parent = navigation.getParent();
-    if (parent) {
-      parent.setOptions({ tabBarStyle: { display: "none" } });
+  // Hide Parent Tab Bar on Focus
+  useFocusEffect(
+    useCallback(() => {
+      const parent = navigation.getParent();
+      if (parent) {
+        parent.setOptions({ tabBarStyle: { display: "none" } });
+      }
       return () => {
-        parent.setOptions({ tabBarStyle: undefined });
+        // Only show if we are popping back to a screen that wants it?
+        // But since this is a Stack, and the parent is Tab...
+        // If we go BACK from here to GroupList (index 0), then we want tabs.
+        // We can leave this cleanup, but since we use FocusEffect, it runs on focus lost too?
+        // No, cleanup of useFocusEffect runs on blur.
+        // So when going to TransactionDetail (blur), tabs reappear?
+        // Yes. So TransactionDetail ALSO needs to hide them.
+        // OR we don't return cleanup here, and let the stack logic handle it?
+        // Actually, the cleanest way is: GroupDetail hides it. TransactionDetail hides it.
+        // If GroupDetail unblurs to TransactionDetail, tabs show (bad), then TransactionDetail hides (good).
+        // Might cause flicker. 
+        // Better: Check route name? 
+        // For now, let's keep it simple: cleanup shows tabs. TransactionDetail will hide them again on mount.
+        if (parent) {
+             parent.setOptions({ tabBarStyle: undefined });
+        }
       };
-    }
-  }, [navigation]);
+    }, [navigation])
+  );
   
   // Get Current User
   const currentUser = useAuthStore(s => s.user);
@@ -91,7 +109,7 @@ export default function GroupDetailScreen() {
     }, [groupId])
   );
 
-  const handleMenuAction = (action: 'share' | 'edit' | 'delete' | 'leave') => {
+  const handleMenuAction = (action: 'share' | 'edit' | 'delete') => {
       setShowMenu(false);
       switch(action) {
           case 'share':
@@ -100,18 +118,6 @@ export default function GroupDetailScreen() {
               break;
           case 'edit':
               navigation.navigate("GroupEdit", { groupId });
-              break;
-          case 'leave': 
-               Alert.alert("Rời nhóm", "Bạn có chắc muốn rời nhóm?", [
-                  { text: 'Hủy', style: 'cancel'},
-                  { text: 'Rời', style: 'destructive', onPress: async () => {
-                      try {
-                          await leaveGroupApi(groupId);
-                          navigation.navigate("GroupList");
-                          Toast.show({type: 'success', text1: 'Đã rời nhóm'});
-                      } catch (e) { Toast.show({type: 'error', text1: 'Lỗi rời nhóm'}); }
-                  }}
-               ]);
               break;
           case 'delete':
                Alert.alert("Xóa nhóm", "Hành động này không thể hoàn tác!", [
@@ -244,7 +250,8 @@ export default function GroupDetailScreen() {
       tab={tab}
       onTabChange={setTab}
       onBack={() => navigation.goBack()}
-      rightIcon="dots-vertical"
+      onBack={() => navigation.goBack()}
+      rightIcon={data?.group.owner_id === currentUser?.id ? "dots-vertical" : undefined}
       onRightPress={() => setShowMenu(true)}
     >
       {renderContent()}
@@ -271,12 +278,6 @@ export default function GroupDetailScreen() {
                   </TouchableOpacity>
                 )}
                 
-                {/* Leave */}
-                 <TouchableOpacity onPress={() => handleMenuAction('leave')} style={styles.menuItem}>
-                    <Ionicons name="exit-outline" size={20} color={color.text} />
-                    <AppText style={[styles.menuText, { color: color.text }]}>{t.group_settings?.leave_group || "Leave Group"}</AppText>
-                </TouchableOpacity>
-
                 {/* Delete */}
                 {data?.group.owner_id === currentUser?.id && (
                    <TouchableOpacity onPress={() => handleMenuAction('delete')} style={styles.menuItem}>
