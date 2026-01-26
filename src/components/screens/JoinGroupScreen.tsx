@@ -1,5 +1,10 @@
-import React, { useState } from "react";
-import { View, TextInput, TouchableOpacity, ActivityIndicator } from "react-native";
+import React, { useEffect, useState } from "react";
+import {
+  View,
+  TextInput,
+  TouchableOpacity,
+  ActivityIndicator,
+} from "react-native";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
@@ -8,138 +13,167 @@ import { useColorScheme } from "nativewind";
 
 import { Text } from "@/components/atoms/Text/Text";
 import { useLanguageStore } from "@/services/store/language.store";
-import { joinGroupByCodeApi } from "@/services/api/group.api";
+import { joinGroupByCodeApi, getGroupsApi } from "@/services/api/group.api";
+import { useAuthStore } from "@/services/store/auth.store";
+import { apiClient } from "@/services/api/axios.client";
 
 export default function JoinGroupScreen() {
   const navigation = useNavigation<any>();
+  const route = useRoute<any>();
   const t = useLanguageStore((s) => s.t);
   const { colorScheme } = useColorScheme();
   const isDark = colorScheme === "dark";
 
-  const route = useRoute<any>();
-  const initialCode = route.params?.code; // Get code from deep link params
+  const currentUserId = useAuthStore((s) => s.user?.id);
 
+  const initialCode = route.params?.code;
   const [code, setCode] = useState(initialCode || "");
   const [loading, setLoading] = useState(false);
 
-  // Auto join if deep link with code? Or just pre-fill. 
-  // User said: "when opening app with such URL, automatically join group"
-  React.useEffect(() => {
+  useEffect(() => {
     if (initialCode) {
-        // We set the code state, and we can trigger join explicitly if we want.
-        // But we need to use 'code' state which might not be updated yet in closure if we call handleJoin immediately.
-        // Proper way: 
-        setCode(initialCode);
-        
-        // Trigger join immediately
-        joinGroup(initialCode);
+      setCode(initialCode);
+      joinGroup(initialCode);
     }
   }, [initialCode]);
 
-  // Extract logic to reused function
-  const joinGroup = async (inputCode: string) => {
-      if (!inputCode.trim()) return;
-      
-      // Parse if it is a URL like namapp://join-group?code=...
-      // Or just a plain code.
-      // Logic:
-      let cleanCode = inputCode.trim();
-      
-      // Handle custom scheme url
-      if (cleanCode.includes("join-group?code=")) {
-          const match = cleanCode.match(/code=([^&]*)/);
-          if (match && match[1]) {
-              cleanCode = match[1];
-          }
-      } 
-      // Handle standard http/https links if backend sends them (e.g. fairbro.com/join/CODE)
-      else if (cleanCode.includes("/")) {
-          cleanCode = cleanCode.split("/").pop()!;
-      }
-
-      try {
-        setLoading(true);
-        await joinGroupByCodeApi(cleanCode);
-        
-        Toast.show({
-          type: "success",
-          text1: "Thành công",
-          text2: "Bạn đã tham gia nhóm",
-        });
-  
-        // Use replace to remove Join screen from stack and go to Main (Tab)
-        // Passing screen: "GroupsTab" ensures we land on the list
-        navigation.replace("Main", { screen: "GroupsTab", params: { screen: "GroupList" } });
-         
-      } catch (err: any) {
-        const apiError = err?.response?.data;
-        let message = "Không thể tham gia nhóm";
-        if (apiError?.error === 'INVALID_CODE') message = "Mã mời không hợp lệ";
-        if (apiError?.error === 'ALREADY_JOINED') message = "Bạn đã ở trong nhóm này";
-        
-        Toast.show({
-          type: "error",
-          text1: "Lỗi",
-          text2: message || apiError?.message,
-        });
-      } finally {
-        setLoading(false); 
-      }
+  const extractCode = (input: string) => {
+    if (input.includes("code=")) return input.split("code=")[1];
+    if (input.includes("/")) return input.split("/").pop()!;
+    return input.trim();
   };
 
-  const handleJoin = () => joinGroup(code);
+  const joinGroup = async (inputCode: string) => {
+    if (!inputCode.trim()) return;
 
-  const bgColor = isDark ? "#000000" : "#ffffff"; 
-  const textColor = isDark ? "#ffffff" : "#0f172a";
-  const subTextColor = isDark ? "#9ca3af" : "#64748b";
-  const inputBg = isDark ? "#1f2937" : "#f1f5f9";
+    try {
+      setLoading(true);
+      console.log("[JOIN] Bắt đầu join với code:", inputCode);
+
+      await joinGroupByCodeApi(extractCode(inputCode));
+      console.log("[JOIN] Join API thành công");
+
+      Toast.show({
+        type: "success",
+        text1: "Tham gia nhóm thành công!",
+      });
+
+      // Lấy danh sách groups
+      const groups = await getGroupsApi();
+      console.log("[GROUPS] Danh sách groups:", groups.map((g: any) => g.name));
+
+      if (groups.length === 0) {
+        navigation.navigate("Main", { screen: "GroupsTab" });
+        return;
+      }
+
+      // Lấy group mới nhất (giả sử là group vừa join)
+      const latestGroup = groups[groups.length - 1];
+      const groupId = latestGroup.id;
+      console.log("[GROUPS] Group giả định vừa join:", latestGroup.name, groupId);
+
+      // Lấy members với type rõ ràng
+      const membersRes = await apiClient.get(`/api/v1/groups/${groupId}/members`);
+      const members: Array<{
+        user_id: string;
+        full_name: string;
+        is_guest: boolean;
+        role: string;
+        can_delete: boolean;
+        joined_at: string;
+        avatar_url: string | null;
+      }> = membersRes.data.members || [];
+
+      console.log(
+        "[MEMBERS] Danh sách members:",
+        members.map((m) => `${m.full_name} - is_guest: ${m.is_guest} - user_id: ${m.user_id}`)
+      );
+
+      // Tìm bản thân với is_guest = true
+      const myTempMember = members.find(
+        (m) => m.user_id === currentUserId && m.is_guest === true
+      );
+
+      console.log("[DEBUG] Current User ID:", currentUserId);
+      console.log("[DEBUG] My temp member found?", !!myTempMember);
+      if (myTempMember) {
+        console.log("[NAV] → Phát hiện temp member → Navigate đến ClaimMember");
+        console.log("[NAV] Group ID truyền đi:", groupId);
+
+        // Cách 1: Nếu ClaimMember ở root stack
+       navigation.navigate("Main", {
+        screen: "GroupsTab", 
+        params: {
+          screen: "ClaimMember",
+          params: { groupId },
+        },
+      });
+      } else {
+        console.log("[NAV] → Không phải temp member → Vào GroupList");
+        navigation.navigate("Main", {
+          screen: "GroupsTab",
+          params: { screen: "GroupList" },
+        });
+      }
+    } catch (err: any) {
+      console.error("[ERROR] JOIN ERROR:", err?.response?.data || err?.message || err);
+      let msg = "Không thể tham gia nhóm";
+      if (err?.response?.status === 409) msg = "Bạn đã là thành viên";
+      if (err?.response?.status === 400 || err?.response?.status === 404) msg = "Mã mời không hợp lệ";
+      Toast.show({ type: "error", text1: msg });
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: bgColor }}>
-      {/* HEADER */}
+    <SafeAreaView style={{ flex: 1, backgroundColor: isDark ? "#000" : "#fff" }}>
       <View style={{ paddingHorizontal: 16, paddingTop: 10 }}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
-          <MaterialCommunityIcons name="arrow-left" size={28} color={textColor} />
+          <MaterialCommunityIcons
+            name="arrow-left"
+            size={28}
+            color={isDark ? "#fff" : "#000"}
+          />
         </TouchableOpacity>
       </View>
 
-      <View style={{ flex: 1, alignItems: "center", paddingHorizontal: 24, paddingTop: 60 }}>
-        {/* ICON */}
-        <MaterialCommunityIcons name="link-variant" size={80} color="#3b82f6" style={{ marginBottom: 24 }} />
+      <View
+        style={{
+          flex: 1,
+          alignItems: "center",
+          paddingHorizontal: 24,
+          paddingTop: 60,
+        }}
+      >
+        <MaterialCommunityIcons name="link-variant" size={80} color="#3b82f6" />
 
-        {/* TITLE */}
-        <Text style={{ fontSize: 24, fontWeight: "bold", color: textColor, marginBottom: 12 }}>
-          {t.groups?.join_group || "Join a group"}
+        <Text style={{ fontSize: 24, fontWeight: "bold", marginVertical: 12 }}>
+          {t.groups?.join_group || "Tham gia nhóm"}
         </Text>
 
-        {/* DESCRIPTION */}
-        <Text style={{ fontSize: 16, color: subTextColor, textAlign: "center", marginBottom: 32 }}>
-          {t.groups?.join_desc || "Ask your friends to share the group link/code with you. Then, just paste it here."}
+        <Text style={{ marginBottom: 32, textAlign: "center" }}>
+          {t.groups?.join_desc || "Dán link mời hoặc mã code"}
         </Text>
 
-        {/* INPUT */}
         <TextInput
-          placeholder={t.groups?.join_placeholder || "Enter code or link"}
-          placeholderTextColor="#64748b"
           value={code}
           onChangeText={setCode}
           autoCapitalize="none"
+          placeholder="Nhập mã code hoặc link"
           style={{
             width: "100%",
             height: 56,
-            backgroundColor: inputBg,
+            backgroundColor: "#f1f5f9",
             borderRadius: 12,
             paddingHorizontal: 16,
-            fontSize: 16,
-            color: textColor,
             marginBottom: 24,
           }}
         />
 
-        {/* BUTTON */}
         <TouchableOpacity
-          onPress={handleJoin}
-          disabled={loading || !code.trim()}
+          onPress={() => joinGroup(code)}
+          disabled={loading}
           style={{
             width: "100%",
             height: 50,
@@ -147,18 +181,14 @@ export default function JoinGroupScreen() {
             borderRadius: 12,
             justifyContent: "center",
             alignItems: "center",
-            opacity: code.trim() ? 1 : 0.6
           }}
         >
           {loading ? (
-            <ActivityIndicator color="white" />
+            <ActivityIndicator color="#fff" />
           ) : (
-            <Text style={{ color: "white", fontSize: 16, fontWeight: "bold" }}>
-              {t.groups?.join_btn || "Join"}
-            </Text>
+            <Text style={{ color: "#fff", fontWeight: "bold" }}>Tham gia</Text>
           )}
         </TouchableOpacity>
-
       </View>
     </SafeAreaView>
   );

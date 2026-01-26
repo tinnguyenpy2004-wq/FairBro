@@ -225,7 +225,6 @@ export default function GroupDetailScreen() {
       tab={tab}
       onTabChange={setTab}
       onBack={() => navigation.goBack()}
-      onBack={() => navigation.goBack()}
       rightIcon={data?.group.owner_id === currentUser?.id ? "dots-vertical" : undefined}
       onRightPress={() => setShowMenu(true)}
     >

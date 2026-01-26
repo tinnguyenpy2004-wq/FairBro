@@ -91,7 +91,7 @@ export const getGroupDetailApi = async (
 
     return {
       group: res.data.group,
-      members: res.data.members.map(mapGroupMember), // ✅ FIX
+      members: res.data.members.map(mapGroupMember),
     };
   };
 
@@ -136,4 +136,16 @@ export const deleteGroupApi = async (groupId: string) => {
 export const leaveGroupApi = async (groupId: string) => {
   const res = await apiClient.post(`/api/v1/groups/${groupId}/leave`);
   return res.data;
+};
+
+export const claimTempMemberApi = (
+  groupId: string,
+  tempUserId: string
+) => {
+  return apiClient.post(
+    `api/v1//groups/${groupId}/claim-temp-member`,
+    {
+      temp_user_id: tempUserId,
+    }
+  );
 };
