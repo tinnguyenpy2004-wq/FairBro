@@ -7,7 +7,9 @@ import { Language } from "@/i18n/translations";
 type Props = {
   name?: string;
   email?: string;
+  google?: string;
   onSignInEmail: () => void;
+  onSignInGoogle: () => void;
   onToggleNotifications: (v: boolean) => void;
   notificationsEnabled: boolean;
   onLogout: () => void;
@@ -31,56 +33,82 @@ export default function SettingsTemplate(props: Props) {
       {/* Profile Card */}
       <View className="flex-row items-center bg-white dark:bg-slate-800 p-4 rounded-xl shadow-sm mb-4 border border-gray-100 dark:border-slate-700">
         <View className="w-16 h-16 rounded-full bg-indigo-50 dark:bg-slate-700 items-center justify-center overflow-hidden">
-            <Text className="text-indigo-600 dark:text-indigo-400 font-bold text-xl">
+          <Text className="text-indigo-600 dark:text-indigo-400 font-bold text-xl">
             {(props.name || "")
               .split(" ")
               .map((n) => n[0])
               .join("")
               .slice(0, 2)
               .toUpperCase() || "U"}
-            </Text>
+          </Text>
         </View>
         <View className="ml-3 flex-1">
           <Text className="text-lg font-bold text-slate-900 dark:text-white">{props.name || t.common.guest}</Text>
           <Text className="text-slate-500 dark:text-slate-400 text-sm">{props.email || t.common.not_logged_in}</Text>
         </View>
         {props.email && (
-           <TouchableOpacity onPress={props.onEditProfile} className="p-2">
-             <Ionicons name="create-outline" size={24} color={isDark ? "#9CA3AF" : "#4B5563"} />
-           </TouchableOpacity>
+          <TouchableOpacity onPress={props.onEditProfile} className="p-2">
+            <Ionicons name="create-outline" size={24} color={isDark ? "#9CA3AF" : "#4B5563"} />
+          </TouchableOpacity>
         )}
       </View>
 
       {/* Settings Section */}
-      <View className="bg-white dark:bg-slate-800 rounded-xl border border-gray-100 dark:border-slate-700 overflow-hidden mb-6">
-        
+      <View className="overflow-hidden mb-6 mt-6">
         {!props.email && (
-            <TouchableOpacity className="flex-row items-center p-4 border-b border-gray-100 dark:border-slate-700 active:bg-gray-50 dark:active:bg-slate-700" onPress={props.onSignInEmail}>
-            <Ionicons name="mail-outline" size={22} color={isDark ? "#D1D5DB" : "#1F2937"} />
-            <Text className="ml-3 text-base text-slate-700 dark:text-gray-200">{t.settings.sign_in_email}</Text>
+          <View>
+
+            {/* Email Button */}
+            <TouchableOpacity
+              className="bg-white dark:bg-slate-800 flex-row items-center w-full p-6 rounded-xl mb-3 border border-gray-100 dark:border-slate-700 
+          active:bg-gray-50 dark:active:bg-slate-700"
+              onPress={props.onSignInEmail}
+            >
+              <Ionicons name="mail" size={24} color={isDark ? "#D1D5DB" : "#1F2937"} />
+              <Text className="text-slate-700 dark:text-gray-200 font-bold text-lg ml-4 flex-1 text-center mr-6">{t.settings.sign_in_email}</Text>
             </TouchableOpacity>
+
+            {/* Google Button */}
+            <TouchableOpacity
+              className="bg-white dark:bg-slate-800 flex-row items-center w-full p-6 rounded-xl mb-3 border border-gray-100 dark:border-slate-700 
+          active:bg-gray-50 dark:active:bg-slate-700"
+              onPress={props.onSignInGoogle}
+            >
+              <Ionicons name="logo-google" size={24} color={isDark ? "#D1D5DB" : "#1F2937"} />
+              <Text className="text-slate-700 dark:text-gray-200 font-bold text-xl ml-4 flex-1 text-center mr-6">{t.settings.sign_in_google}</Text>
+            </TouchableOpacity>
+
+          </View>
         )}
 
+
+
+
+      </View>
+
+      <View className="bg-white dark:bg-slate-800 rounded-xl border border-gray-100 dark:border-slate-700 overflow-hidden mb-6">
+
+
         {/* Language Selection */}
-        <TouchableOpacity 
+        <TouchableOpacity
           className="flex-row items-center justify-between p-4 border-b border-gray-100 dark:border-slate-700 active:bg-gray-50 dark:active:bg-slate-700"
           onPress={() => setModalVisible(true)}
         >
           <View className="flex-row items-center">
-             <Ionicons name="globe-outline" size={22} color={isDark ? "#D1D5DB" : "#1F2937"} />
-             <Text className="ml-3 text-base text-slate-700 dark:text-gray-200">{t.settings.language}</Text>
+            <Ionicons name="globe-outline" size={22} color={isDark ? "#D1D5DB" : "#1F2937"} />
+            <Text className="ml-3 text-base text-slate-700 dark:text-gray-200">{t.settings.language}</Text>
           </View>
           <View className="flex-row items-center">
-             <Text className="mr-2 text-slate-500 dark:text-slate-400">{props.language === 'vi' ? 'Tiếng Việt' : 'English'}</Text>
-             <Ionicons name="chevron-forward" size={16} color={isDark ? "#6B7280" : "#9CA3AF"} />
+            <Text className="mr-2 text-slate-500 dark:text-slate-400">{props.language === 'vi' ? 'Tiếng Việt' : 'English'}</Text>
+            <Ionicons name="chevron-forward" size={16} color={isDark ? "#6B7280" : "#9CA3AF"} />
           </View>
         </TouchableOpacity>
 
         {/* Notifications */}
         <View className="flex-row items-center justify-between p-4 border-b border-gray-100 dark:border-slate-700">
           <View className="flex-row items-center">
-             <Ionicons name="notifications-outline" size={22} color={isDark ? "#D1D5DB" : "#1F2937"} />
-             <Text className="ml-3 text-base text-slate-700 dark:text-gray-200">{t.settings.notifications}</Text>
+            <Ionicons name="notifications-outline" size={22} color={isDark ? "#D1D5DB" : "#1F2937"} />
+            <Text className="ml-3 text-base text-slate-700 dark:text-gray-200">{t.settings.notifications}</Text>
           </View>
           <Switch
             value={props.notificationsEnabled}
@@ -91,10 +119,10 @@ export default function SettingsTemplate(props: Props) {
         </View>
 
         {/* Dark Mode */}
-         <View className="flex-row items-center justify-between p-4 border-b border-gray-100 dark:border-slate-700">
+        <View className="flex-row items-center justify-between p-4 border-b border-gray-100 dark:border-slate-700">
           <View className="flex-row items-center">
-             <Ionicons name="moon-outline" size={22} color={isDark ? "#D1D5DB" : "#1F2937"} />
-             <Text className="ml-3 text-base text-slate-700 dark:text-gray-200">{t.settings.dark_mode}</Text>
+            <Ionicons name="moon-outline" size={22} color={isDark ? "#D1D5DB" : "#1F2937"} />
+            <Text className="ml-3 text-base text-slate-700 dark:text-gray-200">{t.settings.dark_mode}</Text>
           </View>
           <Switch
             value={isDark}
@@ -113,8 +141,8 @@ export default function SettingsTemplate(props: Props) {
       </View>
 
       {/* Footer / Logout */}
-      <TouchableOpacity 
-        className="bg-white dark:bg-slate-800 p-4 rounded-xl border border-red-100 dark:border-red-900/30 items-center active:bg-red-50 dark:active:bg-red-900/20" 
+      <TouchableOpacity
+        className="bg-white dark:bg-slate-800 p-4 rounded-xl border border-red-100 dark:border-red-900/30 items-center active:bg-red-50 dark:active:bg-red-900/20"
         onPress={props.onLogout}
         activeOpacity={0.7}
       >
@@ -122,14 +150,16 @@ export default function SettingsTemplate(props: Props) {
       </TouchableOpacity>
 
       {/* Delete Account */}
-      {props.onDeleteProfile && (
-        <TouchableOpacity 
+      {
+        props.onDeleteProfile && (
+          <TouchableOpacity
             className="mt-6 items-center p-2"
             onPress={props.onDeleteProfile}
-        >
+          >
             <Text className="text-slate-400 dark:text-slate-600 font-medium text-sm">{t.settings.delete_account}</Text>
-        </TouchableOpacity>
-      )}
+          </TouchableOpacity>
+        )
+      }
 
       {/* Language Modal */}
       <Modal
@@ -138,23 +168,23 @@ export default function SettingsTemplate(props: Props) {
         visible={modalVisible}
         onRequestClose={() => setModalVisible(false)}
       >
-        <TouchableOpacity 
-          style={{flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', alignItems: 'center'}}
+        <TouchableOpacity
+          style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', alignItems: 'center' }}
           activeOpacity={1}
           onPress={() => setModalVisible(false)}
         >
           <TouchableWithoutFeedback>
             <View className="bg-white dark:bg-slate-800 w-4/5 rounded-2xl p-4 shadow-lg border border-gray-100 dark:border-slate-700">
               <Text className="text-lg font-bold text-slate-900 dark:text-white mb-4 text-center">{t.settings.select_language}</Text>
-              
-              <TouchableOpacity 
+
+              <TouchableOpacity
                 className="py-3 border-b border-gray-100 dark:border-slate-700"
                 onPress={() => { props.onSelectLanguage('vi'); setModalVisible(false); }}
               >
                 <Text className={`text-center font-medium text-base ${props.language === 'vi' ? 'text-blue-500' : 'text-slate-700 dark:text-gray-200'}`}>Tiếng Việt</Text>
               </TouchableOpacity>
 
-              <TouchableOpacity 
+              <TouchableOpacity
                 className="py-3"
                 onPress={() => { props.onSelectLanguage('en'); setModalVisible(false); }}
               >
@@ -165,6 +195,6 @@ export default function SettingsTemplate(props: Props) {
         </TouchableOpacity>
       </Modal>
 
-    </View>
+    </View >
   );
 }

@@ -15,8 +15,6 @@ type Props = {
   onSubmit: () => void;
   onGuest: () => Promise<void> | void;
 
-  onGoogle: () => void;
-  onFacebook: () => void;
 };
 
 export function MagicLoginTemplate(props: Props) {
@@ -35,11 +33,7 @@ export function MagicLoginTemplate(props: Props) {
   };
 
   return (
-    <ImageBackground
-      source={require('../../../assets/bg.jpg')}
-      style={styles.container}
-      resizeMode="cover"
-    >
+    <>
       <View style={styles.overlay} />
 
       <View style={styles.container}>
@@ -75,6 +69,10 @@ export function MagicLoginTemplate(props: Props) {
             disabled={props.loading}
           />
 
+          <AppText align="center" color="secondary">
+            Hoặc
+          </AppText>
+
           <AppButton
             title="Tiếp tục với tư cách khách"
             variant="ghost"
@@ -82,19 +80,11 @@ export function MagicLoginTemplate(props: Props) {
             disabled={guestLoading}
           />
 
-          <AppText align="center" color="secondary">
-            Hoặc
-          </AppText>
-
-          <SocialLoginButtons
-            onGoogle={props.onGoogle}
-            onFacebook={props.onFacebook}
-          />
+          
+          
         </View>
       </View>
-
-    </ImageBackground>
-
+    </>
   );
 }
 
