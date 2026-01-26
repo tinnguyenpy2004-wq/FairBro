@@ -65,7 +65,7 @@ export default function SettingsTemplate(props: Props) {
               onPress={props.onSignInEmail}
             >
               <Ionicons name="mail" size={24} color={isDark ? "#D1D5DB" : "#1F2937"} />
-              <Text className="text-slate-700 dark:text-gray-200 font-bold text-lg ml-4 flex-1 text-center mr-6">{t.settings.sign_in_email}</Text>
+              <Text className="text-slate-700 dark:text-gray-200 font-bold text-xl ml-4 flex-1 text-center mr-6">{t.settings.sign_in_email}</Text>
             </TouchableOpacity>
 
             {/* Google Button */}
