@@ -53,6 +53,12 @@ export default function GroupDetailScreen() {
   const [loading, setLoading] = useState(true);
   const [showMenu, setShowMenu] = useState(false);
 
+  // New member banner states
+  const [showNewMemberBanner, setShowNewMemberBanner] = useState(false);
+  const [newMemberName, setNewMemberName] = useState<string>('');
+  const [previousMembers, setPreviousMembers] = useState<any[]>([]);
+  const [isFirstLoad, setIsFirstLoad] = useState(true);
+
   // Calculate My Expenses
   const myExpenses = React.useMemo(() => {
     return transactions.reduce((sum, t) => sum + (t.your_share || 0), 0);
@@ -83,6 +89,24 @@ export default function GroupDetailScreen() {
       fetchAllData();
     }, [groupId])
   );
+
+  React.useEffect(() => {
+    if (data && !isFirstLoad) {
+      const newMembers = data.members.filter(m => !previousMembers.some(pm => pm.user_id === m.user.id));
+      console.log('New members detected:', newMembers);
+      if (newMembers.length > 0) {
+        console.log('Setting banner for new member:', newMembers[0].user.name);
+        setShowNewMemberBanner(true);
+        const latestMember = newMembers.sort((a, b) => new Date(b.joined_at).getTime() - new Date(a.joined_at).getTime())[0];
+        setNewMemberName(latestMember.user.name);
+      }
+    }
+    if (data) {
+      console.log('Setting previous members, current count:', data.members.length);
+      setPreviousMembers(data.members);
+      setIsFirstLoad(false);
+    }
+  }, [data]);
 
   const handleMenuAction = (action: 'share' | 'edit' | 'delete') => {
       setShowMenu(false);
@@ -132,6 +156,16 @@ export default function GroupDetailScreen() {
     // Default: Expense List
     return (
       <View style={{ flex: 1 }}>
+        {/* NEW MEMBER BANNER */}
+        {showNewMemberBanner && newMemberName && (
+          <View style={{ backgroundColor: '#3B82F6', margin: 16, marginTop: 16, padding: 12, borderRadius: 8, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+            <AppText style={{ color: '#fff', flex: 1 }}>{newMemberName} đã tham gia nhóm!</AppText>
+            <TouchableOpacity onPress={() => setShowNewMemberBanner(false)}>
+              <Ionicons name="close" size={20} color="#fff" />
+            </TouchableOpacity>
+          </View>
+        )}
+
         {/* SUMMARY SECTION */}
         <View style={{ 
             backgroundColor: isDark ? "#1E293B" : "#fff", 
@@ -171,7 +205,7 @@ export default function GroupDetailScreen() {
             refreshing={loading}
             onRefresh={fetchAllData}
             ListHeaderComponent={
-                <View style={{ marginBottom: 12 }}>
+                <View style={{ marginBottom: 12, marginHorizontal: 16 }}>
                   <AppText style={{ fontSize: 16, fontWeight: '600', color: color.text }}>
                     {t.group_detail.recent_activity}
                   </AppText>
