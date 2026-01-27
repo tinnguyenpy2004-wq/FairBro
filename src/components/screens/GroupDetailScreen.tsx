@@ -52,6 +52,9 @@ export default function GroupDetailScreen() {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
   const [showMenu, setShowMenu] = useState(false);
+  const [showNewMemberBanner, setShowNewMemberBanner] = useState(false);
+  const [previousMemberCount, setPreviousMemberCount] = useState(0);
+  const [isFirstLoad, setIsFirstLoad] = useState(true);
 
   // Calculate My Expenses
   const myExpenses = React.useMemo(() => {
@@ -83,6 +86,16 @@ export default function GroupDetailScreen() {
       fetchAllData();
     }, [groupId])
   );
+
+  React.useEffect(() => {
+    if (data) {
+      if (!isFirstLoad && data.members.length > previousMemberCount) {
+        setShowNewMemberBanner(true);
+      }
+      setPreviousMemberCount(data.members.length);
+      if (isFirstLoad) setIsFirstLoad(false);
+    }
+  }, [data]);
 
   const handleMenuAction = (action: 'share' | 'edit' | 'delete') => {
       setShowMenu(false);
@@ -132,6 +145,16 @@ export default function GroupDetailScreen() {
     // Default: Expense List
     return (
       <View style={{ flex: 1 }}>
+        {/* NEW MEMBER BANNER */}
+        {showNewMemberBanner && (
+          <View style={{ backgroundColor: '#3B82F6', margin: 16, padding: 12, borderRadius: 8, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+            <AppText style={{ color: '#fff', flex: 1 }}>Có thành viên mới tham gia nhóm!</AppText>
+            <TouchableOpacity onPress={() => setShowNewMemberBanner(false)}>
+              <Ionicons name="close" size={20} color="#fff" />
+            </TouchableOpacity>
+          </View>
+        )}
+
         {/* SUMMARY SECTION */}
         <View style={{ 
             backgroundColor: isDark ? "#1E293B" : "#fff", 

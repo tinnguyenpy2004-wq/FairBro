@@ -109,10 +109,13 @@ export default function JoinGroupScreen() {
         },
       });
       } else {
-        console.log("[NAV] → Không phải temp member → Vào GroupList");
+        console.log("[NAV] → Không phải temp member → Vẫn vào ClaimMember");
         navigation.navigate("Main", {
-          screen: "GroupsTab",
-          params: { screen: "GroupList" },
+          screen: "GroupsTab", 
+          params: {
+            screen: "ClaimMember",
+            params: { groupId },
+          },
         });
       }
     } catch (err: any) {
