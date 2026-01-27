@@ -53,8 +53,10 @@ export default function GroupDetailScreen() {
   const [loading, setLoading] = useState(true);
   const [showMenu, setShowMenu] = useState(false);
   const [showNewMemberBanner, setShowNewMemberBanner] = useState(false);
-  const [previousMemberCount, setPreviousMemberCount] = useState(0);
+  const [previousMembers, setPreviousMembers] = useState<any[]>([]);
   const [isFirstLoad, setIsFirstLoad] = useState(true);
+  const [newMemberNames, setNewMemberNames] = useState<string[]>([]);
+  const [hasDismissedBanner, setHasDismissedBanner] = useState(false);
 
   // Calculate My Expenses
   const myExpenses = React.useMemo(() => {
@@ -89,10 +91,15 @@ export default function GroupDetailScreen() {
 
   React.useEffect(() => {
     if (data) {
-      if (!isFirstLoad && data.members.length > previousMemberCount) {
-        setShowNewMemberBanner(true);
+      if (!isFirstLoad) {
+        const newMembers = data.members.filter(m => !previousMembers.some(pm => pm.user_id === m.user.id));
+        if (newMembers.length > 0 && !hasDismissedBanner) {
+          setShowNewMemberBanner(true);
+          const latestMember = newMembers.sort((a, b) => new Date(b.joined_at).getTime() - new Date(a.joined_at).getTime())[0];
+          setNewMemberNames([latestMember.user.name]);
+        }
       }
-      setPreviousMemberCount(data.members.length);
+      setPreviousMembers(data.members);
       if (isFirstLoad) setIsFirstLoad(false);
     }
   }, [data]);
@@ -148,8 +155,13 @@ export default function GroupDetailScreen() {
         {/* NEW MEMBER BANNER */}
         {showNewMemberBanner && (
           <View style={{ backgroundColor: '#3B82F6', margin: 16, padding: 12, borderRadius: 8, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-            <AppText style={{ color: '#fff', flex: 1 }}>Có thành viên mới tham gia nhóm!</AppText>
-            <TouchableOpacity onPress={() => setShowNewMemberBanner(false)}>
+            <AppText style={{ color: '#fff', flex: 1 }}>
+              {newMemberNames.join(', ')} đã tham gia nhóm!
+            </AppText>
+            <TouchableOpacity onPress={() => {
+              setShowNewMemberBanner(false);
+              setHasDismissedBanner(true);
+            }}>
               <Ionicons name="close" size={20} color="#fff" />
             </TouchableOpacity>
           </View>
