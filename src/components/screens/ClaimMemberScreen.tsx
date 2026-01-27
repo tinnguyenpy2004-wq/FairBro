@@ -5,6 +5,7 @@ import Toast from "react-native-toast-message";
 import { apiClient } from "@/services/api/axios.client";
 import { claimTempMemberApi } from "@/services/api/group.api";
 import { useAuthStore } from "@/services/store/auth.store";
+import { updateProfileApi } from "@/services/api/user.api";
 
 import ClaimMemberTemplate from "@/components/templates/ClaimMemberTemplate";
 
@@ -27,6 +28,7 @@ export default function ClaimMemberScreen() {
 
   const [tempMembers, setTempMembers] = useState<GroupMember[]>([]);
   const [loading, setLoading] = useState(true);
+  const [currentUserMember, setCurrentUserMember] = useState<GroupMember | null>(null);
 
   useEffect(() => {
     const fetchTempMembers = async () => {
@@ -44,6 +46,10 @@ export default function ClaimMemberScreen() {
         console.log("[CLAIM] Pending temp members:", pendingTemps.map(m => m.full_name));
 
         setTempMembers(pendingTemps);
+
+        // Tìm current user member
+        const currentMember = allMembers.find(m => m.user_id === currentUserId);
+        setCurrentUserMember(currentMember || null);
       } catch (err) {
         console.error("Lỗi tải danh sách:", err);
         Toast.show({
@@ -61,7 +67,9 @@ export default function ClaimMemberScreen() {
 
   const handleClaim = async (tempUserId: string) => {
     try {
-      await claimTempMemberApi(groupId, tempUserId);
+      const tempMember = tempMembers.find(m => m.user_id === tempUserId);
+      const newName = tempMember ? tempMember.full_name : undefined;
+      await claimTempMemberApi(groupId, tempUserId, newName);
       Toast.show({
         type: "success",
         text1: "Xác nhận thành công",
@@ -77,11 +85,36 @@ export default function ClaimMemberScreen() {
     }
   };
 
+  const handleClaimSelf = async (fullName: string) => {
+    try {
+      await updateProfileApi({ full_name: fullName });
+      Toast.show({
+        type: "success",
+        text1: "Cập nhật thông tin thành công",
+      });
+      navigation.replace("GroupDetail", { groupId });
+    } catch (err) {
+      console.error("Lỗi cập nhật:", err);
+      Toast.show({
+        type: "error",
+        text1: "Cập nhật thất bại",
+        text2: "Vui lòng thử lại",
+      });
+    }
+  };
+
+  const handleEnterGroup = () => {
+    navigation.replace("GroupDetail", { groupId });
+  };
+
   return (
     <ClaimMemberTemplate
       loading={loading}
       tempMembers={tempMembers}
       onClaim={handleClaim}
+      currentUserMember={currentUserMember}
+      onClaimSelf={handleClaimSelf}
+      onEnterGroup={handleEnterGroup}
     />
   );
 }

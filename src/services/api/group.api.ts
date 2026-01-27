@@ -140,12 +140,14 @@ export const leaveGroupApi = async (groupId: string) => {
 
 export const claimTempMemberApi = (
   groupId: string,
-  tempUserId: string
+  tempUserId: string,
+  fullName?: string
 ) => {
   return apiClient.post(
     `api/v1//groups/${groupId}/claim-temp-member`,
     {
       temp_user_id: tempUserId,
+      ...(fullName && { full_name: fullName }),
     }
   );
 };
