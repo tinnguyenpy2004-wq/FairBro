@@ -10,6 +10,7 @@ export const translations = {
     settings: {
       title: "Cài đặt",
       sign_in_email: "Đăng nhập bằng Email",
+      sign_in_google: "Đăng nhập bằng Google",
       notifications: "Thông báo",
       dark_mode: "Chế độ tối",
       language: "Ngôn ngữ",
@@ -148,6 +149,7 @@ export const translations = {
     settings: {
       title: "Settings",
       sign_in_email: "Sign in with Email",
+      sign_in_google: "Sign in with Google",
       notifications: "Notifications",
       dark_mode: "Dark Mode",
       language: "Language",

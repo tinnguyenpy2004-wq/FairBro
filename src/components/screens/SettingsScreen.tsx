@@ -89,6 +89,10 @@ export default function SettingsScreen() {
     );
   };
 
+  const loginWithGoogle = () =>
+    Toast.show({ type: "info", text1: "Coming soon!" });
+
+
   return (
     <>
       <SettingsTemplate
@@ -108,6 +112,7 @@ export default function SettingsScreen() {
         t={t}
         onEditProfile={handleOpenEdit}
         onDeleteProfile={user?.email ? handleDeleteAccount : undefined}
+        onSignInGoogle={loginWithGoogle}
       />
 
       {/* Simple Edit Modal */}
