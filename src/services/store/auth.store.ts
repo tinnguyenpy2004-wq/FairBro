@@ -32,6 +32,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         set({ token: accessToken });
       }
 
+      // CASE 1: Response has user object (Nested)
       if (data.user) {
         set({
           user: {
@@ -41,6 +42,28 @@ export const useAuthStore = create<AuthState>((set, get) => ({
             avatar: data.user.avatar_url,
           },
         });
+      } 
+      // CASE 2: Response has user_id at root (Flattened)
+      else if ((data as any).user_id) {
+         const flatData = data as any;
+         set({
+            user: {
+                id: flatData.user_id,
+                name: flatData.full_name,
+                email: flatData.email,
+                avatar: flatData.avatar_url,
+            }
+         });
+      }
+      // CASE 3: Only Token returned -> Decode JWT or fetch Me
+      else {
+          try {
+              // Option A: Just fetch profile immediately
+              const userProfile = await getMeApi();
+              set({ user: userProfile });
+          } catch (err) {
+              console.error("🔥 [AuthStore] Failed to fetch profile after exchange:", err);
+          }
       }
     } finally {
       set({ isLoading: false });
@@ -48,7 +71,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   loginAsGuest: async () => {
-    if (get().isLoading || get().token) return; // 🔥 FIX
+    if (get().isLoading || get().token) return; 
 
     set({ isLoading: true });
 
@@ -64,6 +87,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
       await AsyncStorage.setItem("token", data.token);
       TokenManager.setToken(data.token);
+
+      console.log("🔥 [AuthStore] Guest Login:", data); // DEBUG
 
       set({
         user: {
@@ -96,6 +121,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         // 🔥 Restore User Profile
         try {
           const user = await getMeApi();
+          console.log("🔥 [AuthStore] Restore User:", JSON.stringify(user, null, 2)); // DEBUG
           set({ user });
         } catch (err) {
           console.error("Failed to fetch user profile", err);
