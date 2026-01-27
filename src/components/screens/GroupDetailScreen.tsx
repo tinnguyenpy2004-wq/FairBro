@@ -103,7 +103,7 @@ export default function GroupDetailScreen() {
       setPreviousMembers(data.members);
       if (isFirstLoad) setIsFirstLoad(false);
     }
-  }, [data]);
+  }, [data, currentUser]);
 
   const handleMenuAction = (action: 'share' | 'edit' | 'delete') => {
       setShowMenu(false);
