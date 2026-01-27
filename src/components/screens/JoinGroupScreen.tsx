@@ -108,13 +108,7 @@ export default function JoinGroupScreen() {
           params: { groupId },
         },
       });
-      } else {
-        console.log("[NAV] → Không phải temp member → Vào GroupList");
-        navigation.navigate("Main", {
-          screen: "GroupsTab",
-          params: { screen: "GroupList" },
-        });
-      }
+      } 
     } catch (err: any) {
       console.error("[ERROR] JOIN ERROR:", err?.response?.data || err?.message || err);
       let msg = "Không thể tham gia nhóm";
