@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { useMagicLogin} from "@/viewmodels/useMagicLogin";
 import { MagicLoginTemplate } from "@/components/templates/MagicLoginTemplate";
 
@@ -9,7 +9,9 @@ export function MagicLoginScreen() {
     loading, onRequestLink, 
     loginAsGuest
   } = useMagicLogin();
-
+useEffect(() => {
+  console.log("🔥 MagicLoginScreen mounted");
+}, []);
   return (
     <MagicLoginTemplate
       email={email} setEmail={setEmail}
