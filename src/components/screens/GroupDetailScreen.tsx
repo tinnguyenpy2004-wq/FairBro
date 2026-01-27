@@ -57,6 +57,7 @@ export default function GroupDetailScreen() {
   const [isFirstLoad, setIsFirstLoad] = useState(true);
   const [newMemberNames, setNewMemberNames] = useState<string[]>([]);
   const [hasDismissedBanner, setHasDismissedBanner] = useState(false);
+  const [newMemberName, setNewMemberName] = useState<string>('');
 
   // Calculate My Expenses
   const myExpenses = React.useMemo(() => {
@@ -91,7 +92,7 @@ export default function GroupDetailScreen() {
 
   React.useEffect(() => {
     if (data) {
-      if (!isFirstLoad) {
+      if (previousMembers.length > 0 || isFirstLoad) {
         const newMembers = data.members.filter(m => !previousMembers.some(pm => pm.user_id === m.user.id));
         if (newMembers.length > 0 && !hasDismissedBanner) {
           setShowNewMemberBanner(true);
@@ -206,7 +207,7 @@ export default function GroupDetailScreen() {
             refreshing={loading}
             onRefresh={fetchAllData}
             ListHeaderComponent={
-                <View style={{ marginBottom: 12 }}>
+                <View style={{ marginBottom: 12, marginHorizontal: 16 }}>
                   <AppText style={{ fontSize: 16, fontWeight: '600', color: color.text }}>
                     {t.group_detail.recent_activity}
                   </AppText>

@@ -89,35 +89,30 @@ export default function JoinGroupScreen() {
         members.map((m) => `${m.full_name} - is_guest: ${m.is_guest} - user_id: ${m.user_id}`)
       );
 
-      // Tìm bản thân với is_guest = true
-      const myTempMember = members.find(
-        (m) => m.user_id === currentUserId && m.is_guest === true
+      const tempMembers = members.filter(m => m.is_guest === true);
+
+      console.log(
+        "[TEMP MEMBERS]",
+        tempMembers.map(m => `${m.full_name} - ${m.user_id}`)
       );
 
-      console.log("[DEBUG] Current User ID:", currentUserId);
-      console.log("[DEBUG] My temp member found?", !!myTempMember);
-      if (myTempMember) {
-        console.log("[NAV] → Phát hiện temp member → Navigate đến ClaimMember");
-        console.log("[NAV] Group ID truyền đi:", groupId);
-
-        // Cách 1: Nếu ClaimMember ở root stack
-       navigation.navigate("Main", {
-        screen: "GroupsTab", 
-        params: {
-          screen: "ClaimMember",
-          params: { groupId },
-        },
-      });
-      } else {
-        console.log("[NAV] → Không phải temp member → Navigate đến GroupDetail");
+      // Nếu có temp member → cho user chọn
+      if (tempMembers.length > 0) {
         navigation.navigate("Main", {
-          screen: "GroupsTab", 
+          screen: "GroupsTab",
           params: {
-            screen: "GroupDetail",
-            params: { groupId },
+            screen: "ClaimMember",
+            params: {
+              groupId,
+              tempMembers, // 👈 truyền list qua
+            },
           },
         });
+      } else {
+        // Không có temp → về groups
+        navigation.navigate("Main", { screen: "GroupsTab" });
       }
+
     } catch (err: any) {
       console.error("[ERROR] JOIN ERROR:", err?.response?.data || err?.message || err);
       let msg = "Không thể tham gia nhóm";
