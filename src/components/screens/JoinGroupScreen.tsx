@@ -60,7 +60,10 @@ export default function JoinGroupScreen() {
 
       // Lấy danh sách groups
       const groups = await getGroupsApi();
-      console.log("[GROUPS] Danh sách groups:", groups.map((g: any) => g.name));
+      console.log(
+        "[GROUPS] Danh sách groups:",
+        groups.map((g: any) => g.name),
+      );
 
       if (groups.length === 0) {
         navigation.navigate("Main", { screen: "GroupsTab" });
@@ -70,10 +73,16 @@ export default function JoinGroupScreen() {
       // Lấy group mới nhất (giả sử là group vừa join)
       const latestGroup = groups[groups.length - 1];
       const groupId = latestGroup.id;
-      console.log("[GROUPS] Group giả định vừa join:", latestGroup.name, groupId);
+      console.log(
+        "[GROUPS] Group giả định vừa join:",
+        latestGroup.name,
+        groupId,
+      );
 
       // Lấy members với type rõ ràng
-      const membersRes = await apiClient.get(`/api/v1/groups/${groupId}/members`);
+      const membersRes = await apiClient.get(
+        `/api/v1/groups/${groupId}/members`,
+      );
       const members: Array<{
         user_id: string;
         full_name: string;
@@ -86,14 +95,19 @@ export default function JoinGroupScreen() {
 
       console.log(
         "[MEMBERS] Danh sách members:",
-        members.map((m) => `${m.full_name} - is_guest: ${m.is_guest} - user_id: ${m.user_id}`)
+        members.map(
+          (m) =>
+            `${m.full_name} - is_guest: ${m.is_guest} - user_id: ${m.user_id}`,
+        ),
       );
 
-      const tempMembers = members.filter(m => m.is_guest === true);
+      const tempMembers = members.filter(
+        (m) => m.is_guest === true && m.role !== "owner",
+      );
 
       console.log(
         "[TEMP MEMBERS]",
-        tempMembers.map(m => `${m.full_name} - ${m.user_id}`)
+        tempMembers.map((m) => `${m.full_name} - ${m.user_id}`),
       );
 
       // Nếu có temp member → cho user chọn
@@ -112,12 +126,15 @@ export default function JoinGroupScreen() {
         // Không có temp → về groups
         navigation.navigate("Main", { screen: "GroupsTab" });
       }
-
     } catch (err: any) {
-      console.error("[ERROR] JOIN ERROR:", err?.response?.data || err?.message || err);
+      console.error(
+        "[ERROR] JOIN ERROR:",
+        err?.response?.data || err?.message || err,
+      );
       let msg = "Không thể tham gia nhóm";
       if (err?.response?.status === 409) msg = "Bạn đã là thành viên";
-      if (err?.response?.status === 400 || err?.response?.status === 404) msg = "Mã mời không hợp lệ";
+      if (err?.response?.status === 400 || err?.response?.status === 404)
+        msg = "Mã mời không hợp lệ";
       Toast.show({ type: "error", text1: msg });
     } finally {
       setLoading(false);
@@ -125,7 +142,9 @@ export default function JoinGroupScreen() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: isDark ? "#000" : "#fff" }}>
+    <SafeAreaView
+      style={{ flex: 1, backgroundColor: isDark ? "#000" : "#fff" }}
+    >
       <View style={{ paddingHorizontal: 16, paddingTop: 10 }}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
           <MaterialCommunityIcons
