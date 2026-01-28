@@ -37,7 +37,7 @@ export function MagicLoginTemplate(props: Props) {
   return (
     <SafeAreaView className="flex-1 bg-white dark:bg-slate-900">
       <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        behavior="padding"
         className="flex-1"
       >
         <View className="absolute inset-0 bg-white/50 dark:bg-slate-900/50" />
@@ -53,7 +53,7 @@ export function MagicLoginTemplate(props: Props) {
         </View>
 
         <ScrollView
-          contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: 12 }}
+          contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: 12, paddingBottom: 150 }}
           keyboardShouldPersistTaps="handled"
         >
           <View>
