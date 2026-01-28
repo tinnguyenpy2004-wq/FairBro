@@ -1,12 +1,13 @@
 import React, { useState } from "react";
-import { View, StyleSheet, ImageBackground } from "react-native";
+import { View, Text, TouchableOpacity } from "react-native";
 import AppButton from "@/components/atoms/Button/AppButton";
 import AppText from "@/components/atoms/Text/AppText";
 import { Input } from "../atoms/Input/Input";
 import BrandHeader from "../molecules/BrandHeader";
-import SocialLoginButtons from "../molecules/SocialLoginButtons";
+import { Ionicons } from "@expo/vector-icons";
 
 type Props = {
+  onBack: () => void;
   email: string;
   fullName: string;
   loading: boolean;
@@ -34,17 +35,27 @@ export function MagicLoginTemplate(props: Props) {
 
   return (
     <>
-      <View style={styles.overlay} />
+      <View className="px-4 py-2">
+        <TouchableOpacity
+          onPress={props.onBack}
+          className="flex-row items-center"
+        >
+          <Ionicons name="chevron-back" size={24} color="#3b82f6" />
+          <Text className="text-blue-500 text-lg ml-1">Quay lại</Text>
+        </TouchableOpacity>
+      </View>
 
-      <View style={styles.container}>
+      <View className="absolute inset-0 bg-white/50" />
+
+      <View className="flex-1 p-3 justify-center">
 
         <BrandHeader />
-        <View style={styles.header}>
+        <View className="mb-8 gap-2">
           <AppText size="xl" weight="bold" align="center">Đăng nhập không mật khẩu</AppText>
           <AppText align="center" color="secondary">Nhập email để nhận link đăng nhập</AppText>
         </View>
 
-        <View style={styles.form}>
+        <View className="gap-4">
           <Input
             iconName="account-outline"
             value={props.fullName}
@@ -80,30 +91,10 @@ export function MagicLoginTemplate(props: Props) {
             disabled={guestLoading}
           />
 
-          
-          
+
+
         </View>
       </View>
     </>
   );
 }
-
-const styles = StyleSheet.create({
-
-  container: {
-    flex: 1,
-    padding: 12,
-    justifyContent: 'center',
-  },
-  overlay: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(255, 255, 255, 0.5)',
-  },
-  header: {
-    marginBottom: 32,
-    gap: 8,
-  },
-  form: {
-    gap: 16,
-  },
-});
