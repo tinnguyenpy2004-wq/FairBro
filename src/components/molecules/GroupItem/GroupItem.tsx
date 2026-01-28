@@ -47,9 +47,16 @@ export function GroupItem({ group, onPress }: Props) {
             {group.name}
           </Text>
           <Text className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            {group.member_count} {t.groups.members}
+            {group.member_count} {t.groups.members?.toLowerCase()}
           </Text>
         </View>
+
+        {/* Chevron */}
+        <MaterialCommunityIcons
+          name="chevron-right"
+          size={24}
+          color="#94A3B8"
+        />
 
       </View>
     </TouchableOpacity>

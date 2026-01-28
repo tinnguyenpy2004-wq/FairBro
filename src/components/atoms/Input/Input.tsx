@@ -5,7 +5,7 @@ interface Props extends TextInputProps {
   iconName?: string;
 }
 
-export function Input({ iconName, style, ...props }: Props) {
+export function Input({ iconName, style, inputStyle, ...props }: Props & { inputStyle?: any }) {
   return (
     <View style={[styles.container, style]}>
       {iconName && (
@@ -21,7 +21,8 @@ export function Input({ iconName, style, ...props }: Props) {
         placeholderTextColor="#64748b"
         style={[
           styles.input,
-          { color: (style as any)?.color || '#000' } // ✅ lấy color truyền từ ngoài
+          { color: (style as any)?.color || '#000' }, // ✅ lấy color truyền từ ngoài
+          inputStyle
         ]}
       />
     </View>
