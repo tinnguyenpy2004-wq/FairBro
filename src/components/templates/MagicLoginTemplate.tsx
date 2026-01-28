@@ -1,12 +1,14 @@
 import React, { useState } from "react";
-import { View, StyleSheet, ImageBackground } from "react-native";
+import { View, Text, TouchableOpacity, KeyboardAvoidingView, Platform, ScrollView } from "react-native";
 import AppButton from "@/components/atoms/Button/AppButton";
 import AppText from "@/components/atoms/Text/AppText";
 import { Input } from "../atoms/Input/Input";
 import BrandHeader from "../molecules/BrandHeader";
-import SocialLoginButtons from "../molecules/SocialLoginButtons";
+import { Ionicons } from "@expo/vector-icons";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 type Props = {
+  onBack: () => void;
   email: string;
   fullName: string;
   loading: boolean;
@@ -33,77 +35,73 @@ export function MagicLoginTemplate(props: Props) {
   };
 
   return (
-    <>
-      <View style={styles.overlay} />
+    <SafeAreaView className="flex-1 bg-white dark:bg-slate-900">
+      <KeyboardAvoidingView
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        className="flex-1"
+      >
+        <View className="absolute inset-0 bg-white/50 dark:bg-slate-900/50" />
 
-      <View style={styles.container}>
-
-        <BrandHeader />
-        <View style={styles.header}>
-          <AppText size="xl" weight="bold" align="center">Đăng nhập không mật khẩu</AppText>
-          <AppText align="center" color="secondary">Nhập email để nhận link đăng nhập</AppText>
+        <View className="px-4 py-2">
+          <TouchableOpacity
+            onPress={props.onBack}
+            className="flex-row items-center"
+          >
+            <Ionicons name="chevron-back" size={24} color="#3b82f6" />
+            <Text className="text-blue-500 text-lg ml-1">Quay lại</Text>
+          </TouchableOpacity>
         </View>
 
-        <View style={styles.form}>
-          <Input
-            iconName="account-outline"
-            value={props.fullName}
-            onChangeText={props.setFullName}
-            placeholder="Nhập tên hiển thị"
-            autoCapitalize="words"
-          />
+        <ScrollView
+          contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: 12 }}
+          keyboardShouldPersistTaps="handled"
+        >
+          <View>
+            <BrandHeader />
+            <View className="mb-8 gap-2">
+              <AppText size="xl" weight="bold" align="center">Đăng nhập không mật khẩu</AppText>
+              <AppText align="center" color="secondary">Nhập email để nhận link đăng nhập</AppText>
+            </View>
 
-          <Input
-            iconName="email-outline"
-            value={props.email}
-            onChangeText={props.setEmail}
-            placeholder="name@example.com"
-            keyboardType="email-address"
-            autoCapitalize="none"
-            autoCorrect={false}
-          />
+            <View className="gap-4">
+              <Input
+                iconName="account-outline"
+                value={props.fullName}
+                onChangeText={props.setFullName}
+                placeholder="Nhập tên hiển thị"
+                autoCapitalize="words"
+              />
 
-          <AppButton
-            title="Gửi Link Đăng Nhập"
-            onPress={props.onSubmit}
-            disabled={props.loading}
-          />
+              <Input
+                iconName="email-outline"
+                value={props.email}
+                onChangeText={props.setEmail}
+                placeholder="name@example.com"
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoCorrect={false}
+              />
 
-          <AppText align="center" color="secondary">
-            Hoặc
-          </AppText>
+              <AppButton
+                title="Gửi Link Đăng Nhập"
+                onPress={props.onSubmit}
+                disabled={props.loading}
+              />
 
-          <AppButton
-            title="Tiếp tục với tư cách khách"
-            variant="ghost"
-            onPress={onGuestPress}
-            disabled={guestLoading}
-          />
+              <AppText align="center" color="secondary">
+                Hoặc
+              </AppText>
 
-          
-          
-        </View>
-      </View>
-    </>
+              <AppButton
+                title="Tiếp tục với tư cách khách"
+                variant="ghost"
+                onPress={onGuestPress}
+                disabled={guestLoading}
+              />
+            </View>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-
-  container: {
-    flex: 1,
-    padding: 12,
-    justifyContent: 'center',
-  },
-  overlay: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(255, 255, 255, 0.5)',
-  },
-  header: {
-    marginBottom: 32,
-    gap: 8,
-  },
-  form: {
-    gap: 16,
-  },
-});
