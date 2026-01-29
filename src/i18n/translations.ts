@@ -6,6 +6,7 @@ export const translations = {
       photos: "Ảnh",
       settings: "Cài đặt",
       create_group: "Tạo nhóm",
+      back: "Quay lại",
     },
     settings: {
       title: "Cài đặt",
@@ -136,7 +137,10 @@ export const translations = {
       delete_success: "Xóa thành công",
       attachments: "Đính kèm",
       edit_title: "Sửa chi tiêu",
-    }
+    },
+    none: {
+      describtion: "Nhập email để nhận link đăng nhập",
+    },
 
   },
   en: {
@@ -146,6 +150,7 @@ export const translations = {
       photos: "Photos",
       settings: "Settings",
       create_group: "Create Group",
+      back: "Back",
     },
     settings: {
       title: "Settings",
@@ -278,7 +283,10 @@ export const translations = {
       delete_success: "Expense deleted",
       attachments: "Attachments",
       edit_title: "Edit Expense",
-    }
+    },
+    none: {
+      describtion: "Enter your email to receive a login link",
+    },
 
   }
 };

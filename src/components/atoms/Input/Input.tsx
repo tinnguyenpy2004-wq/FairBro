@@ -11,7 +11,7 @@ export function Input({ iconName, style, ...props }: Props) {
       {iconName && (
         <MaterialCommunityIcons
           name={iconName as any}
-          size={20}
+          size={30}
           color="gray"
           style={styles.icon}
         />
@@ -33,7 +33,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#F2F2F2',
-    borderRadius: 8,
+    borderRadius: 14,
     paddingHorizontal: 12,
     marginBottom: 12,
     height: 48,

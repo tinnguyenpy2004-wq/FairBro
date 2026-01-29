@@ -31,7 +31,7 @@ export default function SettingsTemplate(props: Props) {
   return (
     <View className="flex-1 bg-gray-50 dark:bg-slate-900 p-4">
       {/* Profile Card */}
-      <View className="flex-row items-center bg-white dark:bg-slate-800 p-4 rounded-xl shadow-sm mb-4 border border-gray-100 dark:border-slate-700">
+      <View className="flex-row items-center bg-white dark:bg-slate-800 p-6 rounded-3xl shadow-sm mb-3 border border-gray-100 dark:border-slate-700">
         <View className="w-16 h-16 rounded-full bg-indigo-50 dark:bg-slate-700 items-center justify-center overflow-hidden">
           <Text className="text-indigo-600 dark:text-indigo-400 font-bold text-xl">
             {(props.name || "")
@@ -44,7 +44,7 @@ export default function SettingsTemplate(props: Props) {
         </View>
         <View className="ml-3 flex-1">
           <Text className="text-lg font-bold text-slate-900 dark:text-white">{props.name || t.common.guest}</Text>
-          <Text className="text-slate-500 dark:text-slate-400 text-sm">{props.email || t.common.not_logged_in}</Text>
+          <Text className="text-slate-500 dark:text-slate-400 text-md">{props.email || t.common.not_logged_in}</Text>
         </View>
         {props.email && (
           <TouchableOpacity onPress={props.onEditProfile} className="p-2">
@@ -54,28 +54,28 @@ export default function SettingsTemplate(props: Props) {
       </View>
 
       {/* Settings Section */}
-      <View className="overflow-hidden mb-6 mt-6">
+      <View className="overflow-hidden">
         {!props.email && (
           <View>
 
             {/* Email Button */}
             <TouchableOpacity
-              className="bg-white dark:bg-slate-800 flex-row items-center w-full p-6 rounded-xl mb-3 border border-gray-100 dark:border-slate-700 
+              className="bg-[#3B82F6] flex-row items-center w-full p-6 rounded-3xl mb-3 border border-gray-100 dark:border-slate-700 
           active:bg-gray-50 dark:active:bg-slate-700"
               onPress={props.onSignInEmail}
             >
-              <Ionicons name="mail" size={24} color={isDark ? "#D1D5DB" : "#1F2937"} />
-              <Text className="text-slate-700 dark:text-gray-200 font-bold text-xl ml-4 flex-1 text-center mr-6">{t.settings.sign_in_email}</Text>
+              <Ionicons name="mail" size={24} color={"white"} />
+              <Text className="text-white font-bold text-xl ml-4 flex-1 text-center mr-6">{t.settings.sign_in_email}</Text>
             </TouchableOpacity>
 
             {/* Google Button */}
             <TouchableOpacity
-              className="bg-white dark:bg-slate-800 flex-row items-center w-full p-6 rounded-xl mb-3 border border-gray-100 dark:border-slate-700 
+             className="bg-white flex-row items-center w-full p-6 rounded-3xl mb-3 border border-gray-100 dark:border-slate-700 
           active:bg-gray-50 dark:active:bg-slate-700"
               onPress={props.onSignInGoogle}
             >
-              <Ionicons name="logo-google" size={24} color={isDark ? "#D1D5DB" : "#1F2937"} />
-              <Text className="text-slate-700 dark:text-gray-200 font-bold text-xl ml-4 flex-1 text-center mr-6">{t.settings.sign_in_google}</Text>
+              <Ionicons name="logo-google"  size={24} color={"#3B82F6" } />
+              <Text className="text-[#3B82F6] font-bold text-xl ml-4 flex-1 text-center mr-6">{t.settings.sign_in_google}</Text>
             </TouchableOpacity>
 
           </View>
@@ -86,7 +86,7 @@ export default function SettingsTemplate(props: Props) {
 
       </View>
 
-      <View className="bg-white dark:bg-slate-800 rounded-xl border border-gray-100 dark:border-slate-700 overflow-hidden mb-6">
+      <View className="bg-white dark:bg-slate-800 rounded-3xl border border-gray-100 dark:border-slate-700 overflow-hidden mb-6">
 
 
         {/* Language Selection */}
@@ -141,13 +141,15 @@ export default function SettingsTemplate(props: Props) {
       </View>
 
       {/* Footer / Logout */}
-      <TouchableOpacity
-        className="bg-white dark:bg-slate-800 p-4 rounded-xl border border-red-100 dark:border-red-900/30 items-center active:bg-red-50 dark:active:bg-red-900/20"
-        onPress={props.onLogout}
-        activeOpacity={0.7}
-      >
-        <Text className="text-red-500 font-bold text-base">{t.settings.logout}</Text>
-      </TouchableOpacity>
+      {props.email && (
+        <TouchableOpacity
+          className="bg-white dark:bg-slate-800 p-4 rounded-3xl border border-red-100 dark:border-red-900/30 items-center active:bg-red-50 dark:active:bg-red-900/20"
+          onPress={props.onLogout}
+          activeOpacity={0.7}
+        >
+          <Text className="text-red-500 font-bold text-base">{t.settings.logout}</Text>
+        </TouchableOpacity>
+      )}
 
       {/* Delete Account */}
       {
@@ -174,7 +176,7 @@ export default function SettingsTemplate(props: Props) {
           onPress={() => setModalVisible(false)}
         >
           <TouchableWithoutFeedback>
-            <View className="bg-white dark:bg-slate-800 w-4/5 rounded-2xl p-4 shadow-lg border border-gray-100 dark:border-slate-700">
+            <View className="bg-white dark:bg-slate-800 w-4/5 rounded-3xl p-4 shadow-lg border border-gray-100 dark:border-slate-700">
               <Text className="text-lg font-bold text-slate-900 dark:text-white mb-4 text-center">{t.settings.select_language}</Text>
 
               <TouchableOpacity
