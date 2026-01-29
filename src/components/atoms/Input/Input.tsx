@@ -5,13 +5,13 @@ interface Props extends TextInputProps {
   iconName?: string;
 }
 
-export function Input({ iconName, style, ...props }: Props) {
+export function Input({ iconName, style, inputStyle, ...props }: Props & { inputStyle?: any }) {
   return (
     <View style={[styles.container, style]}>
       {iconName && (
         <MaterialCommunityIcons
           name={iconName as any}
-          size={20}
+          size={30}
           color="gray"
           style={styles.icon}
         />
@@ -21,7 +21,8 @@ export function Input({ iconName, style, ...props }: Props) {
         placeholderTextColor="#64748b"
         style={[
           styles.input,
-          { color: (style as any)?.color || '#000' } // ✅ lấy color truyền từ ngoài
+          { color: (style as any)?.color || '#000' }, // ✅ lấy color truyền từ ngoài
+          inputStyle
         ]}
       />
     </View>
@@ -33,7 +34,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#F2F2F2',
-    borderRadius: 8,
+    borderRadius: 14,
     paddingHorizontal: 12,
     marginBottom: 12,
     height: 48,

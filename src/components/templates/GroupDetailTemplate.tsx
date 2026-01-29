@@ -5,6 +5,7 @@ import { useColorScheme } from "nativewind";
 import { Header } from "../molecules/Header/Header";
 import { BottomNavbar } from "../organisms/BottomNavbar/BottomNavbar";
 import type { TabType } from "../../services/api/group.api";
+import { useLanguageStore } from "@/services/store/language.store";
 
 interface GroupDetailTemplateProps {
   title: string;
@@ -32,13 +33,15 @@ export function GroupDetailTemplate({
   // Previous files used: import { useColorScheme } from "nativewind";
   const isDark = colorScheme === 'dark';
 
+  const t = useLanguageStore((s) => s.t);
+
   return (
     <View style={[styles.container, { paddingBottom: insets.bottom, backgroundColor: isDark ? "#020617" : "#F8FAFC" }]}>
-      <View style={{ paddingTop: insets.top, backgroundColor: isDark ? "#020617" : "#F8FAFC" }}>
+      <View style={{ paddingTop: insets.top, backgroundColor: isDark ? "#0F172A" : "#FFFFFF" }}>
         <Header 
           title={title} 
           onBack={onBack} 
-          subTitle="Group Details" 
+          subTitle={t.group_detail.title} 
           rightIcon={rightIcon}
           onRightPress={onRightPress}
         />

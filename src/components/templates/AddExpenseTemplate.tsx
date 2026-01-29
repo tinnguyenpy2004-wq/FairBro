@@ -11,6 +11,7 @@ import {
   SafeAreaView,
   KeyboardAvoidingView,
   Platform,
+  Modal,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Toast from "react-native-toast-message";
@@ -36,7 +37,8 @@ interface Props {
   categories: Category[];
   onAddTransaction: (payload: TransactionPayload) => Promise<void>;
   images: ImagePicker.ImagePickerAsset[];
-  onPickImage: () => void;
+  onPickLibrary: () => void;
+  onPickCamera: () => void;
   onPreviewImage: (uri: string) => void;
   onRemoveImage: (uri: string) => void;
   initialData?: any;
@@ -48,12 +50,14 @@ type SplitType = 'equal' | 'custom' | 'parts';
 const formatNumber = (num: string) => {
   if (!num) return "";
   const cleaned = num.replace(/\D/g, "");
-  return cleaned.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return cleaned.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 };
 
 const parseNumber = (formatted: string) => {
-  return formatted.replace(/,/g, "");
+  return formatted.replace(/\./g, "");
 };
+
+// ... (helpers)
 
 export function AddExpenseTemplate({
   members,
@@ -61,12 +65,14 @@ export function AddExpenseTemplate({
   categories,
   onAddTransaction,
   images,
-  onPickImage,
+  onPickLibrary,
+  onPickCamera,
   onPreviewImage,
   onRemoveImage,
   initialData,
 }: Props) {
   const theme = useColorScheme() || "dark";
+  const isDark = theme === 'dark';
   const color = Colors[theme];
   // Revert specific background colors to match original design or theme
   const bgColor = color.background;
@@ -82,6 +88,7 @@ export function AddExpenseTemplate({
   const [payerId, setPayerId] = useState<string>("");
   const [categoryId, setCategoryId] = useState<string | undefined>(undefined);
   const [isAdding, setIsAdding] = useState(false);
+  const [showImageModal, setShowImageModal] = useState(false);
 
   // SPLIT LOGIC STATE
   const [splitType, setSplitType] = useState<SplitType>('equal');
@@ -337,11 +344,11 @@ export function AddExpenseTemplate({
                 </Text>
         )}
 
-        <Text style={[styles.label, {color: textColor}]}>{t.group_detail.receipt_image || "Hóa đơn / Ảnh"}</Text>
+        <Text style={[styles.label, {color: textColor}]}>{t.group_detail.receipt_image}</Text>
         <View style={styles.imageRow}>
-                <TouchableOpacity style={[styles.imagePicker, {backgroundColor: color.input, borderColor: color.border}]} onPress={onPickImage}>
+                <TouchableOpacity style={[styles.imagePicker, {backgroundColor: color.input, borderColor: color.border}]} onPress={() => setShowImageModal(true)}>
                 <MaterialCommunityIcons name="camera-plus" size={26} color={subTextColor} />
-                <Text style={[styles.imageText, {color: subTextColor}]}>{t.upload?.add_image || "Thêm ảnh"}</Text>
+                <Text style={[styles.imageText, {color: subTextColor}]}>{t.upload?.add_image}</Text>
                 </TouchableOpacity>
 
                 {images.map((img) => (
@@ -351,7 +358,7 @@ export function AddExpenseTemplate({
                     </TouchableOpacity>
                     <TouchableOpacity
                         style={[styles.removeBtn, {backgroundColor: cardColor}]}
-                        onPress={() => Alert.alert("Delete?", "Sure?", [{text:"Cancel"},{text:"Delete", onPress:()=>onRemoveImage(img.uri)}])}
+                        onPress={() => Alert.alert(t.upload?.delete_confirm || "Delete?", t.upload?.delete_desc || "Sure?", [{text: "Cancel"},{text:t.upload?.delete || "Delete", onPress:()=>onRemoveImage(img.uri)}])}
                     >
                         <MaterialCommunityIcons name="close-circle" size={24} color="#ef4444" />
                     </TouchableOpacity>
@@ -366,6 +373,7 @@ export function AddExpenseTemplate({
                     value={members.find((m) => m.user.id === payerId)?.user.name || ""}
                     options={members.map((m) => ({ id: m.user.id, label: m.user.name }))}
                     onSelect={(id) => setPayerId(id as string)}
+                    selectedIds={[payerId]}
                 />
                 
                 {/* SPLIT TYPE PICKER & SELECT ALL CHECKBOX */}
@@ -381,12 +389,17 @@ export function AddExpenseTemplate({
                                     size={24} 
                                     color={color.primary} 
                                  />
-                                 <Text style={{ marginLeft: 8, fontSize: 16, fontWeight: '600', color: textColor }}>Split</Text>
+                                 <Text style={{ marginLeft: 8, fontSize: 16, fontWeight: '600', color: textColor }}>{t.group_detail.split}</Text>
                              </TouchableOpacity>
                          </View>
 
                          <View style={{ flexDirection: 'row', backgroundColor: color.input, borderRadius: 8, padding: 4 }}>
-                            {(['equal', 'parts', 'custom'] as SplitType[]).map((type) => (
+                            {(['equal', 'parts', 'custom'] as SplitType[]).map((type) => {
+                                let typeLabel = t.group_detail.split_type_equal;
+                                if (type === 'parts') typeLabel = t.group_detail.split_type_parts;
+                                if (type === 'custom') typeLabel = t.group_detail.split_type_custom;
+
+                                return (
                                 <TouchableOpacity
                                     key={type}
                                     onPress={() => setSplitType(type)}
@@ -403,10 +416,10 @@ export function AddExpenseTemplate({
                                         fontSize: 12,
                                         textTransform: 'capitalize'
                                     }}>
-                                        {type === 'custom' ? 'Amounts' : type}
+                                        {typeLabel}
                                     </Text>
                                 </TouchableOpacity>
-                            ))}
+                            )})}
                         </View>
                      </View>
                 </View>
@@ -499,13 +512,44 @@ export function AddExpenseTemplate({
 
         {/* BUTTON INSIDE SCROLLVIEW */}
         <Button 
-            title={isAdding ? "..." : (initialData ? (t.transaction?.save || "Save") : (t.group_detail?.add_expense_btn || "Add Transaction"))}
+            title={isAdding ? "..." : (initialData ? (t.group_detail?.save || "Save") : (t.group_detail?.add_expense_btn || "Add Transaction"))}
             onPress={handleSubmit}
             style={{ backgroundColor: color.primary }}
             disabled={isAdding}
         />
 
       </ScrollView>
+
+      {/* IMAGE SOURCE MODAL */}
+      <Modal visible={showImageModal} transparent animationType="fade">
+        <TouchableOpacity 
+            style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' }} 
+            onPress={() => setShowImageModal(false)}
+            activeOpacity={1}
+        >
+            <View style={{ backgroundColor: isDark ? '#1E293B' : 'white', borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 24 }}>
+                <Text style={{ fontSize: 18, fontWeight: 'bold', color: textColor, marginBottom: 20, textAlign: 'center' }}>
+                    {t.upload?.add_image}
+                </Text>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-around', marginBottom: 20 }}>
+                    <TouchableOpacity onPress={() => { setShowImageModal(false); onPickCamera(); }} style={{ alignItems: 'center' }}>
+                         <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: '#F97316', alignItems: 'center', justifyContent: 'center', marginBottom: 8 }}>
+                            <MaterialCommunityIcons name="camera" size={32} color="white" />
+                         </View>
+                         <Text style={{ color: textColor, fontWeight: '500' }}>Camera</Text>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity onPress={() => { setShowImageModal(false); onPickLibrary(); }} style={{ alignItems: 'center' }}>
+                         <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: '#3B82F6', alignItems: 'center', justifyContent: 'center', marginBottom: 8 }}>
+                            <MaterialCommunityIcons name="image" size={32} color="white" />
+                         </View>
+                         <Text style={{ color: textColor, fontWeight: '500' }}>Photos</Text>
+                    </TouchableOpacity>
+                </View>
+            </View>
+        </TouchableOpacity>
+      </Modal>
+
     </KeyboardAvoidingView>
   );
 }

@@ -1,3 +1,4 @@
+import { Image } from "react-native";
 import React, { useState } from "react";
 import { View, TouchableOpacity, StyleSheet, Text, Modal } from "react-native";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
@@ -101,7 +102,17 @@ export default function GroupNavigator() {
     <>
       <Tab.Navigator
         screenOptions={{
-          headerTitle: "FairBro",
+          headerTitle: (props) => (
+             <View style={{flexDirection: 'row', alignItems: 'center', gap: 12}}>
+                <Image 
+                    source={require('assets/logo_hd.png')} 
+                    style={{width: 45, height: 45, borderRadius: 12}} 
+                />
+                <Text style={{fontSize: 22, fontWeight: '800', color: textColor}}>
+                  {props.children}
+                </Text>
+             </View>
+          ),
           headerStyle: {
             backgroundColor: bgColor,
             borderBottomColor: borderColor,
@@ -136,6 +147,7 @@ export default function GroupNavigator() {
           return {
             headerShown: false,
             tabBarLabel: t.groups.title || "Groups",
+            title: t.groups.title, // This won't be used since headerShown is false, but good for consistency
             tabBarStyle: shouldHide ? { display: "none" } : {
               backgroundColor: bgColor,
               borderTopColor: borderColor,
@@ -160,6 +172,7 @@ export default function GroupNavigator() {
           name="Balance"
           component={BalanceScreen}
           options={{
+            title: t.balance.title,
             tabBarLabel: t.navigation.balance,
             tabBarIcon: ({ focused, color }) => (
               <Ionicons
@@ -203,6 +216,7 @@ export default function GroupNavigator() {
           name="Settings"
           component={SettingsScreen}
           options={{
+            title: t.settings.title,
             tabBarLabel: t.navigation.settings,
             tabBarIcon: ({ focused, color }) => (
               <Ionicons
