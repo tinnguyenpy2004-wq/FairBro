@@ -40,43 +40,43 @@ function MaterialFabButton({ onPress }: { onPress: () => void }) {
 
 /* ================= AVATAR ================= */
 
-function AvatarBadge() {
-  const navigation = useNavigation<any>();
-  const user = useAuthStore((s) => s.user);
-  const { colorScheme } = useColorScheme();
+// function AvatarBadge() {
+//   const navigation = useNavigation<any>();
+//   const user = useAuthStore((s) => s.user);
+//   const { colorScheme } = useColorScheme();
 
-  if (!user || user.id === "guest") return null;
+//   if (!user || user.id === "guest") return null;
 
-  const initials = user.name
-    ?.split(" ")
-    .map((n) => n[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
+//   const initials = user.name
+//     ?.split(" ")
+//     .map((n) => n[0])
+//     .join("")
+//     .slice(0, 2)
+//     .toUpperCase();
 
-  return (
-    <TouchableOpacity
-      style={{ marginRight: 15 }}
-      onPress={() => navigation.navigate("Settings")}
-    >
-      <View
-        style={[
-          styles.avatar,
-          { backgroundColor: colorScheme === "dark" ? "#334155" : "#E0E7FF" },
-        ]}
-      >
-        <Text
-          style={[
-            styles.avatarText,
-            { color: colorScheme === "dark" ? "#E2E8F0" : "#3730A3" },
-          ]}
-        >
-          {initials}
-        </Text>
-      </View>
-    </TouchableOpacity>
-  );
-}
+//   return (
+//     <TouchableOpacity
+//       style={{ marginRight: 15 }}
+//       onPress={() => navigation.navigate("Settings")}
+//     >
+//       <View
+//         style={[
+//           styles.avatar,
+//           { backgroundColor: colorScheme === "dark" ? "#334155" : "#E0E7FF" },
+//         ]}
+//       >
+//         <Text
+//           style={[
+//             styles.avatarText,
+//             { color: colorScheme === "dark" ? "#E2E8F0" : "#3730A3" },
+//           ]}
+//         >
+//           {initials}
+//         </Text>
+//       </View>
+//     </TouchableOpacity>
+//   );
+// }
 
 /* ================= MAIN ================= */
 
@@ -122,7 +122,7 @@ export default function GroupNavigator() {
             color: textColor,
             fontWeight: "bold",
           },
-          headerRight: () => <AvatarBadge />,
+          // headerRight: () => <AvatarBadge />,
           tabBarStyle: {
             backgroundColor: bgColor,
             borderTopColor: borderColor,
