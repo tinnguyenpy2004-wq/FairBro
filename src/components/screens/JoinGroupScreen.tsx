@@ -89,7 +89,8 @@ export default function JoinGroupScreen() {
         members.map((m) => `${m.full_name} - is_guest: ${m.is_guest} - user_id: ${m.user_id}`)
       );
 
-      const tempMembers = members.filter(m => m.is_guest === true);
+      const tempMembers = members.filter( m => m.is_guest === true && m.role !== "owner");
+
 
       console.log(
         "[TEMP MEMBERS]",
