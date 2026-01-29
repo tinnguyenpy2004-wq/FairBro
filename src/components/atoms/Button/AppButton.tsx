@@ -23,8 +23,8 @@ export default function AppButton({
       disabled={disabled}
       style={{
         backgroundColor: isPrimary ? "#2b7bd3" : "transparent",
-        paddingVertical: 12,
-        borderRadius: 8,
+        paddingVertical: 24,
+        borderRadius: 22,
         alignItems: "center",
         opacity: disabled ? 0.6 : 1,
         borderWidth: variant === "outline" ? 1 : 0,
