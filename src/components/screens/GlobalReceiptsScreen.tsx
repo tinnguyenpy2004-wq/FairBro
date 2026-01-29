@@ -1,4 +1,5 @@
-import React, { useCallback, useState, useMemo } from "react";
+import { formatCurrency } from '@/utils/formatCurrency';
+import React, { useState, useCallback, useMemo } from 'react';
 import {
   View,
   ScrollView,
@@ -200,9 +201,12 @@ export default function GlobalReceiptsScreen() {
       {/* Header */}
       <View className="pt-4 pb-2 px-5 bg-white dark:bg-slate-900">
         <View className="flex-row justify-between items-center mb-4">
-            <Text className="text-3xl font-bold text-slate-900 dark:text-white">
-            {t.gallery?.title || "Kho ảnh"}
-            </Text>
+            <View className="flex-row items-center gap-3">
+                <Image source={require('assets/logo_hd.png')} style={{width: 40, height: 40, borderRadius: 10}} />
+                <Text className="text-3xl font-bold text-slate-900 dark:text-white">
+                {t.gallery?.title || "Kho ảnh"}
+                </Text>
+            </View>
             {/* Removed Refresh Button as requested */}
             {/* <TouchableOpacity onPress={fetchAllReceipts} ... /> */}
         </View>
@@ -311,7 +315,7 @@ export default function GlobalReceiptsScreen() {
                         
                         {selectedImage.transactionAmount !== undefined && (
                              <Text className="text-emerald-600 dark:text-emerald-400 font-bold text-2xl mb-3">
-                                {selectedImage.transactionAmount.toLocaleString('vi-VN')} {selectedImage.currency}
+                                {formatCurrency(selectedImage.transactionAmount)} {selectedImage.currency}
                              </Text>
                         )}
 

@@ -4,7 +4,17 @@ import { useNavigation } from "@react-navigation/native";
 import { GroupItem } from "@/components/molecules/GroupItem/GroupItem";
 import { useLanguageStore } from "@/services/store/language.store"; 
 
-export function GroupList({ groups }: { groups: Group[] }) {
+export function GroupList({
+  groups,
+  onEdit,
+  onDelete,
+  onShare,
+}: {
+  groups: Group[];
+  onEdit?: (group: Group) => void;
+  onDelete?: (group: Group) => void;
+  onShare?: (group: Group) => void;
+}) {
   const navigation = useNavigation<any>();
   const t = useLanguageStore((s) => s.t);
 
@@ -20,6 +30,9 @@ export function GroupList({ groups }: { groups: Group[] }) {
               groupId: item.id,
             })
           }
+          onEdit={() => onEdit?.(item)}
+          onDelete={() => onDelete?.(item)}
+          onShare={() => onShare?.(item)}
         />
       )}
       showsVerticalScrollIndicator={false}

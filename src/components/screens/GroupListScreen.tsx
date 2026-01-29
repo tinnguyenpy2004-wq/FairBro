@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect } from "react";
-import { View, ActivityIndicator } from "react-native";
+import { View, ActivityIndicator, Alert } from "react-native";
 import Toast from "react-native-toast-message";
 import {
   useFocusEffect,
@@ -8,7 +8,7 @@ import {
 } from "@react-navigation/native";
 
 import { GroupListTemplate } from "@/components/templates/GroupListTemplate";
-import { getGroups, Group, joinGroupByCodeApi } from "@/services/api/group.api";
+import { getGroups, Group, joinGroupByCodeApi, deleteGroupApi } from "@/services/api/group.api";
 
 export function GroupListScreen() {
   const route = useRoute<any>();
@@ -76,6 +76,47 @@ export function GroupListScreen() {
         onChangeInviteCode={() => {}}
         onCloseJoin={() => {}}
         onJoinGroup={() => {}}
+        onJoinGroup={() => {}}
+        onEditGroup={(group) => {
+          navigation.navigate("GroupEdit", { groupId: group.id });
+        }}
+        onShareGroup={(group) => {
+          navigation.navigate("GroupShare", { groupId: group.id });
+        }}
+        onDeleteGroup={(group) => {
+          // Confirm delete
+          Alert.alert(
+            "Xóa nhóm",
+            `Bạn có chắc chắn muốn xóa nhóm "${group.name}"?`,
+            [
+              { text: "Hủy", style: "cancel" },
+              {
+                text: "Xóa",
+                style: "destructive",
+                onPress: async () => {
+                  try {
+                    setLoading(true);
+                    await deleteGroupApi(group.id);
+                    Toast.show({
+                      type: "success",
+                      text1: "Thành công",
+                      text2: "Đã xóa nhóm",
+                    });
+                    loadGroups();
+                  } catch (error) {
+                    Toast.show({
+                      type: "error",
+                      text1: "Lỗi",
+                      text2: "Không thể xóa nhóm",
+                    });
+                  } finally {
+                    setLoading(false);
+                  }
+                },
+              },
+            ]
+          );
+        }}
       />
     </View>
   );
