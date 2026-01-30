@@ -1,3 +1,4 @@
+import { formatCurrency } from '@/utils/formatCurrency';
 import React, { useCallback, useState } from "react";
 import {
   View,
@@ -103,7 +104,7 @@ export default function GroupDetailScreen() {
       setPreviousMembers(data.members);
       if (isFirstLoad) setIsFirstLoad(false);
     }
-  }, [data]);
+  }, [data, currentUser]);
 
   const handleMenuAction = (action: 'share' | 'edit' | 'delete') => {
       setShowMenu(false);
@@ -187,7 +188,7 @@ export default function GroupDetailScreen() {
                     {t.group_detail.my_expenses || "My Expenses"}
                 </AppText>
                 <AppText style={{ color: isDark ? "#F8FAFC" : "#0F172A", fontSize: 20, fontWeight: 'bold' }}>
-                    {myExpenses.toLocaleString()} ₫
+                    {formatCurrency(myExpenses)}
                 </AppText> 
             </View>
              <View style={{ alignItems: 'flex-end' }}>
@@ -195,7 +196,7 @@ export default function GroupDetailScreen() {
                     {t.group_detail.total_expenses || "Total Expenses"}
                 </AppText>
                 <AppText style={{ color: "#3B82F6", fontSize: 20, fontWeight: 'bold' }}>
-                     {transactions.reduce((sum, t) => sum + t.amount, 0).toLocaleString()} ₫
+                     {formatCurrency(transactions.reduce((sum, t) => sum + t.amount, 0))}
                 </AppText> 
             </View>
         </View>

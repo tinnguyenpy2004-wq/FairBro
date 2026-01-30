@@ -6,6 +6,7 @@ export const translations = {
       photos: "Ảnh",
       settings: "Cài đặt",
       create_group: "Tạo nhóm",
+      back: "Quay lại",
     },
     settings: {
       title: "Cài đặt",
@@ -48,12 +49,19 @@ export const translations = {
       new_expense_title: "Khoản chi mới",
       expense_content_placeholder: "Nội dung chi tiêu",
       add_expense_btn: "Thêm chi tiêu",
+      save: "Lưu",
+      edit_title: "Sửa chi tiêu",
       payer: "Người trả",
       split_with: "Chia cho",
       people: "người",
       no_expenses: "Chưa có chi tiêu nào",
       my_expenses: "Chi tiêu của tôi",
       total_expenses: "Tổng chi tiêu",
+      split: "Chia tiền",
+      split_type_equal: "Đều",
+      split_type_parts: "Phần",
+      split_type_custom: "Số tiền",
+      receipt_image: "Hóa đơn / Ảnh",
     },
     group_settings: {
       title: "Cài đặt nhóm",
@@ -95,6 +103,7 @@ export const translations = {
       total_pay: "TỔNG SỐ TIỀN PHẢI TRẢ",
       remind: "Nhắc nợ",
       mark_paid: "Đã thanh toán",
+      mark_paid_success: "Đã tạo giao dịch thanh toán",
       other_debts: "Các khoản nợ khác",
       no_debt: "Không có khoản nợ nào.",
       owes: "nợ",
@@ -135,7 +144,10 @@ export const translations = {
       delete_success: "Xóa thành công",
       attachments: "Đính kèm",
       edit_title: "Sửa chi tiêu",
-    }
+    },
+    none: {
+      describtion: "Nhập email để nhận link đăng nhập",
+    },
 
   },
   en: {
@@ -145,6 +157,7 @@ export const translations = {
       photos: "Photos",
       settings: "Settings",
       create_group: "Create Group",
+      back: "Back",
     },
     settings: {
       title: "Settings",
@@ -188,6 +201,8 @@ export const translations = {
       new_expense_title: "New Expense",
       expense_content_placeholder: "Expense content",
       add_expense_btn: "Add Transaction",
+      save: "Save",
+      edit_title: "Edit Expense",
       payer: "Payer",
       split_with: "Split with",
       people: "people",
@@ -195,6 +210,10 @@ export const translations = {
       receipt_image: "Receipt / Image", 
       my_expenses: "My Expenses",
       total_expenses: "Total Expenses",
+      split: "Split",
+      split_type_equal: "Equal",
+      split_type_parts: "Parts",
+      split_type_custom: "Amounts",
     },
     group_settings: {
       title: "Group Settings",
@@ -236,6 +255,7 @@ export const translations = {
       total_pay: "TOTAL AMOUNT TO PAY",
       remind: "Remind",
       mark_paid: "Mark as paid",
+      mark_paid_success: "Settlement created",
       other_debts: "Other debts",
       no_debt: "No debts.",
       owes: "owes",
@@ -276,7 +296,10 @@ export const translations = {
       delete_success: "Expense deleted",
       attachments: "Attachments",
       edit_title: "Edit Expense",
-    }
+    },
+    none: {
+      describtion: "Enter your email to receive a login link",
+    },
 
   }
 };

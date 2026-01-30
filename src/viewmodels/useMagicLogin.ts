@@ -44,6 +44,7 @@ export function useMagicLogin() {
         text1: "Đã gửi link!",
         text2: res.message || "Vui lòng kiểm tra email.",
       });
+      navigation.navigate("CheckEmail", { email: email });
     } catch (error: any) {
       Toast.show({
         type: "error",

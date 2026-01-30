@@ -1,9 +1,62 @@
-import * as Notifications from 'expo-notifications';
+import * as Notifications from "expo-notifications";
+import Constants from "expo-constants"; // Thêm import này
+import { apiClient } from "@/services/api/axios.client";
+import { getDeviceId } from "@/utils/device";
+import { Platform } from "react-native";
+
+export async function setupNotificationChannels() {
+  if (Platform.OS === "android") {
+    await Notifications.setNotificationChannelAsync("important-events", {
+      name: "Sự kiện quan trọng",
+      importance: Notifications.AndroidImportance.MAX,
+      vibrationPattern: [0, 250, 250, 250],
+      lightColor: "#FF231F7C",
+      lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC,
+      sound: "default",
+    });
+    console.log("Notification channel 'important-events' created");
+  }
+}
 
 export async function registerPushToken() {
-  const { status } = await Notifications.requestPermissionsAsync();
-  if (status !== 'granted') return null;
+  try {
+    const { status } = await Notifications.getPermissionsAsync();
+    let finalStatus = status;
 
-  const token = (await Notifications.getExpoPushTokenAsync()).data;
-  return token;
+    if (status !== "granted") {
+      const { status: requestStatus } = await Notifications.requestPermissionsAsync();
+      finalStatus = requestStatus;
+    }
+
+    if (finalStatus !== "granted") {
+      console.warn("Notification permissions not granted");
+      return null;
+    }
+
+    // Lấy projectId từ EAS config (bắt buộc cho dev build)
+    const projectId = Constants?.expoConfig?.extra?.eas?.projectId;
+    console.log("Using EAS projectId for token:", projectId);
+    if (!projectId) {
+      console.error("EAS projectId not found in app.json/app.config.js");
+      return null;
+    }
+
+    const tokenData = await Notifications.getExpoPushTokenAsync({ projectId });
+    const token = tokenData.data;
+
+    console.log("Expo Push Token registered:", token); // Copy cái này để test
+
+    const deviceId = await getDeviceId();
+
+    await apiClient.patch("/api/v1/users/me/push-token", {
+      expo_push_token: token,
+      device_id: deviceId,
+    });
+
+    console.log("Token sent to server successfully");
+    return token;
+  } catch (error) {
+    console.error("Push token registration failed:", error);
+    return null;
+  }
 }

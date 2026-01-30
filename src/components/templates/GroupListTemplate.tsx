@@ -1,5 +1,5 @@
 import React from "react";
-import { View, Modal, TextInput, TouchableOpacity } from "react-native";
+import { View, Modal, TextInput, TouchableOpacity, Image } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Group } from "@/services/api/group.api";
 import { GroupList } from "@/components/organisms/GroupList/GroupList";
@@ -20,6 +20,11 @@ interface Props {
   onChangeInviteCode: (v: string) => void;
   onCloseJoin: () => void;
   onJoinGroup: () => void;
+
+  // actions
+  onEditGroup?: (group: Group) => void;
+  onDeleteGroup?: (group: Group) => void;
+  onShareGroup?: (group: Group) => void;
 }
 
 export const GroupListTemplate: React.FC<Props> = ({
@@ -32,6 +37,9 @@ export const GroupListTemplate: React.FC<Props> = ({
   onChangeInviteCode,
   onCloseJoin,
   onJoinGroup,
+  onEditGroup,
+  onDeleteGroup,
+  onShareGroup,
 }) => {
   const t = useLanguageStore((s) => s.t);
   const { colorScheme } = useColorScheme();
@@ -45,28 +53,37 @@ export const GroupListTemplate: React.FC<Props> = ({
       <View className="flex-1 px-4 pt-2">
         {/* HEADER */}
         <View className="flex-row justify-between items-center mb-4">
-          <Text className="text-3xl font-extrabold text-slate-900 dark:text-white">
-            {t.groups.title}
-          </Text>
+          <View className="flex-row items-center gap-3">
+             <Image source={require('assets/logo_hd.png')} style={{width: 45, height: 45, borderRadius: 12}} />
+             <Text className="text-[22px] font-extrabold text-slate-900 dark:text-white">
+                {t.groups.title}
+             </Text>
+          </View>
 
         </View>
 
         {/* SEARCH */}
-        <View className="flex-row items-center bg-slate-100 dark:bg-slate-800 rounded-xl px-3 h-12 mb-4">
-          <MaterialCommunityIcons name="magnify" size={20} color="#94A3B8" />
+        <View className="flex-row items-center bg-slate-100 dark:bg-slate-800 rounded-2xl px-4 h-14 mb-4">
           <TextInput
             placeholder={t.groups.search_placeholder}
             placeholderTextColor="#94A3B8"
             value={keyword}
             onChangeText={onChangeKeyword}
-            className="flex-1 ml-2 text-slate-900 dark:text-white text-base"
+            className="flex-1 text-slate-900 dark:text-white text-base mr-2"
           />
+          <MaterialCommunityIcons name="magnify" size={24} color="#94A3B8" />
         </View>
 
         {/* Group list */}
 
         {/* Group list */}
-        <GroupList groups={groups} />
+        {/* Group list */}
+        <GroupList
+          groups={groups}
+          onEdit={onEditGroup}
+          onDelete={onDeleteGroup}
+          onShare={onShareGroup}
+        />
 
 
       </View>

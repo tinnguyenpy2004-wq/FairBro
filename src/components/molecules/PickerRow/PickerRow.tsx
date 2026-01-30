@@ -3,7 +3,7 @@ import {
   View,
   StyleSheet,
   TouchableOpacity,
-  FlatList,
+  ScrollView,
 } from 'react-native';
 import { Text } from '@/components/atoms/Text/Text';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -67,54 +67,53 @@ export function PickerRow({
       {/* ===== INLINE DROPDOWN ===== */}
       {open && (
         <View style={[styles.dropdown, { backgroundColor: dropdownBg }]}>
-          <FlatList
-            data={options}
-            keyExtractor={i => i.id}
-            scrollEnabled={options.length > 5}
-            style={{ maxHeight: 220 }}
-            renderItem={({ item }) => {
-              const checked = selectedIds.includes(item.id);
-              const itemColor = dropdownText;
+          <View style={{ maxHeight: 220 }}>
+            <ScrollView nestedScrollEnabled={true}>
+              {options.map((item) => {
+                const checked = selectedIds.includes(item.id);
+                const itemColor = dropdownText;
 
-              return (
-                <TouchableOpacity
-                  style={styles.item}
-                  onPress={() => {
-                    if (multiple) {
-                      const next = checked
-                        ? selectedIds.filter(id => id !== item.id)
-                        : [...selectedIds, item.id];
-                      onSelect(next);
-                    } else {
-                      onSelect(item.id);
-                      setOpen(false);
-                    }
-                  }}
-                >
-                  <Text style={[styles.itemText, { color: itemColor }]}>{item.label}</Text>
-
-                  {multiple ? (
-                    <MaterialCommunityIcons
-                      name={
-                        checked
-                          ? 'checkbox-marked'
-                          : 'checkbox-blank-outline'
+                return (
+                  <TouchableOpacity
+                    key={item.id}
+                    style={styles.item}
+                    onPress={() => {
+                      if (multiple) {
+                        const next = checked
+                          ? selectedIds.filter((id) => id !== item.id)
+                          : [...selectedIds, item.id];
+                        onSelect(next);
+                      } else {
+                        onSelect(item.id);
+                        setOpen(false);
                       }
-                      size={18}
-                      color={itemColor}
-                    />
-                  ) : (
-                    <MaterialCommunityIcons
-                      name="check"
-                      size={18}
-                      color={itemColor}
-                      style={{ opacity: checked ? 1 : 0 }}
-                    />
-                  )}
-                </TouchableOpacity>
-              );
-            }}
-          />
+                    }}
+                  >
+                    <Text style={[styles.itemText, { color: itemColor }]}>{item.label}</Text>
+
+                    {multiple ? (
+                      <MaterialCommunityIcons
+                        name={
+                          checked
+                            ? 'checkbox-marked'
+                            : 'checkbox-blank-outline'
+                        }
+                        size={18}
+                        color={itemColor}
+                      />
+                    ) : (
+                      <MaterialCommunityIcons
+                        name="check"
+                        size={18}
+                        color={itemColor}
+                        style={{ opacity: checked ? 1 : 0 }}
+                      />
+                    )}
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
+          </View>
         </View>
       )}
     </View>

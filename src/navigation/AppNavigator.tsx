@@ -15,6 +15,8 @@ export type RootStackParamList = {
   AddExpense: undefined;
   CreateGroup: undefined;
   JoinGroup: undefined;
+  MagicLogin: undefined;
+  CheckEmail: { email: string }
   DebtDetail: { groupId: string };
 };
 

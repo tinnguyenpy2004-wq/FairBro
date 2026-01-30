@@ -1,3 +1,4 @@
+import { formatCurrency } from '@/utils/formatCurrency';
 import React from 'react';
 import { View, Text, ScrollView, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -23,7 +24,7 @@ export default function BalanceTemplate({ myBalance, groupBalances }: Props) {
           </View>
           
           <Text className={`text-4xl font-bold mb-4 ${myBalance.isPositive ? 'text-emerald-500 dark:text-emerald-400' : 'text-rose-500 dark:text-rose-400'}`}>
-            {myBalance.isPositive ? '+' : ''} {myBalance.amount.toLocaleString('vi-VN')} {myBalance.currency}
+            {myBalance.isPositive ? '+' : ''} {formatCurrency(myBalance.amount)} {myBalance.currency}
           </Text>
 
           {myBalance.debtors.length > 0 && (
@@ -39,7 +40,7 @@ export default function BalanceTemplate({ myBalance, groupBalances }: Props) {
              <View className="flex-row items-center bg-rose-50 dark:bg-rose-500/10 p-3 rounded-xl gap-2 mb-4 border border-rose-100 dark:border-rose-500/20">
                 <Ionicons name="alert-circle" size={20} color="#F43F5E" />
                 <Text className="text-slate-700 dark:text-slate-300 text-sm flex-1">
-                 {t.balance.you_owe_total} <Text className="font-bold text-rose-500">{Math.abs(myBalance.amount).toLocaleString('vi-VN')} {myBalance.currency}</Text>
+                 {t.balance.you_owe_total} <Text className="font-bold text-rose-500">{formatCurrency(Math.abs(myBalance.amount))} {myBalance.currency}</Text>
                 </Text>
             </View>
           )}
@@ -69,9 +70,9 @@ export default function BalanceTemplate({ myBalance, groupBalances }: Props) {
               </View>
 
               {!isZero && (
-                  <Text className={`text-base font-bold ${isPositive ? 'text-emerald-500' : 'text-rose-500'}`}>
-                    {isPositive ? '+' : ''} {Math.abs(item.amount).toLocaleString('vi-VN')} {item.currency}
-                  </Text>
+              <Text className={`text-base font-bold ${isPositive ? 'text-emerald-500' : 'text-rose-500'}`}>
+                {isPositive ? '+' : ''} {formatCurrency(Math.abs(item.amount))} {item.currency}
+              </Text>
               )}
                {isZero && (
                   <Ionicons name="checkmark-circle" size={24} color="#10B981" />

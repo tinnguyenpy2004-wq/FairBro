@@ -140,15 +140,18 @@ export default function AddExpenseScreen() {
 
   useEffect(() => {
     (async () => {
-      const { status } =
+      const { status: libraryStatus } =
         await ImagePicker.requestMediaLibraryPermissionsAsync();
-      if (status !== "granted") {
-        Toast.show({ type: "error", text1: "Cần quyền truy cập ảnh" });
+      const { status: cameraStatus } = 
+        await ImagePicker.requestCameraPermissionsAsync();
+      
+      if (libraryStatus !== "granted" || cameraStatus !== "granted") {
+        // Optional: Toast warning
       }
     })();
   }, []);
 
-  const pickImage = async () => {
+  const pickImageLibrary = async () => {
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ImagePicker.MediaTypeOptions.Images,
       allowsMultipleSelection: true,
@@ -159,6 +162,19 @@ export default function AddExpenseScreen() {
       setImages((prev) => [...prev, ...result.assets]);
     }
   };
+
+  const pickImageCamera = async () => {
+    const result = await ImagePicker.launchCameraAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      allowsEditing: true,
+      quality: 0.7,
+    });
+
+    if (!result.canceled) {
+      setImages((prev) => [...prev, ...result.assets]);
+    }
+  };
+
   const removeImage = (uri: string) => {
     setImages((prev) => prev.filter((img) => img.uri !== uri));
   };
@@ -204,7 +220,8 @@ export default function AddExpenseScreen() {
           onAddTransaction={handleAddTransaction}
           initialData={transaction}
           images={images}
-          onPickImage={pickImage}
+          onPickLibrary={pickImageLibrary}
+          onPickCamera={pickImageCamera}
           onPreviewImage={setPreviewUri}
           onRemoveImage={removeImage}
         />

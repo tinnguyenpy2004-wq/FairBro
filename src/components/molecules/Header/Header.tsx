@@ -17,30 +17,31 @@ export function Header({ title, subTitle, rightText, rightIcon, onRightPress, on
   const { colorScheme } = useColorScheme();
   const isDark = colorScheme === 'dark';
   
-  const bgColor = isDark ? '#1E293B' : '#F3F4F6'; // slate-800 : gray-100
-  const titleColor = isDark ? '#F8FAFC' : '#020617'; // slate-50 : slate-950
-  const subTitleColor = isDark ? '#94A3B8' : '#64748B'; // slate-400 : slate-500
-  const iconColor = isDark ? '#F8FAFC' : '#020617';
+  const bgColor = isDark ? '#0F172A' : '#FFFFFF'; // Darker dark, pure white light
+  const titleColor = isDark ? '#F8FAFC' : '#1E293B'; 
+  const subTitleColor = isDark ? '#94A3B8' : '#64748B'; 
+  const iconColor = isDark ? '#F8FAFC' : '#1E293B';
 
   return (
     <View style={[styles.container, { backgroundColor: bgColor }]}>
       {/* Nút Back bên trái */}
       <View style={styles.sideContainer}>
         {showBack && (
-          <TouchableOpacity onPress={onBack} style={styles.backButton}>
-            <MaterialCommunityIcons name="arrow-left" size={24} color={iconColor} />
+          <TouchableOpacity onPress={onBack} style={styles.backButton} hitSlop={{top:10,bottom:10,left:10,right:10}}>
+            <MaterialCommunityIcons name="arrow-left" size={28} color={iconColor} />
           </TouchableOpacity>
         )}
       </View>
 
       {/* Tiêu đề ở giữa */}
       <View style={styles.centerContainer}>
-        <Text style={[styles.titleText, { color: titleColor }]}>{title}</Text>
+        <Text style={[styles.titleText, { color: titleColor }]} numberOfLines={1}>{title}</Text>
         {subTitle && <Text style={[styles.subTitleText, { color: subTitleColor }]}>{subTitle}</Text>}
       </View>
 
+
       {/* Chữ bên phải (Balance) */}
-      <View style={styles.sideContainer}>
+      <View style={[styles.sideContainer, { alignItems: 'flex-end' }]}>
         {rightText && (
           <TouchableOpacity onPress={onRightPress} style={styles.rightButton}>
             <Text style={styles.rightText}>{rightText}</Text>
@@ -58,15 +59,24 @@ export function Header({ title, subTitle, rightText, rightIcon, onRightPress, on
 
 const styles = StyleSheet.create({
   container: {
-    height: 60, // Slight reduce height to look better
-    paddingTop: 0, // Handled by parent container padding
+    height: 56, // Standard height
+    paddingTop: 0, 
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 16,
-    justifyContent: 'center', // added
+    paddingHorizontal: 4,
+    justifyContent: 'center',
+    // Minimal shadow for depth
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 2,
+    elevation: 2,
+    zIndex: 10,
   },
   sideContainer: {
     width: 60,     
+    alignItems: 'flex-start',
+    zIndex: 20,
   },
   centerContainer: {
     flex: 1,
@@ -77,19 +87,22 @@ const styles = StyleSheet.create({
     padding: 4,
   },
   titleText: {
-    fontSize: 17,
-    fontWeight: '700',
+    fontSize: 18,
+    fontWeight: '800', // Bolder title
+    letterSpacing: 0.2,
   },
   subTitleText: {
-    fontSize: 12,
-    marginTop: 2,
+    fontSize: 13,
+    fontWeight: '500',
+    marginTop: 1,
+    opacity: 0.9,
   },
   rightButton: {
     alignItems: 'flex-end',
   },
   rightText: {
     color: '#3b82f6',  
-    fontSize: 15,
+    fontSize: 16,
     fontWeight: '600',
   },
 });

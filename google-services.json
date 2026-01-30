@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "235490585092",
+    "project_id": "push-notifications-7ef85",
+    "storage_bucket": "push-notifications-7ef85.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:235490585092:android:4c49585fd978f94b776351",
+        "android_client_info": {
+          "package_name": "com.fairbro.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDnk-z-sVLh9rB7p43hOm_RpIxpHzNQLVk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

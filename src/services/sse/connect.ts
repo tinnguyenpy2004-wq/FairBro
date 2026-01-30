@@ -1,0 +1,70 @@
+// src/services/sse/connect.ts (hoặc file tương tự)
+import { EventSourcePolyfill } from "event-source-polyfill";
+import { useAuthStore } from "@/services/store/auth.store";
+import { handleEvent } from "./handler";
+
+let es: EventSourcePolyfill | null = null;
+let retryTimer: NodeJS.Timeout | null = null;
+
+export function registerSSEHandler(handler: (event: any) => void) {
+  // Bạn đã có handler global, giữ nguyên
+}
+
+export function connectSSE() {
+  if (es) return;
+
+  const token = useAuthStore.getState().token;
+  if (!token) return;
+
+  const url = `${process.env.EXPO_PUBLIC_API_BASE_URL}/api/v1/events/`;
+  console.log("🟢 Kết nối SSE:", url);
+
+  es = new EventSourcePolyfill(url, {
+    headers: { Authorization: `Bearer ${token}` },
+    heartbeatTimeout: 45000, // 45s, tránh timeout sớm
+  });
+
+  es.onopen = () => {
+    console.log("🟢 SSE đã mở kết nối");
+  };
+
+  es.onmessage = (e) => {
+    if (!e.data || e.data.trim() === "") return;
+
+    // Guide dùng JSON thuần trong data, nên parse trực tiếp
+    try {
+      const event = JSON.parse(e.data);
+
+      // Xử lý ping riêng để tránh parse lỗi
+      if (event.event_type === "ping") {
+        console.log("📡 Ping từ server");
+        return;
+      }
+
+      console.log("📩 Nhận event SSE:", event);
+      handleEvent(event); // gọi handler của bạn
+    } catch (err) {
+      console.error("Lỗi parse JSON từ SSE:", err, "Data:", e.data);
+    }
+  };
+
+  es.onerror = (err) => {
+    console.log("🔴 SSE lỗi:", err);
+    disconnectSSE();
+
+    // Reconnect với backoff đơn giản
+    const delay = Math.min(5000 * Math.pow(1.5, (retryTimer ? 1 : 0)), 60000);
+    console.log(`Thử kết nối lại sau ${delay/1000}s`);
+    retryTimer = setTimeout(connectSSE, delay);
+  };
+}
+
+export function disconnectSSE() {
+  if (retryTimer) clearTimeout(retryTimer);
+  retryTimer = null;
+  if (es) {
+    es.close();
+    es = null;
+  }
+  console.log("🔴 SSE đã ngắt kết nối");
+}

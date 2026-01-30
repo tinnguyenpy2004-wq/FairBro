@@ -1,10 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { View, ScrollView, ActivityIndicator, TouchableOpacity, Image } from 'react-native';
+import Toast from 'react-native-toast-message';
 import { Text } from '@/components/atoms/Text/Text';
 import { useRoute, useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuthStore } from '@/services/store/auth.store';
 import { getGroupDebtsApi, getMyGroupBalanceApi, DebtItem, GroupBalanceSummary } from '@/services/api/group.api';
+import { createSettlementApi, confirmSettlementApi } from '@/services/api/settlement.api'; // Updated import
+
+
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLanguageStore } from '@/services/store/language.store';
 import { useColorScheme } from 'nativewind';
@@ -44,15 +48,7 @@ export const GroupDebtDetailScreen = () => {
     }, [groupId]);
 
     // Hide Parent Tab Bar
-    useEffect(() => {
-      const parent = navigation.getParent();
-      if (parent) {
-        parent.setOptions({ tabBarStyle: { display: "none" } });
-        return () => {
-          parent.setOptions({ tabBarStyle: undefined });
-        };
-      }
-    }, [navigation]);
+
 
     if (loading) {
         return (
@@ -68,19 +64,66 @@ export const GroupDebtDetailScreen = () => {
     const isPositive = parseFloat(balanceSummary?.net_balance || "0") >= 0;
     const absNetBalance = Math.abs(parseFloat(balanceSummary?.net_balance || "0"));
 
+    const handleMarkPaid = async (item: DebtItem) => {
+        try {
+            setLoading(true);
+            const settlement = await createSettlementApi(groupId, {
+                to_user_id: item.to_user_id, // Pay to the creditor
+                amount: parseFloat(item.amount),
+                currency: item.currency,
+                method: 'cash',
+                note: t.debt_detail.mark_paid
+            });
+
+            // 2. Auto Confirm (Attempt to confirm from both sides as requested)
+            if (settlement?.id) {
+                console.log("🔥 Auto-Confirming Settlement:", settlement.id);
+                try {
+                     // First call
+                    await confirmSettlementApi(settlement.id, { action: 'confirm' });
+                    // Second call
+                    await confirmSettlementApi(settlement.id, { action: 'confirm' });
+                    console.log("✅ Double Confirm executed");
+                } catch (cErr) {
+                    console.error("❌ Auto-Confirm Failed:", cErr);
+                }
+            }
+            Toast.show({
+                type: 'success',
+                text1: t.debt_detail.mark_paid_success, // Ensure translation key exists or use hardcode for now
+                text2: `${t.debt_detail.you} -> ${item.to_user_name}: ${parseFloat(item.amount).toLocaleString('vi-VN')}`
+            });
+            // Reload data
+            const [balanceRes, debtsRes] = await Promise.all([
+                getMyGroupBalanceApi(groupId),
+                getGroupDebtsApi(groupId)
+            ]);
+            setBalanceSummary(balanceRes);
+            setAllDebts(debtsRes.debts);
+        } catch (error: any) {
+            Toast.show({
+                type: 'error',
+                text1: "Lỗi thanh toán",
+                text2: error?.response?.data?.message || "Vui lòng thử lại"
+            });
+        } finally {
+            setLoading(false);
+        }
+    };
+
     const renderDebtItem = (item: DebtItem, isMine: boolean) => {
+        // Logically: "From" owes "To".
+        // If I am "From", I owe.
         const isIOwe = item.from_user_id === user?.id;
-        // If I owe, amount is negative contextually, but here we just show who owes whom.
-        
-        // Display logic
+
         const fromName = item.from_user_id === user?.id ? t.debt_detail.you : item.from_user_name;
         const toName = item.to_user_id === user?.id ? t.debt_detail.you : item.to_user_name;
         
         return (
             <View key={`${item.from_user_id}-${item.to_user_id}-${item.amount}`} className="bg-white dark:bg-slate-800 p-4 rounded-xl mb-3 border border-slate-200 dark:border-slate-700 shadow-sm">
-                 <View className="flex-row justify-between items-start mb-2">
-                    <Text className="text-slate-800 dark:text-white text-base">
-                        <Text className="font-bold">{fromName}</Text> {t.debt_detail.owes} <Text className="font-bold">{toName}</Text>
+                 <View className="flex-row items-center mb-2">
+                    <Text className="text-slate-800 dark:text-white text-lg font-medium">
+                        <Text className="font-bold">{fromName}</Text> <Text className="font-extrabold mx-1">{t.debt_detail.owes}</Text> <Text className="font-bold">{toName}</Text>
                     </Text>
                  </View>
                  
@@ -88,13 +131,14 @@ export const GroupDebtDetailScreen = () => {
                     {parseFloat(item.amount).toLocaleString('vi-VN')} {item.currency === 'VND' ? 'đ' : item.currency}
                  </Text>
 
-                 {isMine && (
-                     <View className="flex-row gap-3 mt-1">
-                        <TouchableOpacity className="flex-1 py-2.5 rounded-lg border border-slate-300 dark:border-slate-600 items-center">
-                            <Text className="text-slate-600 dark:text-slate-300 font-medium">{t.debt_detail.remind}</Text>
-                        </TouchableOpacity>
-                         <TouchableOpacity className="flex-1 py-2.5 rounded-lg bg-blue-600 items-center">
-                            <Text className="text-white font-bold">{t.debt_detail.mark_paid}</Text>
+                 {/* Only show Mark Paid if I am the Debtor (I owe money) */}
+                 {isMine && isIOwe && (
+                     <View className="mt-1">
+                         <TouchableOpacity 
+                            onPress={() => handleMarkPaid(item)}
+                            className="w-full py-3 rounded-xl bg-blue-600 items-center active:bg-blue-700"
+                         >
+                            <Text className="text-white font-bold text-base">{t.debt_detail.mark_paid}</Text>
                         </TouchableOpacity>
                      </View>
                  )}

@@ -1,12 +1,14 @@
 import React, { useState } from "react";
-import { View, StyleSheet, ImageBackground } from "react-native";
+import { View, Text, TouchableOpacity, KeyboardAvoidingView, ScrollView} from "react-native";
 import AppButton from "@/components/atoms/Button/AppButton";
-import AppText from "@/components/atoms/Text/AppText";
 import { Input } from "../atoms/Input/Input";
-import BrandHeader from "../molecules/BrandHeader";
-import SocialLoginButtons from "../molecules/SocialLoginButtons";
+import { Ionicons } from "@expo/vector-icons";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useLanguageStore } from "@/services/store/language.store";
+import { useColorScheme } from "nativewind";
 
 type Props = {
+  onBack: () => void;
   email: string;
   fullName: string;
   loading: boolean;
@@ -14,10 +16,12 @@ type Props = {
   setFullName: (v: string) => void;
   onSubmit: () => void;
   onGuest: () => Promise<void> | void;
-
 };
 
 export function MagicLoginTemplate(props: Props) {
+  const t = useLanguageStore((s) => s.t);
+  const { colorScheme } = useColorScheme();
+  const isDark = colorScheme === "dark";
 
   const [guestLoading, setGuestLoading] = useState(false);
 
@@ -33,77 +37,87 @@ export function MagicLoginTemplate(props: Props) {
   };
 
   return (
-    <>
-      <View style={styles.overlay} />
+    <SafeAreaView className="flex-1 bg-white dark:bg-slate-900">
+      <KeyboardAvoidingView
+        behavior="padding"
+        className="flex-1"
+      >
+        <View className="absolute inset-0 bg-white/50 dark:bg-slate-900/50" />
 
-      <View style={styles.container}>
-
-        <BrandHeader />
-        <View style={styles.header}>
-          <AppText size="xl" weight="bold" align="center">Đăng nhập không mật khẩu</AppText>
-          <AppText align="center" color="secondary">Nhập email để nhận link đăng nhập</AppText>
+        <View className="px-4 py-2">
+          <TouchableOpacity
+            onPress={props.onBack}
+            className="flex-row items-center"
+          >
+            <Ionicons name="chevron-back" size={24} color="#3b82f6" />
+            <Text className="text-blue-500 text-lg ml-1">{t.navigation.back}</Text>
+          </TouchableOpacity>
         </View>
 
-        <View style={styles.form}>
-          <Input
-            iconName="account-outline"
-            value={props.fullName}
-            onChangeText={props.setFullName}
-            placeholder="Nhập tên hiển thị"
-            autoCapitalize="words"
-          />
+        <ScrollView
+          contentContainerStyle={{
+            flexGrow: 1, justifyContent: 'center',
+            padding: 12, paddingBottom: 150
+          }}
+          keyboardShouldPersistTaps="handled"
+        >
+          <View>
+            
+            <View className="mb-8">
+               <Text className="text-center text-8xl text-black dark:text-white 
+              font-bold mb-2">FairBro</Text>
+              <Text className="text-center text-ml text-black dark:text-white 
+              font-bold mb-2">{t.none.describtion}</Text>
+            </View>
 
-          <Input
-            iconName="email-outline"
-            value={props.email}
-            onChangeText={props.setEmail}
-            placeholder="name@example.com"
-            keyboardType="email-address"
-            autoCapitalize="none"
-            autoCorrect={false}
-          />
+            <View>
+              <Input
+                iconName="account-outline"
+                value={props.fullName}
+                onChangeText={props.setFullName}
+                placeholder="Nhập tên hiển thị"
+                autoCapitalize="words"
+              />
 
-          <AppButton
-            title="Gửi Link Đăng Nhập"
-            onPress={props.onSubmit}
-            disabled={props.loading}
-          />
+              <Input
+                iconName="email-outline"
+                value={props.email}
+                onChangeText={props.setEmail}
+                placeholder="name@example.com"
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoCorrect={false}
+              />
+            </View>
 
-          <AppText align="center" color="secondary">
-            Hoặc
-          </AppText>
+            <View className="mt-8 mb-5 gap-4">
+              <AppButton
+                title="Gửi Link Đăng Nhập"
+                onPress={props.onSubmit}
+                disabled={props.loading}
+              />
 
-          <AppButton
-            title="Tiếp tục với tư cách khách"
-            variant="ghost"
-            onPress={onGuestPress}
-            disabled={guestLoading}
-          />
+              <AppButton
+                title="Tiếp tục với tư cách khách"
+                variant="ghost"
+                onPress={onGuestPress}
+                disabled={guestLoading}
+              />
+            </View>
 
-          
-          
+
+            <TouchableOpacity
+              className="bg-white dark:bg-slate-800 flex-row items-center w-full p-6 rounded-3xl mb-3 border border-gray-100 dark:border-slate-700 
+                      active:bg-gray-50 dark:active:bg-slate-700"
+            >
+              <Ionicons name="logo-google" size={24} color={isDark ? "#D1D5DB" : "#1F2937"} />
+              <Text className="text-slate-700 dark:text-gray-200 font-bold text-xl ml-4 flex-1 text-center mr-6">{t.settings.sign_in_google}</Text>
+            </TouchableOpacity>
+
+
         </View>
-      </View>
-    </>
+      </ScrollView>
+    </KeyboardAvoidingView>
+    </SafeAreaView >
   );
 }
-
-const styles = StyleSheet.create({
-
-  container: {
-    flex: 1,
-    padding: 12,
-    justifyContent: 'center',
-  },
-  overlay: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(255, 255, 255, 0.5)',
-  },
-  header: {
-    marginBottom: 32,
-    gap: 8,
-  },
-  form: {
-    gap: 16,
-  },
-});
