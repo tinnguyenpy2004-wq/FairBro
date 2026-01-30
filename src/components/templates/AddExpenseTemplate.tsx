@@ -458,7 +458,7 @@ export function AddExpenseTemplate({
                             {/* EQUAL MODE */}
                             {splitType === 'equal' && (
                                 <Text style={{ color: isSelected ? textColor : subTextColor }}>
-                                    {isSelected ? `${share.toLocaleString()} ${currency === "VND" ? "₫" : currency}` : "-"}
+                                    {isSelected ? `${Math.round(share).toLocaleString("vi-VN").replace(/,/g, '.')} ${currency === "VND" ? "₫" : currency}` : "-"}
                                 </Text>
                             )}
 
@@ -467,7 +467,7 @@ export function AddExpenseTemplate({
                                 <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                                     <View style={{ marginRight: 12, alignItems: 'flex-end' }}>
                                             <Text style={{ fontSize: 16, fontWeight: 'bold', color: textColor }}>{splitData.value}x</Text>
-                                            <Text style={{ fontSize: 10, color: subTextColor }}>{share.toLocaleString()} {currency === "VND" ? "₫" : currency}</Text>
+                                            <Text style={{ fontSize: 10, color: subTextColor }}>{Math.round(share).toLocaleString("vi-VN").replace(/,/g, '.')} {currency === "VND" ? "₫" : currency}</Text>
                                     </View>
                                     <View style={{ flexDirection: 'row', backgroundColor: color.input, borderRadius: 8, alignItems: 'center' }}>
                                         <TouchableOpacity onPress={() => stepPart(member.user.id, -1)} style={{ padding: 8 }}>

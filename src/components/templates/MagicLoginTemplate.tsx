@@ -1,11 +1,12 @@
 import React, { useState } from "react";
-import { View, Text, TouchableOpacity, KeyboardAvoidingView, ScrollView} from "react-native";
+import { View, Text, TouchableOpacity, KeyboardAvoidingView, ScrollView, Platform } from "react-native";
 import AppButton from "@/components/atoms/Button/AppButton";
 import { Input } from "../atoms/Input/Input";
 import { Ionicons } from "@expo/vector-icons";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLanguageStore } from "@/services/store/language.store";
 import { useColorScheme } from "nativewind";
+import { GoogleIcon } from "@/components/atoms/Icons/GoogleIcon";
 
 type Props = {
   onBack: () => void;
@@ -37,87 +38,107 @@ export function MagicLoginTemplate(props: Props) {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-white dark:bg-slate-900">
+    <SafeAreaView className="flex-1 bg-slate-50 dark:bg-slate-900">
       <KeyboardAvoidingView
-        behavior="padding"
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
         className="flex-1"
       >
-        <View className="absolute inset-0 bg-white/50 dark:bg-slate-900/50" />
+        {/* Background Overlay - Optimized */}
+        <View className="absolute inset-0 bg-white/50 dark:bg-slate-900/50 pointer-events-none" />
 
+        {/* Back Button */}
         <View className="px-4 py-2">
           <TouchableOpacity
             onPress={props.onBack}
-            className="flex-row items-center"
+            className="flex-row items-center py-2"
           >
             <Ionicons name="chevron-back" size={24} color="#3b82f6" />
-            <Text className="text-blue-500 text-lg ml-1">{t.navigation.back}</Text>
+            <Text className="text-blue-500 text-lg ml-1 font-medium">{t.navigation.back}</Text>
           </TouchableOpacity>
         </View>
 
         <ScrollView
           contentContainerStyle={{
-            flexGrow: 1, justifyContent: 'center',
-            padding: 12, paddingBottom: 150
+            flexGrow: 1,
+            justifyContent: 'center',
+            paddingHorizontal: 24,
+            paddingBottom: 40
           }}
           keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
         >
-          <View>
+          <View className="w-full max-w-md self-center">
             
-            <View className="mb-8">
-               <Text className="text-center text-8xl text-black dark:text-white 
-              font-bold mb-2">FairBro</Text>
-              <Text className="text-center text-ml text-black dark:text-white 
-              font-bold mb-2">{t.none.describtion}</Text>
+            {/* Header */}
+            <View className="mb-10">
+               <Text className="text-center text-5xl text-slate-900 dark:text-white font-bold mb-4">
+                 {t?.auth?.app_name || "FairBro"}
+               </Text>
+               <Text className="text-center text-base text-slate-600 dark:text-slate-400 font-medium leading-6">
+                 {t?.auth?.magic_login_desc || t.none.describtion}
+               </Text>
             </View>
 
-            <View>
+            {/* Inputs */}
+            <View className="gap-6 mb-8">
               <Input
                 iconName="account-outline"
                 value={props.fullName}
                 onChangeText={props.setFullName}
-                placeholder="Nhập tên hiển thị"
+                placeholder={t?.auth?.display_name_placeholder || "Nhập tên hiển thị"}
                 autoCapitalize="words"
+                containerStyle="bg-white dark:bg-slate-800 border-gray-200 dark:border-slate-700 shadow-sm"
               />
 
               <Input
                 iconName="email-outline"
                 value={props.email}
                 onChangeText={props.setEmail}
-                placeholder="name@example.com"
+                placeholder={t?.auth?.email_placeholder || "name@example.com"}
                 keyboardType="email-address"
                 autoCapitalize="none"
                 autoCorrect={false}
+                containerStyle="bg-white dark:bg-slate-800 border-gray-200 dark:border-slate-700 shadow-sm"
               />
             </View>
 
-            <View className="mt-8 mb-5 gap-4">
+            {/* Actions */}
+            <View className="gap-4">
               <AppButton
-                title="Gửi Link Đăng Nhập"
+                title={t?.auth?.send_link || "Gửi Link Đăng Nhập"}
                 onPress={props.onSubmit}
                 disabled={props.loading}
+                className="shadow-lg shadow-blue-500/30"
               />
 
               <AppButton
-                title="Tiếp tục với tư cách khách"
+                title={t?.auth?.continue_guest || "Tiếp tục với tư cách khách"}
                 variant="ghost"
                 onPress={onGuestPress}
                 disabled={guestLoading}
+                textClassName="text-slate-600 dark:text-slate-400 text-sm font-semibold"
               />
             </View>
 
+            {/* Divider */}
+            <View className="h-[1px] bg-gray-200 dark:bg-slate-700 my-8 w-full" />
 
+            {/* Google Sign In */}
             <TouchableOpacity
-              className="bg-white dark:bg-slate-800 flex-row items-center w-full p-6 rounded-3xl mb-3 border border-gray-100 dark:border-slate-700 
-                      active:bg-gray-50 dark:active:bg-slate-700"
+              onPress={() => { /* Handle Google Sign In logic if exposed or passed */ }}
+              className="bg-white dark:bg-slate-800 flex-row items-center w-full p-4 rounded-2xl border border-gray-200 dark:border-slate-700 shadow-sm active:bg-gray-50 dark:active:bg-slate-700"
             >
-              <Ionicons name="logo-google" size={24} color={isDark ? "#D1D5DB" : "#1F2937"} />
-              <Text className="text-slate-700 dark:text-gray-200 font-bold text-xl ml-4 flex-1 text-center mr-6">{t.settings.sign_in_google}</Text>
+              <View className="mr-3">
+                 <GoogleIcon width={24} height={24} />
+              </View>
+              <Text className="text-slate-700 dark:text-white font-bold text-lg flex-1 text-center pr-6">
+                {t?.auth?.sign_in_google || "Đăng nhập bằng Google"}
+              </Text>
             </TouchableOpacity>
 
-
-        </View>
-      </ScrollView>
-    </KeyboardAvoidingView>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView >
   );
 }

@@ -3,6 +3,7 @@ import { View, Text, Switch, TouchableOpacity, Image, Modal, TouchableWithoutFee
 import { Ionicons } from "@expo/vector-icons";
 import { ColorSchemeName } from "react-native";
 import { Language } from "@/i18n/translations";
+import { GoogleIcon } from "@/components/atoms/Icons/GoogleIcon";
 
 type Props = {
   name?: string;
@@ -70,12 +71,16 @@ export default function SettingsTemplate(props: Props) {
 
             {/* Google Button */}
             <TouchableOpacity
-             className="bg-white flex-row items-center w-full p-6 rounded-3xl mb-3 border border-gray-100 dark:border-slate-700 
+              className="bg-white dark:bg-slate-800 flex-row items-center w-full p-6 rounded-3xl mb-3 border border-gray-100 dark:border-slate-700 
           active:bg-gray-50 dark:active:bg-slate-700"
               onPress={props.onSignInGoogle}
             >
-              <Ionicons name="logo-google"  size={24} color={"#3B82F6" } />
-              <Text className="text-[#3B82F6] font-bold text-xl ml-4 flex-1 text-center mr-6">{t.settings.sign_in_google}</Text>
+              <View className="mr-4">
+                 <GoogleIcon width={24} height={24} />
+              </View>
+              <Text className="text-slate-700 dark:text-white font-bold text-xl flex-1 text-center mr-10">
+                  {t.settings.sign_in_google}
+              </Text>
             </TouchableOpacity>
 
           </View>
@@ -126,7 +131,7 @@ export default function SettingsTemplate(props: Props) {
           </View>
           <Switch
             value={isDark}
-            onValueChange={props.onToggleTheme}
+            onValueChange={() => props.onToggleTheme()}
             trackColor={{ false: '#E2E8F0', true: '#3B82F6' }}
             thumbColor={'#FFFFFF'}
           />

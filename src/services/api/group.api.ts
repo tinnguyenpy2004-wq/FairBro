@@ -138,6 +138,7 @@ export const leaveGroupApi = async (groupId: string) => {
   return res.data;
 };
 
+// ... existing code ...
 export const claimTempMemberApi = (
   groupId: string,
   tempUserId: string,
@@ -150,4 +151,31 @@ export const claimTempMemberApi = (
       ...(fullName && { full_name: fullName }),
     }
   );
+};
+
+export const deleteTempMemberApi = async (groupId: string, memberId: string) => {
+    const res = await apiClient.delete(`/api/v1/groups/${groupId}/temp-members/${memberId}`);
+    return res.data;
+};
+
+export const updateTempMemberApi = async (
+  groupId: string,
+  memberId: string,
+  fullName: string,
+) => {
+  const res = await apiClient.put(
+    `/api/v1/groups/${groupId}/temp-members/${memberId}`,
+    {
+      full_name: fullName,
+    },
+  );
+  return res.data;
+};
+
+
+export const addTempMemberApi = async (groupId: string, fullName: string) => {
+  const { data } = await apiClient.post(`/api/v1/groups/${groupId}/temp-members`, {
+    full_name: fullName,
+  });
+  return data;
 };

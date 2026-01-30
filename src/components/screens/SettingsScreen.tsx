@@ -66,6 +66,8 @@ export default function SettingsScreen() {
   const t = useLanguageStore((s) => s.t);
   const deleteAccount = useUserStore((s) => s.deleteAccount);
 
+  const loginAsGuest = useAuthStore((s) => s.loginAsGuest);
+
   const handleDeleteAccount = () => {
     Alert.alert(
       t.settings.delete_confirmation_title,
@@ -78,8 +80,9 @@ export default function SettingsScreen() {
           onPress: async () => {
             try {
               await deleteAccount();
-              logout(); // Ensure auth state is cleared
-              navigation.getParent()?.navigate("Auth");
+              await logout();
+              await loginAsGuest(); // Auto-login as guest
+              // AppNavigator will handle the transition to MainStack based on the new token
             } catch (error) {
               Alert.alert("Error", "Failed to delete account");
             }
@@ -92,6 +95,16 @@ export default function SettingsScreen() {
   const loginWithGoogle = () =>
     Toast.show({ type: "info", text1: "Coming soon!" });
 
+  const handleLogout = async () => {
+      await logout();
+      await loginAsGuest(); // Auto-login as guest -> Goes to "My Groups"
+      
+      // Force reset navigation to Main stack (Home) to refresh all screens and remove Settings from back stack
+      navigation.reset({
+        index: 0,
+        routes: [{ name: 'Main' }],
+      });
+  };
 
   return (
     <>
@@ -101,10 +114,7 @@ export default function SettingsScreen() {
         onSignInEmail={() => navigation.getParent()?.navigate("Auth")}
         onToggleNotifications={(v) => setNotifications(v)}
         notificationsEnabled={notifications}
-        onLogout={() => {
-          logout();
-          navigation.getParent()?.navigate("Auth");
-        }}
+        onLogout={handleLogout}
         colorScheme={colorScheme}
         onToggleTheme={toggleColorScheme}
         language={language}

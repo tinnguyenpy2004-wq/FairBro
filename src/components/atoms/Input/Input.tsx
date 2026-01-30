@@ -1,49 +1,32 @@
-import { View, TextInput, TextInputProps, StyleSheet } from 'react-native';
+import { View, TextInput, TextInputProps } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 interface Props extends TextInputProps {
   iconName?: string;
+  containerStyle?: string; // Tailwind classes string
 }
 
-export function Input({ iconName, style, inputStyle, ...props }: Props & { inputStyle?: any }) {
+export function Input({ iconName, style, containerStyle, ...props }: Props) {
   return (
-    <View style={[styles.container, style]}>
+    <View 
+      className={`flex-row items-center bg-[#F2F2F2] dark:bg-slate-800 rounded-2xl px-4 py-3 h-14 ${containerStyle}`} 
+      style={style as any}
+    >
       {iconName && (
         <MaterialCommunityIcons
           name={iconName as any}
-          size={30}
-          color="gray"
-          style={styles.icon}
+          size={24}
+          color="#9CA3AF"
+          style={{ marginRight: 12 }}
         />
       )}
       <TextInput
         {...props}
-        placeholderTextColor="#64748b"
-        style={[
-          styles.input,
-          { color: (style as any)?.color || '#000' }, // ✅ lấy color truyền từ ngoài
-          inputStyle
-        ]}
+        placeholderTextColor="#9CA3AF"
+        style={[{ minHeight: 48 }, props.style]} // Ensure minimum height and pass props.style
+        className="flex-1 text-base text-slate-900 dark:text-white"
+        textAlignVertical="center" 
       />
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#F2F2F2',
-    borderRadius: 14,
-    paddingHorizontal: 12,
-    marginBottom: 12,
-    height: 48,
-  },
-  icon: {
-    marginRight: 10,
-  },
-  input: {
-    flex: 1,
-    fontSize: 16,
-  },
-});

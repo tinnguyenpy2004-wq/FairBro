@@ -23,7 +23,7 @@ export const DebtDetailTemplate: React.FC<DebtDetailTemplateProps> = ({
         {/* Header Summary Card */}
         <View style={styles.summaryCard}>
           <Text style={styles.summaryLabel}>TỔNG SỐ TIỀN NHẬN LẠI</Text>
-          <Text style={styles.summaryAmount}>{currency(totalAmount)}</Text>
+          <Text style={styles.summaryAmount}>{currency(Math.round(totalAmount))}</Text>
         </View>
 
         {/* List of Debts */}
