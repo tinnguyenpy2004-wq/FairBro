@@ -34,7 +34,8 @@ export function GroupBalanceScreen({ route }: any) {
 
   const totalBalance = summary?.total_balance || 0;
   const isPositive = totalBalance >= 0;
-  const absAmount = Math.abs(totalBalance).toLocaleString("vi-VN");
+  // Fix: Round to integer and format manually to ensure dot separator and no decimals
+  const absAmount = Math.round(Math.abs(totalBalance)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 
   // Logic for Info Box - Still personal context
   let infoText = "";
@@ -101,7 +102,7 @@ export function GroupBalanceScreen({ route }: any) {
         {memberBalances.map((item, index) => {
           const balance = item.amount;
           const isReceiving = balance >= 0;
-          const amountStr = Math.abs(balance).toLocaleString("vi-VN");
+          const amountStr = Math.round(Math.abs(balance)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
           const isMe = item.user.id === user?.id;
 
             return (

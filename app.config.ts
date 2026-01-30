@@ -8,7 +8,7 @@ export default {
     orientation: "portrait",
     icon: "./assets/icon.png",
     scheme: "namapp",
-    userInterfaceStyle: "light",
+    userInterfaceStyle: "automatic", // Allow Dark Mode support
 
     splash: {
       image: "./assets/splash-icon.png",

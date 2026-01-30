@@ -27,6 +27,7 @@ apiClient.interceptors.request.use(
       url: config.url,
       method: config.method,
       hasToken: !!token,
+      tokenPrefix: token ? token.substring(0, 10) + "..." : "NONE", // Debug Token
       isFormData: config.data instanceof FormData,
     });
 
@@ -60,12 +61,18 @@ apiClient.interceptors.response.use(
       }
     }
 
-    console.error("❌ API ERROR:", {
-      url: error?.config?.url,
-      status: error?.response?.status,
-      data: error?.response?.data,
-      message: error.message,
-    });
+    const status = error?.response?.status;
+
+    if (status === 401) {
+       console.log("ℹ️ API 401 Unauthorized (Silent):", error?.config?.url);
+    } else {
+       console.error("❌ API ERROR:", {
+         url: error?.config?.url,
+         status: status,
+         data: error?.response?.data,
+         message: error.message,
+       });
+    }
 
     return Promise.reject(error);
   },

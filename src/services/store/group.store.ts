@@ -22,4 +22,6 @@ export const useGroupStore = create<GroupStore>((set) => ({
     const groups = await getGroupsApi();
     set({ groups });
   },
+
+  clearGroups: () => set({ groups: [] }),
 }));

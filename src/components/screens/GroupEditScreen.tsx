@@ -16,9 +16,9 @@ import {
 } from "@/services/api/group.api";
 import { 
   addTempMemberApi, 
-  deleteTempMember, 
+  deleteTempMemberApi, 
   updateTempMemberApi 
-} from "@/services/api/user.api";
+} from "@/services/api/group.api";
 
 export default function GroupEditScreen() {
   const navigation = useNavigation<any>();
@@ -85,7 +85,7 @@ export default function GroupEditScreen() {
   const confirmDeleteMember = async () => {
       if (!memberToDelete) return;
       try {
-          await deleteTempMember(groupId, memberToDelete);
+          await deleteTempMemberApi(groupId, memberToDelete);
           fetchData(); // Reload
           Toast.show({ type: "success", text1: "Đã xóa thành viên" });
       } catch (err) {
