@@ -265,11 +265,10 @@ export default function TransactionDetailScreen() {
 const styles = StyleSheet.create({
   center: { flex: 1, justifyContent: "center", alignItems: "center" },
   sectionTitle: {
-    fontSize: 14,
-    fontWeight: '600',
+    fontSize: 16,
+    fontWeight: '700',
     marginBottom: 8,
     marginTop: 16,
-    textTransform: 'uppercase'
   },
   card: {
     borderRadius: 16,

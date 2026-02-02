@@ -16,7 +16,7 @@ import {
   useFocusEffect,
 } from "@react-navigation/native";
 import { GroupDetailTemplate } from "../templates/GroupDetailTemplate";
-import { GroupDetail_SettingScreen } from "./GroupDetail_SettingScreen";
+
 import { AddExpenseTemplate } from "../templates/AddExpenseTemplate";
 import {
   getGroupDetailApi,
