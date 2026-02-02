@@ -148,6 +148,15 @@ export const translations = {
     none: {
       describtion: "Nhập email để nhận link đăng nhập",
     },
+    auth: {
+      app_name: "FairBro",
+      magic_login_desc: "Nhập email để nhận link đăng nhập",
+      display_name_placeholder: "Nhập tên hiển thị",
+      email_placeholder: "name@example.com",
+      send_link: "Gửi Link Đăng Nhập",
+      continue_guest: "Tiếp tục với tư cách khách",
+      sign_in_google: "Đăng nhập bằng Google",
+    },
 
   },
   en: {
@@ -299,6 +308,15 @@ export const translations = {
     },
     none: {
       describtion: "Enter your email to receive a login link",
+    },
+    auth: {
+      app_name: "FairBro",
+      magic_login_desc: "Enter your email to receive a login link",
+      display_name_placeholder: "Enter display name",
+      email_placeholder: "name@example.com",
+      send_link: "Send Login Link",
+      continue_guest: "Continue as Guest",
+      sign_in_google: "Sign in with Google",
     },
 
   }

@@ -1,30 +1,32 @@
 import "./src/main.css";
+import React from "react";
 import { StatusBar } from "expo-status-bar";
-import React, { useEffect } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import Toast from "react-native-toast-message";
+
 import * as Notifications from "expo-notifications";
+import * as SplashScreen from "expo-splash-screen";
 
 import { toastConfig } from "@/config/toast";
 import AuthGate from "@/navigation/AuthGate";
-import { setupNotificationChannels } from "@/utils/notification";
 
-// ✅ BẮT BUỘC: cho phép hiện notification khi foreground
+// Cho phép hiển thị notification khi app đang foreground
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
     shouldShowAlert: true,
-    shouldShowBanner: true, // 👈 thêm
-    shouldShowList: true,   // 👈 thêm
+    shouldShowBanner: true,
+    shouldShowList: true,
     shouldPlaySound: true,
     shouldSetBadge: false,
   }),
-})
+});
+
+// Giữ splash screen cho tới khi AuthGate quyết định xong auth
+SplashScreen.preventAutoHideAsync().catch(() => {
+  /* ignore */
+});
 
 export default function App() {
-  useEffect(() => {
-    setupNotificationChannels(); // 👈 tạo channel Android 1 lần
-  }, []);
-
   return (
     <SafeAreaProvider>
       <StatusBar style="auto" />

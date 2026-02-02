@@ -5,6 +5,9 @@ import { getMeApi } from "@/services/api/user.api";
 import { TokenManager } from "@/services/api/token.manager";
 import { AuthState } from "@/domain/models/AuthState";
 import { getDeviceId } from "@/utils/device";
+import { useGroupStore } from "./group.store";
+import { useUserStore } from "./user.store";
+
 export const useAuthStore = create<AuthState>((set, get) => ({
   user: undefined,
   token: undefined,
@@ -105,9 +108,28 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   logout: async () => {
-    await AsyncStorage.removeItem("token");
+    // 1. Fire API call but don't await indefinitely (Best effort)
+    try {
+       await authApi.logout();
+    } catch (error) {
+       console.log("ℹ️ [AuthStore] Logout API warning:", error);
+    }
+    
+    // 2. Always cleanup local state
+    try {
+        await AsyncStorage.removeItem("token");
+    } catch(e) {
+        console.error("Failed to remove token", e);
+    }
+    
+    // 3. Clear memory state & Reset other stores
     TokenManager.setToken(null);
-    set({ user: undefined, token: undefined });
+    
+    // Clear Group Store data to prevent stale data
+    useGroupStore.getState().clearGroups();
+    useUserStore.getState().clearUser();
+
+    set({ user: undefined, token: undefined, isLoading: false }); 
   },
 
   restoreSession: async () => {
@@ -123,12 +145,20 @@ export const useAuthStore = create<AuthState>((set, get) => ({
           const user = await getMeApi();
           console.log("🔥 [AuthStore] Restore User:", JSON.stringify(user, null, 2)); // DEBUG
           set({ user });
-        } catch (err) {
-          console.error("Failed to fetch user profile", err);
+        } catch (err: any) {
+          // console.error("Failed to fetch user profile", err); // Muted to avoid RedBox
+          // NEW: If token is invalid (401), we must clear it so the app can fallback to Guest Login
+          if (err?.response?.status === 401 || err?.status === 401) {
+             console.log("ℹ️ [AuthStore] Token expired (401). Switch to Guest...");
+             await get().logout(); 
+             await get().loginAsGuest();
+          } else {
+             console.warn("[AuthStore] Restore session failed:", err);
+          }
         }
       }
     } catch (e) {
-      console.error("Failed to restore session", e);
+      console.log("Failed to restore session (storage empty)", e);
     }
   },
 }));

@@ -7,6 +7,8 @@ type Props = {
   onPress: () => void;
   disabled?: boolean;
   variant?: ButtonVariant;
+  className?: string;
+  textClassName?: string;
 };
 
 export default function AppButton({
@@ -14,29 +16,38 @@ export default function AppButton({
   onPress,
   disabled,
   variant = "primary",
+  className = "",
+  textClassName = "",
 }: Props) {
   const isPrimary = variant === "primary";
+  const isOutline = variant === "outline";
+
+  // Base styles
+  const containerBase = "py-4 rounded-3xl items-center justify-center";
+  let variantStyle = "";
+  let textVariantStyle = "";
+
+  if (isPrimary) {
+    variantStyle = "bg-[#3B82F6]"; // Blue-500
+    textVariantStyle = "text-white";
+  } else if (isOutline) {
+    variantStyle = "bg-transparent border border-[#3B82F6]";
+    textVariantStyle = "text-[#3B82F6]";
+  } else {
+    // Ghost
+    variantStyle = "bg-transparent";
+    textVariantStyle = "text-[#3B82F6]";
+  }
 
   return (
     <TouchableOpacity
       onPress={onPress}
       disabled={disabled}
-      style={{
-        backgroundColor: isPrimary ? "#2b7bd3" : "transparent",
-        paddingVertical: 24,
-        borderRadius: 22,
-        alignItems: "center",
-        opacity: disabled ? 0.6 : 1,
-        borderWidth: variant === "outline" ? 1 : 0,
-        borderColor: "#2b7bd3",
-      }}
+      activeOpacity={0.7}
+      className={`${containerBase} ${variantStyle} ${disabled ? "opacity-60" : ""} ${className}`}
     >
       <Text
-        style={{
-          color: isPrimary ? "#fff" : "#2b7bd3",
-          fontWeight: "700",
-          fontSize: 16,
-        }}
+        className={`font-bold text-lg ${textVariantStyle} ${textClassName}`}
       >
         {title}
       </Text>

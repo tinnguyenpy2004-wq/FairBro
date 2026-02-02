@@ -14,7 +14,7 @@ import {
 import { useAuthStore } from "@/services/store/auth.store";
 import * as Clipboard from "expo-clipboard";
 import { useNavigation, useRoute } from "@react-navigation/native";
-import { addTempMemberApi, deleteTempMember, updateTempMemberApi } from "@/services/api/user.api";
+import { addTempMemberApi, deleteTempMemberApi, updateTempMemberApi } from "@/services/api/group.api";
 
 interface Props {
   groupData?: GroupInfo;
@@ -191,7 +191,7 @@ export function GroupDetail_SettingScreen({
           style: "destructive",
           onPress: async () => {
             try {
-              await deleteTempMember(groupId, memberId);
+              await deleteTempMemberApi(groupId, memberId);
               Toast.show({ type: "success", text1: "Đã xóa thành viên" });
               onRefresh?.(); // Gọi lại để load lại danh sách mới
             } catch (err: any) {

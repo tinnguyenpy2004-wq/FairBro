@@ -10,6 +10,10 @@ export const authApi = {
   exchangeToken: async (payload: ExchangeTokenPayload): Promise<AuthResponse> => {
     const res = await apiClient.post("/api/v1/auth/exchange-token", payload);
     return res.data;
+  },
+
+  logout: async (): Promise<void> => {
+    await apiClient.post("/api/v1/auth/logout");
   }
 };
 

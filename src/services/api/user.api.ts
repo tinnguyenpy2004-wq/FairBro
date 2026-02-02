@@ -74,7 +74,8 @@ export const updateProfileApi = async (payload: UpdateProfilePayload): Promise<U
 
 export const deleteUserApi = async (userId: string): Promise<void> => {
     const headers = await getAuthHeaders();
-    await axios.delete(`${API_BASE_URL}/api/v1/users/${userId}`, {
+    // Updated endpoint based on Swagger
+    await axios.delete(`${API_BASE_URL}/api/v1/users/me/profile`, {
         headers: {
             "Content-Type": "application/json",
             ...headers,

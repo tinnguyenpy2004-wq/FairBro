@@ -91,7 +91,7 @@ export const GroupDebtDetailScreen = () => {
             Toast.show({
                 type: 'success',
                 text1: t.debt_detail.mark_paid_success, // Ensure translation key exists or use hardcode for now
-                text2: `${t.debt_detail.you} -> ${item.to_user_name}: ${parseFloat(item.amount).toLocaleString('vi-VN')}`
+                text2: `${t.debt_detail.you} -> ${item.to_user_name}: ${Math.round(parseFloat(item.amount)).toLocaleString('vi-VN').replace(/,/g, '.')}`
             });
             // Reload data
             const [balanceRes, debtsRes] = await Promise.all([
@@ -128,7 +128,7 @@ export const GroupDebtDetailScreen = () => {
                  </View>
                  
                  <Text className="text-emerald-500 dark:text-emerald-400 text-2xl font-bold mb-3">
-                    {parseFloat(item.amount).toLocaleString('vi-VN')} {item.currency === 'VND' ? 'đ' : item.currency}
+                    {Math.round(parseFloat(item.amount)).toLocaleString('vi-VN').replace(/,/g, '.')} {item.currency === 'VND' ? 'đ' : item.currency}
                  </Text>
 
                  {/* Only show Mark Paid if I am the Debtor (I owe money) */}
@@ -162,8 +162,8 @@ export const GroupDebtDetailScreen = () => {
                     <Text className="text-slate-500 dark:text-slate-400 text-sm font-uppercase mb-2">
                         {isPositive ? t.debt_detail.total_receive : t.debt_detail.total_pay}
                     </Text>
-                    <Text className={`text-4xl font-bold ${isPositive ? 'text-emerald-500 dark:text-emerald-400' : 'text-rose-500 dark:text-rose-400'}`}>
-                        {absNetBalance.toLocaleString('vi-VN')} {balanceSummary?.currency === 'VND' ? 'đ' : balanceSummary?.currency}
+     <Text className={`text-4xl font-bold ${isPositive ? 'text-emerald-500 dark:text-emerald-400' : 'text-rose-500 dark:text-rose-400'}`}>
+                        {Math.round(absNetBalance).toLocaleString('vi-VN').replace(/,/g, '.')} {balanceSummary?.currency === 'VND' ? 'đ' : balanceSummary?.currency}
                     </Text>
                  </View>
 
