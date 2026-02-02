@@ -133,6 +133,8 @@ export const translations = {
       error: "Có lỗi xảy ra",
       share: "Chia sẻ",
       edit: "Chỉnh sửa",
+      admin: "Quản trị viên",
+      member: "Thành viên",
     },
     transaction: {
       edit: "Sửa",
@@ -294,6 +296,8 @@ export const translations = {
       error: "An error occurred",
       share: "Share",
       edit: "Edit",
+      admin: "Admin",
+      member: "Member",
     },
     transaction: {
       edit: "Edit",

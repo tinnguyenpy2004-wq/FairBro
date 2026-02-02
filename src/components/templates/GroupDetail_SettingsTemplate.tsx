@@ -122,7 +122,7 @@ export function GroupDetail_SettingsTemplate({
 
       {/* 2. Members Section */}
       <View className="flex-row justify-between items-center mb-3">
-        <Text className="text-slate-500 dark:text-slate-400 font-bold uppercase text-xs">
+        <Text className="text-slate-900 dark:text-white font-bold text-base">
           {t.groups.members} ({members?.length})
         </Text>
         <TouchableOpacity onPress={onToggleAdd}>
@@ -151,7 +151,7 @@ export function GroupDetail_SettingsTemplate({
                 placeholderTextColor="#94a3b8"
               />
               <Text className="text-slate-400 text-xs">
-                {member.role === 'owner' ? 'Admin' : 'Member'}
+                {member.role === 'owner' ? t.common?.admin || "Admin" : t.common?.member || "Member"}
               </Text>
             </View>
 
@@ -186,7 +186,7 @@ export function GroupDetail_SettingsTemplate({
       {/* 3. Invite Section */}
       {canEdit && (
         <View className="bg-white dark:bg-slate-800 rounded-3xl px-4 py-4 mb-6 shadow-sm">
-            <Text className="text-slate-500 dark:text-slate-400 font-bold uppercase text-xs mb-3">
+            <Text className="text-slate-900 dark:text-white font-bold text-base mb-3">
                 {t.group_settings.invite_members}
             </Text>
 
@@ -311,7 +311,7 @@ export function GroupDetail_SettingsTemplate({
             onPress={() => setShowQR(false)}
         >
             <View style={{ backgroundColor: 'white', padding: 24, borderRadius: 16, alignItems: 'center' }}>
-                <Text style={{ fontSize: 18, fontWeight: 'bold', marginBottom: 16, color: 'black' }}>Scan to Join</Text>
+                <Text style={{ fontSize: 18, fontWeight: 'bold', marginBottom: 16, color: 'black' }}>{t.groups.join_desc || "Scan to Join"}</Text>
                 <View style={{ padding: 10, backgroundColor: 'white' }}>
                     <QRCode 
                         value={inviteLink || "error"}

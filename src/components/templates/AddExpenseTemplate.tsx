@@ -300,7 +300,7 @@ export function AddExpenseTemplate({
             placeholder={t.group_detail.expense_content_placeholder}
             value={title}
             onChangeText={setTitle}
-            style={{ backgroundColor: color.input, color: textColor, marginBottom: 20 }}
+            style={{ backgroundColor: color.input, color: textColor, marginBottom: 12 }}
             placeholderTextColor={subTextColor}
         />
 
@@ -558,8 +558,8 @@ const styles = StyleSheet.create({
   amountBox: {
     flexDirection: "row",
     alignItems: "center",
-    marginBottom: 20,
-    marginTop: 20,
+    marginBottom: 12,
+    marginTop: 4,
   },
   currencyLabel: {
     fontSize: 24,

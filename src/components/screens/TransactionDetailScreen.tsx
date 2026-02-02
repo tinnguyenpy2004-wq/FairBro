@@ -17,6 +17,7 @@ import { getTransactionDetailApi, deleteTransactionApi } from "@/services/api/ex
 import Toast from "react-native-toast-message";
 import { Colors } from "@/constants/Colors";
 import { useLanguageStore } from "@/services/store/language.store";
+import { formatCurrency } from "@/utils/formatCurrency";
 
 const { width } = Dimensions.get('window');
 
@@ -100,6 +101,8 @@ export default function TransactionDetailScreen() {
   
   const splits = Array.isArray(detail?.splits) ? detail.splits : [];
 
+
+
   // Find first image for header display
   const headerImage = detail?.attachments?.find((att: any) => att.file_url || att.url);
 
@@ -150,14 +153,14 @@ export default function TransactionDetailScreen() {
         <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40 }}>
             
             {/* ICON & TITLE & IMAGE */}
-            <View style={{ alignItems: 'center', marginBottom: 24 }}>
+            <View style={{ alignItems: 'center', marginBottom: 16 }}>
                 <View style={{ width: 64, height: 64, backgroundColor: isDark ? colors.input : "#E2E8F0", borderRadius: 32, justifyContent: 'center', alignItems: 'center', marginBottom: 12 }}>
                     <AppText style={{ fontSize: 32 }}>{finalIcon}</AppText> 
                 </View>
                 <AppText style={{ fontSize: 24, fontWeight: 'bold', color: isDark ? "#fff" : "#000", marginBottom: 4, textAlign: 'center' }}>
                     {finalTitle}
                 </AppText>
-                <AppText style={{ fontSize: 14, color: isDark ? colors.subText : "#64748B", marginBottom: 16 }}>
+                <AppText style={{ fontSize: 14, color: isDark ? colors.subText : "#64748B", marginBottom: 8 }}>
                     {finalDate}
                 </AppText>
                 
@@ -196,7 +199,7 @@ export default function TransactionDetailScreen() {
                         </AppText>
                     </View>
                     <AppText style={[styles.amount, { color: "#F97316" }]}>
-                        {finalAmount.toLocaleString()} ₫
+                        {formatCurrency(finalAmount)}
                     </AppText>
                 </View>
             </View>
@@ -222,7 +225,7 @@ export default function TransactionDetailScreen() {
                                 </AppText>
                             </View>
                             <AppText style={[styles.amount, { color: isDark ? "#fff" : "#000" }]}>
-                                {parseFloat(split.amount || "0").toLocaleString()} ₫
+                                {formatCurrency(parseFloat(split.amount || "0"))}
                             </AppText>
                         </View>
                     ))
@@ -262,11 +265,10 @@ export default function TransactionDetailScreen() {
 const styles = StyleSheet.create({
   center: { flex: 1, justifyContent: "center", alignItems: "center" },
   sectionTitle: {
-    fontSize: 14,
-    fontWeight: '600',
+    fontSize: 16,
+    fontWeight: '700',
     marginBottom: 8,
-    marginTop: 24,
-    textTransform: 'uppercase'
+    marginTop: 16,
   },
   card: {
     borderRadius: 16,

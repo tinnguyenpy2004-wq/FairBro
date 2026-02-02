@@ -162,7 +162,7 @@ export default function GroupEditScreen() {
       <ScrollView className="flex-1 px-4 py-6" contentContainerStyle={{ paddingBottom: 100 }}>
         {/* Name Input */}
         <View className="mb-6">
-             <Text className="text-slate-500 font-bold text-xs uppercase mb-2">Tên nhóm</Text>
+             <Text className="text-slate-900 dark:text-white font-bold text-base mb-2">Tên nhóm</Text>
              <TextInput 
                 value={newName}
                 onChangeText={setNewName}
@@ -173,7 +173,7 @@ export default function GroupEditScreen() {
 
         {/* Members */}
         <View className="flex-row justify-between items-center mb-2">
-            <Text className="text-slate-500 font-bold text-xs uppercase">Thành viên ({members.length})</Text>
+            <Text className="text-slate-900 dark:text-white font-bold text-base">Thành viên ({members.length})</Text>
             <TouchableOpacity onPress={() => setIsAdding(true)}>
                 <Text className="text-blue-500 font-bold">+ Thêm</Text>
             </TouchableOpacity>
@@ -193,7 +193,7 @@ export default function GroupEditScreen() {
                             className="text-slate-900 dark:text-white font-semibold text-base"
                             onEndEditing={(e) => handleUpdateMemberName(m.user.id, e.nativeEvent.text)}
                         />
-                         <Text className="text-slate-400 text-xs">{m.role === 'owner' ? 'Admin' : 'Member'}</Text>
+                         <Text className="text-slate-400 text-xs">{m.role === 'owner' ? t.common?.admin || "Admin" : t.common?.member || "Member"}</Text>
                     </View>
                     {/* Only show delete if not owner or me (logic simplification) */}
                     {m.user.id !== group?.owner_id && (
