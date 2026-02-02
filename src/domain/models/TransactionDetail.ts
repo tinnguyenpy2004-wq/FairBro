@@ -3,7 +3,6 @@ import { TransactionAttachment } from "./Expense";
 export interface TransactionSplitDetail {
   user_id: string;
   share_amount: number;
-  // Optional expanded fields if API provides names directly in split
   name?: string; 
   avatar_url?: string;
 }
@@ -11,7 +10,7 @@ export interface TransactionSplitDetail {
 export interface TransactionDetail {
   id: string;
   title: string;
-  amount: string;
+  amount: number;
   currency: string;
   date: string; // or transaction_date
   transaction_date?: string;

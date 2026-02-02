@@ -10,7 +10,7 @@ export interface Settlement {
   id: string;
   from_user_id: string;
   to_user_id: string;
-  amount: string;
+  amount: number;
   currency: string;
   method: string;
   note?: string;

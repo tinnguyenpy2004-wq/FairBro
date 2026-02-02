@@ -9,7 +9,7 @@
       icon: "./assets/icon.png",
       scheme: "namapp",
       userInterfaceStyle: "light",
-
+      jsEngine: "hermes",
       splash: {
         image: "./assets/splash-icon.png",
         resizeMode: "contain",
