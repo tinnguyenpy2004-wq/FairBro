@@ -1,5 +1,6 @@
-import { Category } from "@/domain/models/Category";
+// category.api.ts hoặc nơi định nghĩa getCategoriesApi
 import { apiClient } from "./axios.client";
+import { Category } from "@/domain/models/Category";
 
 export const getCategoriesApi = async (params?: { scope?: string; page?: number; limit?: number }): Promise<Category[]> => {
   const res = await apiClient.get("/api/v1/categories", { params });

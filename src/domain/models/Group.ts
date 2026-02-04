@@ -63,6 +63,8 @@ export interface GroupMember {
   };
   role: GroupRole;
   joined_at: string;
+  is_guest: boolean;
+  can_delete: boolean;
 }
 
 export interface GroupDetailResponse {
@@ -77,8 +79,11 @@ export interface ApiGroupMember {
   full_name: string;
   avatar_url?: string | null;
   role: GroupRole;
+  is_guest: boolean;
+  can_delete: boolean;
   joined_at: string;
 }
+
 
 // ================== JOIN / INVITE ==================
 

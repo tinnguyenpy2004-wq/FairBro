@@ -51,16 +51,14 @@ export const getTransactionsApi = async (
   groupId: string,
   page = 1,
   limit = 20
-) => {
+): Promise<Transaction[]> => {
   const res = await apiClient.get(`/api/v1/groups/${groupId}/transactions`, {
     params: { page, limit },
   });
 
-  return {
-    ...res.data,
-    transactions: res.data.transactions.map(mapApiTransaction),
-  };
+  return res.data?.items ?? [];
 };
+
 
 export const getTransactionDetailApi = async (transactionId: string) => {
   const res = await apiClient.get(`/api/v1/transactions/${transactionId}`);
