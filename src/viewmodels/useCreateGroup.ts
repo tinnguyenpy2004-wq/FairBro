@@ -14,7 +14,7 @@ export function useCreateGroupViewModel() {
   const fetchCategories = async () => {
     try {
       const data = await getCategoriesApi({ scope: 'GROUP', page: 1, limit: 100 });
-      setCategories(data);
+      setCategories(Array.isArray(data) ? data : []);
     } catch (error) {
       console.error('Failed to fetch categories', error);
     } finally {

@@ -152,7 +152,7 @@ export function CreateGroupTemplate({
                  <Text style={{color: color.subText}}>Đang tải...</Text>
               ) : (
                 <>
-                  {categories.map((cat) => {
+                  {(categories || []).map((cat) => {
                     const isActive = form.selectedCategoryId === cat.id;
                     const catColor = getCategoryColor(cat.name);
                     
