@@ -42,6 +42,8 @@ export default function CreateGroupScreen() {
       onSubmit={onSubmit}
       onAddMember={vm.addMember}
       onBack={() => navigation.goBack()}
+      categories={vm.categories}
+      loadingCategories={vm.loadingCategories}
     />
   );
 }

@@ -11,7 +11,8 @@ export type GroupRole = 'owner' | 'admin' | 'member';
 export interface CreateGroupPayload {
   name: string;
   description: string;
-  group_type: GroupType;
+  category_id?: string;
+  custom_group_type?: string;
   currency: string;
   temp_members: string[];
 }
