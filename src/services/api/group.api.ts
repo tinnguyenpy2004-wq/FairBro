@@ -122,7 +122,7 @@ export interface GetGroupsResponse {
 
 export const getGroupsApi = async (
   page: number = 1,
-  limit: number = 10,
+  limit: number = 5,
 ): Promise<GetGroupsResponse> => {
   const res = await apiClient.get("/api/v1/groups", {
     params: { page, limit },

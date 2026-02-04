@@ -9,11 +9,19 @@ export function GroupList({
   onEdit,
   onDelete,
   onShare,
+  onEndReached,
+  onRefresh,
+  refreshing = false,
+  ListFooterComponent,
 }: {
   groups: Group[];
   onEdit?: (group: Group) => void;
   onDelete?: (group: Group) => void;
   onShare?: (group: Group) => void;
+  onEndReached?: () => void;
+  onRefresh?: () => void;
+  refreshing?: boolean;
+  ListFooterComponent?: React.ReactElement | null;
 }) {
   const navigation = useNavigation<any>();
   const t = useLanguageStore((s) => s.t);
@@ -36,8 +44,7 @@ export function GroupList({
         />
       )}
       showsVerticalScrollIndicator={false}
-
-      /* 🔥 FIX CHÍ MẠNG */
+      
       style={{ flex: 1 }}
       contentContainerStyle={{
         flexGrow: 1,
