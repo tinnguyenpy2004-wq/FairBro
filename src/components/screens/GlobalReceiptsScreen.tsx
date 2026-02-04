@@ -189,20 +189,40 @@ export default function GlobalReceiptsScreen() {
         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
           <TouchableOpacity
             onPress={() => setSelectedGroupId(null)}
-            className="mr-3 px-4 py-1.5 rounded-full bg-blue-600"
+            className={`mr-3 px-4 py-1.5 rounded-full ${
+              selectedGroupId === null ? "bg-blue-600" : "bg-slate-200"
+            }`}
           >
-            <Text className="text-white">Tất cả</Text>
+            <Text
+              className={`${
+                selectedGroupId === null ? "text-white" : "text-slate-700"
+              }`}
+            >
+              Tất cả
+            </Text>
           </TouchableOpacity>
 
-          {groups.map((g) => (
-            <TouchableOpacity
-              key={g.id}
-              onPress={() => setSelectedGroupId(g.id)}
-              className="mr-3 px-4 py-1.5 rounded-full bg-slate-200"
-            >
-              <Text>{g.name}</Text>
-            </TouchableOpacity>
-          ))}
+          {groups.map((g) => {
+            const isSelected = selectedGroupId === g.id;
+
+            return (
+              <TouchableOpacity
+                key={g.id}
+                onPress={() => setSelectedGroupId(g.id)}
+                className={`mr-3 px-4 py-1.5 rounded-full ${
+                  isSelected ? "bg-blue-600" : "bg-slate-200"
+                }`}
+              >
+                <Text
+                  className={`font-medium ${
+                    isSelected ? "text-white" : "text-slate-700"
+                  }`}
+                >
+                  {g.name}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
         </ScrollView>
       </View>
 
