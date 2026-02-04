@@ -23,6 +23,7 @@ export default {
 
     android: {
       package: "com.fairbro.app",
+      usesCleartextTraffic: true,
       adaptiveIcon: {
         foregroundImage: "./assets/adaptive-icon.png",
         backgroundColor: "#ffffff",
