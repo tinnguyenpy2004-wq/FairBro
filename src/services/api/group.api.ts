@@ -52,23 +52,57 @@ export const getMyGroupBalanceApi = async (
 
 export const getGroupDebtsApi = async (
   groupId: string,
+  page: number = 1,
+  limit: number = 100
 ): Promise<GroupDebtsResponse> => {
-  const res = await apiClient.get(`/api/v1/groups/${groupId}/debts`);
-  return res.data;
+  const res = await apiClient.get(`/api/v1/groups/${groupId}/debts`, {
+    params: { page, limit }
+  });
+  
+  // Handle both old array/object format and new paginated items
+  const data = res.data;
+  if (Array.isArray(data)) return { debts: data };
+  if (data && Array.isArray(data.items)) return { debts: data.items };
+  if (data && Array.isArray(data.debts)) return { debts: data.debts };
+  
+  return { debts: [] };
+};
+
+export const getGroups = async (): Promise<Group[]> => {
+  const res = await apiClient.get("/api/v1/groups");
+
+  // API mới: { items, total, ... }
+  const items = Array.isArray(res.data?.items)
+    ? res.data.items
+    : [];
+
+  return items;
 };
 
 export const mapGroupMember = (api: ApiGroupMember): GroupMember => ({
   user: {
     id: api.user_id,
-    name: api.full_name,
-    avatar_url: api.avatar_url,
+    name: api.full_name?.trim() || "Không rõ",
+    avatar_url: api.avatar_url ?? null,
   },
   role: api.role,
   joined_at: api.joined_at,
+  is_guest: api.is_guest,
+  can_delete: api.can_delete,
 });
-export const getGroups = async () => {
-  const res = await apiClient.get("/api/v1/groups");
-  return res.data;
+
+export const getGroupMembersApi = async (
+  groupId: string,
+  page = 1,
+  limit = 100
+): Promise<GroupMember[]> => {
+  const res = await apiClient.get(`/api/v1/groups/${groupId}/members`, {
+    params: { page, limit },
+  });
+
+  const items = Array.isArray(res.data?.items) ? res.data.items : [];
+
+  return items.map(mapGroupMember);
 };
 
 export const createGroupApi = async (
@@ -99,13 +133,36 @@ export const getGroupsApi = async (
 export { Group, GroupMember, GroupInfo, ApiTransaction, GroupDetailResponse };
 
 export const getGroupDetailApi = async (
-  groupId: string,
+  groupId: string
 ): Promise<GroupDetailResponse> => {
+  if (!groupId?.trim()) {
+    throw new Error("groupId không hợp lệ");
+  }
+
   const res = await apiClient.get(`/api/v1/groups/${groupId}`);
 
+  // Xử lý an toàn để tránh crash khi hiển thị
+  const groupData = res.data.group || {};
+
+  // Support both old array and new paginated schema
+  const rawMembers = res.data.members;
+  const membersData = Array.isArray(rawMembers)
+    ? rawMembers
+    : Array.isArray(rawMembers?.items)
+      ? rawMembers.items
+      : [];
+
   return {
-    group: res.data.group,
-    members: res.data.members.map(mapGroupMember),
+    group: {
+      ...groupData,
+      // Fallback các field quan trọng để hiển thị
+      name: groupData.name || "Nhóm không tên",
+      currency: groupData.currency || "VND",
+      group_type: groupData.group_type || "other",
+      status: groupData.status || "active",
+      invite_code: groupData.invite_code ?? null,
+    },
+    members: membersData.map(mapGroupMember),
   };
 };
 
@@ -158,13 +215,8 @@ export const claimTempMemberApi = (
   });
 };
 
-export const deleteTempMemberApi = async (
-  groupId: string,
-  memberId: string,
-) => {
-  const res = await apiClient.delete(
-    `/api/v1/groups/${groupId}/temp-members/${memberId}`,
-  );
+export const deleteTempMemberApi = async (groupId: string, memberId: string) => {
+  const res = await apiClient.delete(`/api/v1/groups/${groupId}/temp-members/${memberId}`);
   return res.data;
 };
 
