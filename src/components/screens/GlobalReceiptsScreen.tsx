@@ -157,9 +157,26 @@ export default function GlobalReceiptsScreen() {
     const map: Record<string, EnrichedAttachment[]> = {};
 
     filtered.forEach((att) => {
-      const key = new Date(att.uploaded_at).toDateString();
-      if (!map[key]) map[key] = [];
-      map[key].push(att);
+      const date = new Date(att.uploaded_at);
+      const dateStr = date.toDateString();
+
+      const today = new Date().toDateString();
+      const yesterday = new Date(Date.now() - 86400000).toDateString();
+
+      let title = "";
+
+      if (dateStr === today) {
+        title = "Hôm nay";
+      } else if (dateStr === yesterday) {
+        title = "Hôm qua";
+      } else {
+        const day = date.getDate().toString().padStart(2, "0");
+        const month = (date.getMonth() + 1).toString().padStart(2, "0");
+        title = `${day} Th${month}`;
+      }
+
+      if (!map[title]) map[title] = [];
+      map[title].push(att);
     });
 
     return Object.entries(map).map(([title, data]) => ({
@@ -181,21 +198,29 @@ export default function GlobalReceiptsScreen() {
   return (
     <SafeAreaView className="flex-1 bg-gray-50">
       {/* HEADER */}
-      <View className="px-5 pt-4 pb-2 bg-white">
-        <Text className="text-3xl font-bold">
-          {t.gallery?.title || "Kho ảnh"}
-        </Text>
+      <View className="pt-4 pb-2 px-5 bg-white dark:bg-slate-900">
+        <View className="flex-row items-center gap-3 mb-4">
+          <Image
+            source={require("assets/logo_hd.png")}
+            style={{ width: 40, height: 40, borderRadius: 10 }}
+          />
+          <Text className="text-3xl font-bold text-slate-900 dark:text-white">
+            {t.gallery?.title || "Kho ảnh"}
+          </Text>
+        </View>
 
         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
           <TouchableOpacity
             onPress={() => setSelectedGroupId(null)}
-            className={`mr-3 px-4 py-1.5 rounded-full ${
-              selectedGroupId === null ? "bg-blue-600" : "bg-slate-200"
+            className={`mr-3 px-4 py-1.5 rounded-full border ${
+              selectedGroupId === null
+                ? "bg-blue-600 border-blue-600"
+                : "bg-white border-slate-300"
             }`}
           >
             <Text
-              className={`${
-                selectedGroupId === null ? "text-white" : "text-slate-700"
+              className={`font-medium ${
+                selectedGroupId === null ? "text-white" : "text-slate-600"
               }`}
             >
               Tất cả
@@ -209,13 +234,15 @@ export default function GlobalReceiptsScreen() {
               <TouchableOpacity
                 key={g.id}
                 onPress={() => setSelectedGroupId(g.id)}
-                className={`mr-3 px-4 py-1.5 rounded-full ${
-                  isSelected ? "bg-blue-600" : "bg-slate-200"
+                className={`mr-3 px-4 py-1.5 rounded-full border ${
+                  selectedGroupId === g.id
+                    ? "bg-blue-600 border-blue-600"
+                    : "bg-white border-slate-300"
                 }`}
               >
                 <Text
                   className={`font-medium ${
-                    isSelected ? "text-white" : "text-slate-700"
+                    selectedGroupId === g.id ? "text-white" : "text-slate-600"
                   }`}
                 >
                   {g.name}
@@ -247,10 +274,27 @@ export default function GlobalReceiptsScreen() {
                     marginBottom: 12,
                   }}
                 >
-                  <Image
-                    source={{ uri: item.file_url }}
-                    style={{ width: "100%", height: 220, borderRadius: 12 }}
-                  />
+                  <View className="bg-white rounded-xl overflow-hidden shadow-sm border border-gray-100 h-64 relative">
+                    <Image
+                      source={{ uri: item.file_url }}
+                      className="w-full h-full"
+                      style={{ resizeMode: "cover" }}
+                    />
+
+                    <LinearGradient
+                      colors={["transparent", "rgba(0,0,0,0.8)"]}
+                      style={StyleSheet.absoluteFill}
+                    />
+
+                    <View className="absolute bottom-3 left-3 right-3">
+                      <Text
+                        className="text-white font-bold text-sm"
+                        numberOfLines={2}
+                      >
+                        {item.groupName}
+                      </Text>
+                    </View>
+                  </View>
                 </TouchableOpacity>
               ))}
             </View>
