@@ -68,7 +68,7 @@ export default function AddExpenseScreen() {
       const [groupRes, transRes, categoryRes] = await Promise.all([
         getGroupDetailApi(groupId),
         getTransactionsApi(groupId, 1, 20),
-        getCategoriesApi(),
+        getCategoriesApi({ scope: 'TRANS', page: 1, limit: 100 }),
       ]);
 
       setData(groupRes);
