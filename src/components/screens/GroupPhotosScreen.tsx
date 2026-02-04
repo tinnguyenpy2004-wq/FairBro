@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect } from "react";
 import {
   View,
   StyleSheet,
@@ -13,7 +13,10 @@ import {
   StatusBar,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { getGroupAttachmentsApi, AttachmentItem } from "@/services/api/upload.api";
+import {
+  getGroupAttachmentsApi,
+  AttachmentItem,
+} from "@/services/api/upload.api";
 import { useColorScheme } from "nativewind";
 import Toast from "react-native-toast-message";
 import { Colors } from "@/constants/Colors";
@@ -26,11 +29,11 @@ interface Props {
 const { width } = Dimensions.get("window");
 const COLUMNS = 3;
 const IMAGE_SIZE = width / COLUMNS - 2;
+const LIMIT = 20;
 
 export function GroupPhotosScreen({ groupId }: Props) {
   const { colorScheme } = useColorScheme();
-  const theme = colorScheme || "light";
-  const colors = Colors[theme];
+  const colors = Colors[colorScheme || "light"];
   const t = useLanguageStore((s) => s.t);
 
   const [images, setImages] = useState<AttachmentItem[]>([]);
@@ -38,24 +41,20 @@ export function GroupPhotosScreen({ groupId }: Props) {
   const [refreshing, setRefreshing] = useState(false);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
-  
-  // Viewer State
-  const [selectedImage, setSelectedImage] = useState<AttachmentItem | null>(null);
+  const [selectedImage, setSelectedImage] = useState<AttachmentItem | null>(
+    null,
+  );
 
-  const fetchImages = async (pageNum: number, isRefresh = false) => {
+  const fetchImages = async (pageNum = 1, isRefresh = false) => {
     try {
       if (pageNum === 1) setLoading(true);
-      const res = await getGroupAttachmentsApi(groupId, pageNum, 20);
-      
-      if (isRefresh) {
-        setImages(res.data);
-      } else {
-        setImages((prev) => [...prev, ...res.data]);
-      }
 
-      setHasMore(res.data.length === 20); // If < limit, no more
-    } catch (error) {
-      console.error(error);
+      const res = await getGroupAttachmentsApi(groupId, pageNum, LIMIT);
+
+      setImages((prev) => (isRefresh ? res.data : [...prev, ...res.data]));
+
+      setHasMore(res.pagination.current_page < res.pagination.total_pages);
+    } catch (err) {
       Toast.show({
         type: "error",
         text1: "Lỗi",
@@ -68,6 +67,7 @@ export function GroupPhotosScreen({ groupId }: Props) {
   };
 
   useEffect(() => {
+    setPage(1);
     fetchImages(1, true);
   }, [groupId]);
 
@@ -78,18 +78,17 @@ export function GroupPhotosScreen({ groupId }: Props) {
   };
 
   const loadMore = () => {
-    if (!hasMore || loading) return;
-    const nextPage = page + 1;
-    setPage(nextPage);
-    fetchImages(nextPage);
+    if (!hasMore || loading || refreshing) return;
+    const next = page + 1;
+    setPage(next);
+    fetchImages(next);
   };
 
   const renderItem = ({ item }: { item: AttachmentItem }) => (
-    <TouchableOpacity onPress={() => setSelectedImage(item)} activeOpacity={0.8}>
+    <TouchableOpacity onPress={() => setSelectedImage(item)}>
       <Image
         source={{ uri: item.file_url }}
         style={{ width: IMAGE_SIZE, height: IMAGE_SIZE, margin: 1 }}
-        resizeMode="cover"
       />
     </TouchableOpacity>
   );
@@ -97,9 +96,7 @@ export function GroupPhotosScreen({ groupId }: Props) {
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       {loading && page === 1 ? (
-        <View style={styles.center}>
-          <ActivityIndicator size="large" color={colors.primary} />
-        </View>
+        <ActivityIndicator size="large" color={colors.primary} />
       ) : (
         <FlatList
           data={images}
@@ -109,54 +106,53 @@ export function GroupPhotosScreen({ groupId }: Props) {
           onEndReached={loadMore}
           onEndReachedThreshold={0.5}
           refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.subText} />
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
           }
           ListEmptyComponent={
             <View style={styles.center}>
-              <Ionicons name="images-outline" size={48} color={colors.subText} />
-              <Text style={{ color: colors.subText, marginTop: 10 }}>Chưa có ảnh nào</Text>
+              <Ionicons
+                name="images-outline"
+                size={48}
+                color={colors.subText}
+              />
+              <Text style={{ color: colors.subText, marginTop: 10 }}>
+                Chưa có ảnh nào
+              </Text>
             </View>
           }
-          contentContainerStyle={{ flexGrow: 1 }}
         />
       )}
 
-      {/* Full Screen Viewer */}
-      <Modal 
-        visible={!!selectedImage} 
-        transparent 
-        animationType="fade" 
-        onRequestClose={() => setSelectedImage(null)}
-      >
+      {/* FULLSCREEN VIEWER */}
+      <Modal visible={!!selectedImage} transparent>
         <View style={styles.modalContainer}>
           <StatusBar hidden />
-          <TouchableOpacity 
-            style={styles.closeBtn} 
+          <TouchableOpacity
+            style={styles.closeBtn}
             onPress={() => setSelectedImage(null)}
           >
             <Ionicons name="close" size={28} color="white" />
           </TouchableOpacity>
 
-          <View style={styles.imageWrapper}>
-            {selectedImage && (
-                <Image
+          {selectedImage && (
+            <>
+              <Image
                 source={{ uri: selectedImage.file_url }}
                 style={styles.fullImage}
                 resizeMode="contain"
-                />
-            )}
-          </View>
-
-          {/* Info Footer */}
-          {selectedImage && (
-            <View style={styles.footer}>
-                 <Text style={styles.footerText}>
-                    {t.gallery.uploaded_by}: {selectedImage.uploaded_by?.full_name || "Guest"}
-                 </Text>
-                 <Text style={[styles.footerText, { fontSize: 12, opacity: 0.8 }]}>
-                    {new Date(selectedImage.uploaded_at).toLocaleString('vi-VN')}
-                 </Text>
-            </View>
+              />
+              <View style={styles.footer}>
+                <Text style={styles.footerText}>
+                  {t.gallery.uploaded_by}:{" "}
+                  {selectedImage.uploaded_by?.full_name || "Guest"}
+                </Text>
+                <Text
+                  style={[styles.footerText, { fontSize: 12, opacity: 0.8 }]}
+                >
+                  {new Date(selectedImage.uploaded_at).toLocaleString("vi-VN")}
+                </Text>
+              </View>
+            </>
           )}
         </View>
       </Modal>
@@ -166,26 +162,21 @@ export function GroupPhotosScreen({ groupId }: Props) {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  center: { flex: 1, justifyContent: "center", alignItems: "center" },
+  center: { alignItems: "center", marginTop: 40 },
   modalContainer: { flex: 1, backgroundColor: "black" },
   closeBtn: {
     position: "absolute",
     top: 40,
     right: 20,
     zIndex: 10,
-    padding: 10,
-    backgroundColor: "rgba(0,0,0,0.5)",
-    borderRadius: 20,
   },
-  imageWrapper: { flex: 1, justifyContent: "center" },
   fullImage: { width: "100%", height: "100%" },
   footer: {
+    position: "absolute",
+    bottom: 0,
+    width: "100%",
     padding: 20,
-    backgroundColor: "rgba(0,0,0,0.7)",
+    backgroundColor: "rgba(0,0,0,0.6)",
   },
-  footerText: {
-    color: "white",
-    fontSize: 14,
-    fontWeight: "500",
-  }
+  footerText: { color: "white" },
 });
