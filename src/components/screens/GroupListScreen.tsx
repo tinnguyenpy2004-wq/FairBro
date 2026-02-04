@@ -33,7 +33,7 @@ export function GroupListScreen() {
     try {
       setLoading(true);
       const data = await getGroups();
-      setGroups(data);
+      setGroups(Array.isArray(data) ? data : []);
     } catch {
        // Silent fail or just log? Toast might be annoying on startup
        // But user needs to know.
