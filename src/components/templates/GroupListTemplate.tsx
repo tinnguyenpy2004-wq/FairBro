@@ -25,6 +25,12 @@ interface Props {
   onEditGroup?: (group: Group) => void;
   onDeleteGroup?: (group: Group) => void;
   onShareGroup?: (group: Group) => void;
+
+  //pagination
+  onEndReached?: () => void;
+  onRefresh?: () => void;
+  refreshing?: boolean;
+  ListFooterComponent?: React.ReactElement | null;
 }
 
 export const GroupListTemplate: React.FC<Props> = ({
@@ -40,6 +46,10 @@ export const GroupListTemplate: React.FC<Props> = ({
   onEditGroup,
   onDeleteGroup,
   onShareGroup,
+  onEndReached,
+  onRefresh,
+  refreshing,
+  ListFooterComponent,
 }) => {
   const t = useLanguageStore((s) => s.t);
   const { colorScheme } = useColorScheme();
@@ -74,18 +84,16 @@ export const GroupListTemplate: React.FC<Props> = ({
           <MaterialCommunityIcons name="magnify" size={24} color="#94A3B8" />
         </View>
 
-        {/* Group list */}
-
-        {/* Group list */}
-        {/* Group list */}
         <GroupList
           groups={groups}
           onEdit={onEditGroup}
           onDelete={onDeleteGroup}
           onShare={onShareGroup}
+          onEndReached={onEndReached}
+          onRefresh={onRefresh}
+          refreshing={refreshing}
+          ListFooterComponent={ListFooterComponent}
         />
-
-
       </View>
     </SafeAreaView>
   );
