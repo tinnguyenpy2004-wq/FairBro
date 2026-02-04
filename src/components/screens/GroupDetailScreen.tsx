@@ -40,11 +40,11 @@ export default function GroupDetailScreen() {
   const theme = colorScheme || "dark";
   const color = Colors[theme];
   const t = useLanguageStore((s) => s.t);
-  
+
   // Hide Parent Tab Bar
   // Hide Parent Tab Bar on Focus
 
-  
+
   // Get Current User
   const currentUser = useAuthStore(s => s.user);
 
@@ -73,7 +73,10 @@ export default function GroupDetailScreen() {
         getTransactionsApi(groupId, 1, 50),
       ]);
       setData(groupRes);
-      setTransactions(transRes.transactions);
+      setData(groupRes);
+      // getTransactionsApi now returns Transaction[] directly
+      const transList = Array.isArray(transRes) ? transRes : [];
+      setTransactions(transList);
     } catch (err) {
       Toast.show({
         type: "error",
@@ -107,28 +110,30 @@ export default function GroupDetailScreen() {
   }, [data, currentUser]);
 
   const handleMenuAction = (action: 'share' | 'edit' | 'delete') => {
-      setShowMenu(false);
-      switch(action) {
-          case 'share':
-              // Pass group name for display in Share Screen
-              navigation.navigate("GroupShare", { groupId, groupName: data?.group.name });
-              break;
-          case 'edit':
-              navigation.navigate("GroupEdit", { groupId });
-              break;
-          case 'delete':
-               Alert.alert("Xóa nhóm", "Hành động này không thể hoàn tác!", [
-                  { text: 'Hủy', style: 'cancel'},
-                  { text: 'Xóa', style: 'destructive', onPress: async () => {
-                      try {
-                          await deleteGroupApi(groupId);
-                          navigation.navigate("GroupList");
-                           Toast.show({type: 'success', text1: 'Đã xóa nhóm'});
-                      } catch (e) { Toast.show({type: 'error', text1: 'Lỗi xóa nhóm'}); }
-                  }}
-               ]);
-              break;
-      }
+    setShowMenu(false);
+    switch (action) {
+      case 'share':
+        // Pass group name for display in Share Screen
+        navigation.navigate("GroupShare", { groupId, groupName: data?.group.name });
+        break;
+      case 'edit':
+        navigation.navigate("GroupEdit", { groupId });
+        break;
+      case 'delete':
+        Alert.alert("Xóa nhóm", "Hành động này không thể hoàn tác!", [
+          { text: 'Hủy', style: 'cancel' },
+          {
+            text: 'Xóa', style: 'destructive', onPress: async () => {
+              try {
+                await deleteGroupApi(groupId);
+                navigation.navigate("GroupList");
+                Toast.show({ type: 'success', text1: 'Đã xóa nhóm' });
+              } catch (e) { Toast.show({ type: 'error', text1: 'Lỗi xóa nhóm' }); }
+            }
+          }
+        ]);
+        break;
+    }
   };
 
   if (loading || !data) {
@@ -170,87 +175,87 @@ export default function GroupDetailScreen() {
         )}
 
         {/* SUMMARY SECTION */}
-        <View style={{ 
-            backgroundColor: isDark ? "#1E293B" : "#fff", 
-            margin: 16, 
-            marginTop: 16, // Added margin top to prevent overlap with header
-            padding: 16, 
-            borderRadius: 16,
-            flexDirection: 'row',
-            justifyContent: 'space-between',
-            elevation: 2,
-            shadowColor: "#000",
-            shadowOpacity: 0.05,
-            shadowRadius: 5
+        <View style={{
+          backgroundColor: isDark ? "#1E293B" : "#fff",
+          margin: 16,
+          marginTop: 16, // Added margin top to prevent overlap with header
+          padding: 16,
+          borderRadius: 16,
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+          elevation: 2,
+          shadowColor: "#000",
+          shadowOpacity: 0.05,
+          shadowRadius: 5
         }}>
-            <View>
-                <AppText style={{ color: isDark ? "#94A3B8" : "#64748B", fontSize: 12, marginBottom: 4 }}>
-                    {t.group_detail.my_expenses || "My Expenses"}
-                </AppText>
-                <AppText style={{ color: isDark ? "#F8FAFC" : "#0F172A", fontSize: 20, fontWeight: 'bold' }}>
-                    {formatCurrency(myExpenses)}
-                </AppText> 
-            </View>
-             <View style={{ alignItems: 'flex-end' }}>
-                <AppText style={{ color: isDark ? "#94A3B8" : "#64748B", fontSize: 12, marginBottom: 4 }}>
-                    {t.group_detail.total_expenses || "Total Expenses"}
-                </AppText>
-                <AppText style={{ color: "#3B82F6", fontSize: 20, fontWeight: 'bold' }}>
-                     {formatCurrency(transactions.reduce((sum, t) => sum + t.amount, 0))}
-                </AppText> 
-            </View>
+          <View>
+            <AppText style={{ color: isDark ? "#94A3B8" : "#64748B", fontSize: 12, marginBottom: 4 }}>
+              {t.group_detail.my_expenses || "My Expenses"}
+            </AppText>
+            <AppText style={{ color: isDark ? "#F8FAFC" : "#0F172A", fontSize: 20, fontWeight: 'bold' }}>
+              {formatCurrency(myExpenses)}
+            </AppText>
+          </View>
+          <View style={{ alignItems: 'flex-end' }}>
+            <AppText style={{ color: isDark ? "#94A3B8" : "#64748B", fontSize: 12, marginBottom: 4 }}>
+              {t.group_detail.total_expenses || "Total Expenses"}
+            </AppText>
+            <AppText style={{ color: "#3B82F6", fontSize: 20, fontWeight: 'bold' }}>
+              {formatCurrency(transactions.reduce((sum, t) => sum + t.amount, 0))}
+            </AppText>
+          </View>
         </View>
 
         <FlatList
-            data={transactions}
-            keyExtractor={(item) => item.id}
-            contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 100 }}
-            refreshing={loading}
-            onRefresh={fetchAllData}
-            ListHeaderComponent={
-                <View style={{ marginBottom: 12, marginHorizontal: 16 }}>
-                  <AppText style={{ fontSize: 16, fontWeight: '600', color: color.text }}>
-                    {t.group_detail.recent_activity}
-                  </AppText>
-                </View>
-            }
-            ListEmptyComponent={
-                <View style={{ alignItems: 'center', marginTop: 50 }}>
-                    <AppText style={{ color: color.subText }}>{t.group_detail.no_expenses || "Chưa có chi tiêu nào"}</AppText>
-                </View>
-            }
-            renderItem={({ item }) => (
-              <ExpenseItem
-                title={item.title}
-                paidBy={item.payer_name}
-                amount={item.amount}
-                currency={data.group.currency}
-                date={new Date(item.transaction_date).toLocaleDateString("vi-VN")}
-                categoryIcon={item.category_icon || "💰"} 
-                onPress={() => navigation.navigate("TransactionDetail", { 
-                    transactionId: item.id, 
-                    groupId,
-                    // Pass preview data to show immediately
-                    previewData: {
-                        title: item.title,
-                        amount: item.amount,
-                        date: item.transaction_date,
-                        category_icon: item.category_icon || "💰",
-                        currency: data.group.currency,
-                        payer_name: item.payer_name
-                    }
-                })}
-              />
-            )}
+          data={transactions}
+          keyExtractor={(item) => item.id}
+          contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 100 }}
+          refreshing={loading}
+          onRefresh={fetchAllData}
+          ListHeaderComponent={
+            <View style={{ marginBottom: 12, marginHorizontal: 16 }}>
+              <AppText style={{ fontSize: 16, fontWeight: '600', color: color.text }}>
+                {t.group_detail.recent_activity}
+              </AppText>
+            </View>
+          }
+          ListEmptyComponent={
+            <View style={{ alignItems: 'center', marginTop: 50 }}>
+              <AppText style={{ color: color.subText }}>{t.group_detail.no_expenses || "Chưa có chi tiêu nào"}</AppText>
+            </View>
+          }
+          renderItem={({ item }) => (
+            <ExpenseItem
+              title={item.title}
+              paidBy={item.payer_name}
+              amount={item.amount}
+              currency={data.group.currency}
+              date={new Date(item.transaction_date).toLocaleDateString("vi-VN")}
+              categoryIcon={item.category_icon || "💰"}
+              onPress={() => navigation.navigate("TransactionDetail", {
+                transactionId: item.id,
+                groupId,
+                // Pass preview data to show immediately
+                previewData: {
+                  title: item.title,
+                  amount: item.amount,
+                  date: item.transaction_date,
+                  category_icon: item.category_icon || "💰",
+                  currency: data.group.currency,
+                  payer_name: item.payer_name
+                }
+              })}
+            />
+          )}
         />
 
-        
+
         {/* FAB */}
         <TouchableOpacity
-            style={[styles.fab, { backgroundColor: color.primary }]}
-            onPress={() => navigation.navigate("AddExpense", { groupId: data.group.id })}
+          style={[styles.fab, { backgroundColor: color.primary }]}
+          onPress={() => navigation.navigate("AddExpense", { groupId: data.group.id })}
         >
-            <Ionicons name="add" size={30} color="#fff" />
+          <Ionicons name="add" size={30} color="#fff" />
         </TouchableOpacity>
       </View>
     );
@@ -269,35 +274,35 @@ export default function GroupDetailScreen() {
 
       {/* Header Menu Modal */}
       <Modal visible={showMenu} transparent animationType="fade">
-         <TouchableOpacity 
-            style={styles.menuOverlay} 
-            activeOpacity={1} 
-            onPress={() => setShowMenu(false)}
-         >
-            <View style={[styles.menuContainer, { backgroundColor: isDark ? '#1E293B' : 'white' }]}>
-                {/* Share */}
-                <TouchableOpacity onPress={() => handleMenuAction('share')} style={styles.menuItem}>
-                    <Ionicons name="share-social-outline" size={20} color={color.text} />
-                    <AppText style={[styles.menuText, { color: color.text }]}>{t.common?.share || "Share"}</AppText>
-                </TouchableOpacity>
+        <TouchableOpacity
+          style={styles.menuOverlay}
+          activeOpacity={1}
+          onPress={() => setShowMenu(false)}
+        >
+          <View style={[styles.menuContainer, { backgroundColor: isDark ? '#1E293B' : 'white' }]}>
+            {/* Share */}
+            <TouchableOpacity onPress={() => handleMenuAction('share')} style={styles.menuItem}>
+              <Ionicons name="share-social-outline" size={20} color={color.text} />
+              <AppText style={[styles.menuText, { color: color.text }]}>{t.common?.share || "Share"}</AppText>
+            </TouchableOpacity>
 
-                {/* Edit */}
-                {data?.group.owner_id === currentUser?.id && (
-                  <TouchableOpacity onPress={() => handleMenuAction('edit')} style={styles.menuItem}>
-                      <Ionicons name="create-outline" size={20} color={color.text} />
-                      <AppText style={[styles.menuText, { color: color.text }]}>{t.common?.edit || "Edit"}</AppText>
-                  </TouchableOpacity>
-                )}
-                
-                {/* Delete */}
-                {data?.group.owner_id === currentUser?.id && (
-                   <TouchableOpacity onPress={() => handleMenuAction('delete')} style={styles.menuItem}>
-                      <Ionicons name="trash-outline" size={20} color="#EF4444" />
-                      <AppText style={[styles.menuText, { color: "#EF4444" }]}>{t.group_settings?.delete_group || "Delete Group"}</AppText>
-                  </TouchableOpacity>
-                )}
-            </View>
-         </TouchableOpacity>
+            {/* Edit */}
+            {data?.group.owner_id === currentUser?.id && (
+              <TouchableOpacity onPress={() => handleMenuAction('edit')} style={styles.menuItem}>
+                <Ionicons name="create-outline" size={20} color={color.text} />
+                <AppText style={[styles.menuText, { color: color.text }]}>{t.common?.edit || "Edit"}</AppText>
+              </TouchableOpacity>
+            )}
+
+            {/* Delete */}
+            {data?.group.owner_id === currentUser?.id && (
+              <TouchableOpacity onPress={() => handleMenuAction('delete')} style={styles.menuItem}>
+                <Ionicons name="trash-outline" size={20} color="#EF4444" />
+                <AppText style={[styles.menuText, { color: "#EF4444" }]}>{t.group_settings?.delete_group || "Delete Group"}</AppText>
+              </TouchableOpacity>
+            )}
+          </View>
+        </TouchableOpacity>
       </Modal>
     </GroupDetailTemplate>
   );
@@ -311,10 +316,10 @@ const styles = StyleSheet.create({
   },
   fab: {
     position: "absolute",
-    bottom: 24, 
+    bottom: 24,
     // right: 24, 
-    alignSelf: "center", 
-    width: 64, 
+    alignSelf: "center",
+    width: 64,
     height: 64,
     borderRadius: 32,
     justifyContent: "center",
@@ -324,7 +329,7 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 4.65,
-    zIndex: 100, 
+    zIndex: 100,
   },
   menuOverlay: {
     flex: 1,
