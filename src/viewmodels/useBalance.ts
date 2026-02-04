@@ -26,9 +26,10 @@ export const useBalance = () => {
             }
 
             // 2. Fetch Groups and their individual balances
-            const groups = await getGroupsApi();
+            const groupsRes = await getGroupsApi(1, 100);
+            const groups = Array.isArray(groupsRes) ? groupsRes : (groupsRes.items || []);
             
-            const balances = await Promise.all(groups.map(async (group) => {
+            const balances = await Promise.all(groups.map(async (group: Group) => {
                 try {
                     const bal = await getMyGroupBalanceApi(group.id);
                     return {
