@@ -284,6 +284,24 @@ export function AddExpenseTemplate({
      - This works with the OS's native adjustResize to ensure the input is pushed up just enough, 
      - without adding the extra header height gap causing the 'large white space'.
   */
+  // Helper to translate category
+  const t_category = (name: string) => {
+      const key = name.toLowerCase().replace(/ & /g, '_').replace(/ /g, '_'); // e.g. "Food & Drink" -> "food_drink", "Transportation" -> "transportation"
+      // Simple mapping attempt
+      // try specific keys first
+      if (key.includes("transport") || key.includes("taxi")) return t.category?.transportation || name;
+      if (key.includes("food") || key.includes("eat") || key.includes("drink")) return t.category?.food || name;
+      if (key.includes("shop") || key.includes("grocer") || key.includes("market")) return t.category?.shopping || name;
+      if (key.includes("entertain") || key.includes("movie")) return t.category?.entertainment || name;
+      if (key.includes("home") || key.includes("rent") || key.includes("house")) return t.category?.home || name;
+      if (key.includes("util") || key.includes("bill")) return t.category?.utilities || name;
+      if (key.includes("travel") || key.includes("trip")) return t.category?.travel || name;
+      if (key.includes("health") || key.includes("doctor") || key.includes("pharmacy")) return t.category?.health || name;
+      if (key.includes("other")) return t.category?.other || name;
+      
+      return name;
+  };
+
   return (
     <KeyboardAvoidingView 
       style={{ flex: 1, backgroundColor: bgColor }}
@@ -340,9 +358,12 @@ export function AddExpenseTemplate({
         </View>
         {categoryId && (
                 <Text style={{ marginBottom: 12, color: subTextColor, fontSize: 13, marginLeft: 4 }}>
-                    {categories?.find((c) => c.id === categoryId)?.name}
+                    {categories?.find((c) => c.id === categoryId)?.name ? t_category(categories.find((c) => c.id === categoryId)!.name) : ""}
                 </Text>
         )}
+
+        {/* The rest of the component... */}
+
 
         <Text style={[styles.label, {color: textColor}]}>{t.group_detail.receipt_image}</Text>
         <View style={styles.imageRow}>

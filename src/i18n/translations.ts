@@ -23,6 +23,17 @@ export const translations = {
       members_label: "Thành viên",
       category_label: "Loại nhóm",
     },
+    category: {
+        transportation: "Di chuyển",
+        food: "Ăn uống",
+        shopping: "Mua sắm",
+        entertainment: "Giải trí",
+        home: "Nhà cửa",
+        utilities: "Hóa đơn",
+        travel: "Du lịch",
+        health: "Sức khỏe",
+        other: "Khác"
+    },
     settings: {
       title: "Cài đặt",
       sign_in_email: "Đăng nhập bằng Email",
@@ -199,6 +210,17 @@ export const translations = {
       description_label: "Description",
       members_label: "Members",
       category_label: "Group Type",
+    },
+    category: {
+        transportation: "Transportation",
+        food: "Food & Drink",
+        shopping: "Shopping",
+        entertainment: "Entertainment",
+        home: "Home",
+        utilities: "Utilities",
+        travel: "Travel",
+        health: "Health",
+        other: "Other"
     },
     settings: {
       title: "Settings",

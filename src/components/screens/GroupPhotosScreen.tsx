@@ -21,6 +21,7 @@ import { useColorScheme } from "nativewind";
 import Toast from "react-native-toast-message";
 import { Colors } from "@/constants/Colors";
 import { useLanguageStore } from "@/services/store/language.store";
+import { useFocusEffect } from "@react-navigation/native";
 
 interface Props {
   groupId: string;
@@ -66,10 +67,16 @@ export function GroupPhotosScreen({ groupId }: Props) {
     }
   };
 
-  useEffect(() => {
-    setPage(1);
-    fetchImages(1, true);
-  }, [groupId]);
+  /* 
+   * Use useFocusEffect so it refreshes when navigating back from AddScreen 
+   * (e.g. User adds photo, goes back, switches to Photo tab, or if Photo tab was active)
+   */
+  useFocusEffect(
+    React.useCallback(() => {
+      setPage(1);
+      fetchImages(1, true);
+    }, [groupId])
+  );
 
   const onRefresh = () => {
     setRefreshing(true);
