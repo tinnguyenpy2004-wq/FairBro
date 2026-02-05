@@ -1,5 +1,10 @@
 import { apiClient } from "./axios.client";
-import { CreateSettlementPayload, Settlement, ConfirmSettlementPayload } from "@/domain/models/Settlement";
+import { CreateSettlementPayload, Settlement, ConfirmSettlementPayload, GetSettlementsParams, GetSettlementsResponse } from "@/domain/models/Settlement";
+
+export const getMySettlementsApi = async (params: GetSettlementsParams): Promise<GetSettlementsResponse> => {
+    const res = await apiClient.get('/api/v1/settlements/me', { params });
+    return res.data;
+};
 
 export const createSettlementApi = async (groupId: string, payload: CreateSettlementPayload): Promise<Settlement> => {
   const res = await apiClient.post(`/api/v1/groups/${groupId}/settlements`, payload);
