@@ -35,6 +35,7 @@ export interface Group {
   id: string;
   name: string;
   group_type: GroupType;
+  display_group_type?: string;
   role: GroupRole;
   member_count: number;
   your_balance: number;
@@ -48,6 +49,7 @@ export interface GroupInfo {
   name: string;
   description?: string;
   group_type: GroupType;
+  display_group_type?: string;
   currency: string;
   status: 'active' | 'archived';
   owner_id: string;
