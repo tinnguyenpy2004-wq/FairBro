@@ -63,10 +63,9 @@ export function GroupBalanceScreen({ route }: any) {
         </View>
 
         <Text
-          className={`text-4xl font-extrabold mb-4 ${isPositive ? "text-teal-500" : "text-rose-500"}`}
+          className={`text-4xl font-extrabold mb-4 ${isPositive ? "text-emerald-500 dark:text-emerald-400" : "text-rose-500 dark:text-rose-400"}`}
         >
-          {isPositive ? "+" : "-"} {absAmount}{" "}
-          <Text className="text-xl text-slate-400 font-normal">đ</Text>
+          {`${isPositive ? "+" : "-"} ${absAmount} đ`}
         </Text>
 
         {/* Info Box */}
