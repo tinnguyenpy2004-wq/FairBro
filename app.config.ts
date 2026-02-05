@@ -19,6 +19,7 @@ export default {
 
     ios: {
       supportsTablet: true,
+      bundleIdentifier: "com.fairbro.app"
     },
 
     android: {
