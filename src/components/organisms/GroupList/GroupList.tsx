@@ -2,7 +2,7 @@ import { FlatList, View, Text } from "react-native";
 import { Group } from "@/services/api/group.api";
 import { useNavigation } from "@react-navigation/native";
 import { GroupItem } from "@/components/molecules/GroupItem/GroupItem";
-import { useLanguageStore } from "@/services/store/language.store"; 
+import { useLanguageStore } from "@/services/store/language.store";
 
 export function GroupList({
   groups,
@@ -44,7 +44,7 @@ export function GroupList({
         />
       )}
       showsVerticalScrollIndicator={false}
-      
+
       style={{ flex: 1 }}
       contentContainerStyle={{
         flexGrow: 1,
@@ -65,6 +65,7 @@ export function GroupList({
           </Text>
         </View>
       }
+      ListFooterComponent={ListFooterComponent}
     />
   );
 }

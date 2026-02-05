@@ -9,22 +9,23 @@ import {
   Dimensions,
   StyleSheet,
   RefreshControl,
+  StatusBar,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Text } from "@/components/atoms/Text/Text";
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect } from "@react-navigation/native";
 import { LinearGradient } from "expo-linear-gradient";
-import { useAuthStore } from "@/services/store/auth.store";
 
+import { useAuthStore } from "@/services/store/auth.store";
+import { useLanguageStore } from "@/services/store/language.store";
 import { getGroupsApi, Group } from "@/services/api/group.api";
 import {
   getGroupAttachmentsApi,
   AttachmentItem,
 } from "@/services/api/upload.api";
-import { useLanguageStore } from "@/services/store/language.store";
 
-const { width } = Dimensions.get("window");
+const { width, height } = Dimensions.get("window");
 
 /* ================= TYPES ================= */
 
@@ -34,39 +35,39 @@ interface EnrichedAttachment extends AttachmentItem {
 }
 
 /* ================= HELPERS ================= */
-
-async function fetchAllAttachments(groupId: string) {
-  let page = 1;
-  let totalPages = 1;
-  const all: AttachmentItem[] = [];
-
-  do {
-    const res = await getGroupAttachmentsApi(groupId, page, 50);
-    const items = Array.isArray(res?.data) ? res.data : [];
-
-    all.push(...items);
-
-    totalPages = res?.pagination?.total_pages ?? 1;
-    page++;
-  } while (page <= totalPages);
-
-  return all;
-}
+const getUploaderName = (att?: any) => {
+  if (!att) return "Guest";
+  if (att.uploaded_by?.full_name) return att.uploaded_by.full_name;
+  if (att.uploaded_by_name) return att.uploaded_by_name;
+  return "Guest";
+};
 
 async function fetchAllGroups() {
   let page = 1;
-  let totalPages = 1;
+  let total = 1;
   const all: Group[] = [];
 
   do {
     const res = await getGroupsApi(page, 50);
-    const items = Array.isArray(res?.items) ? res.items : [];
-
-    all.push(...items);
-
-    totalPages = res?.total_pages ?? 1;
+    all.push(...(res?.items ?? []));
+    total = res?.total_pages ?? 1;
     page++;
-  } while (page <= totalPages);
+  } while (page <= total);
+
+  return all;
+}
+
+async function fetchAllAttachments(groupId: string) {
+  let page = 1;
+  let total = 1;
+  const all: AttachmentItem[] = [];
+
+  do {
+    const res = await getGroupAttachmentsApi(groupId, page, 50);
+    all.push(...(res?.data ?? []));
+    total = res?.pagination?.total_pages ?? 1;
+    page++;
+  } while (page <= total);
 
   return all;
 }
@@ -89,44 +90,33 @@ export default function GlobalReceiptsScreen() {
 
   /* ================= FETCH ================= */
 
-  const fetchAllReceipts = async () => {
+  const fetchData = async () => {
     try {
       const groupsArr = await fetchAllGroups();
       setGroups(groupsArr);
 
-      if (!groupsArr.length) {
-        setAttachments([]);
-        return;
-      }
-
       const results = await Promise.all(
-        groupsArr.map(async (group) => {
-          try {
-            const raw = await fetchAllAttachments(group.id);
-
-            return raw.map((att) => ({
-              ...att,
-              groupId: group.id,
-              groupName: group.name,
-            }));
-          } catch (e) {
-            console.warn("Skip group", group.id, e);
-            return [];
-          }
+        groupsArr.map(async (g) => {
+          const raw = await fetchAllAttachments(g.id);
+          return raw.map((a) => ({
+            ...a,
+            groupId: g.id,
+            groupName: g.name,
+          }));
         }),
       );
 
-      const all = results.flat();
-
-      all.sort(
-        (a, b) =>
-          new Date(b.uploaded_at).getTime() - new Date(a.uploaded_at).getTime(),
-      );
+      const all = results
+        .flat()
+        .sort(
+          (a, b) =>
+            new Date(b.uploaded_at).getTime() -
+            new Date(a.uploaded_at).getTime(),
+        );
 
       setAttachments(all);
-    } catch (err) {
-      console.error("❌ Failed to fetch receipts", err);
-      setAttachments([]);
+    } catch (e) {
+      console.log("❌ fetch error", e);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -136,16 +126,10 @@ export default function GlobalReceiptsScreen() {
   useFocusEffect(
     useCallback(() => {
       if (!token || !user) return;
-
       setLoading(true);
-      fetchAllReceipts();
+      fetchData();
     }, [token, user?.id]),
   );
-
-  const onRefresh = () => {
-    setRefreshing(true);
-    fetchAllReceipts();
-  };
 
   /* ================= FILTER ================= */
 
@@ -155,25 +139,17 @@ export default function GlobalReceiptsScreen() {
 
   const grouped = useMemo(() => {
     const map: Record<string, EnrichedAttachment[]> = {};
+    const today = new Date().toDateString();
+    const yesterday = new Date(Date.now() - 86400000).toDateString();
 
     filtered.forEach((att) => {
-      const date = new Date(att.uploaded_at);
-      const dateStr = date.toDateString();
-
-      const today = new Date().toDateString();
-      const yesterday = new Date(Date.now() - 86400000).toDateString();
+      const d = new Date(att.uploaded_at);
+      const dStr = d.toDateString();
 
       let title = "";
-
-      if (dateStr === today) {
-        title = "Hôm nay";
-      } else if (dateStr === yesterday) {
-        title = "Hôm qua";
-      } else {
-        const day = date.getDate().toString().padStart(2, "0");
-        const month = (date.getMonth() + 1).toString().padStart(2, "0");
-        title = `${day} Th${month}`;
-      }
+      if (dStr === today) title = "Hôm nay";
+      else if (dStr === yesterday) title = "Hôm qua";
+      else title = `${d.getDate()} Th${d.getMonth() + 1}`;
 
       if (!map[title]) map[title] = [];
       map[title].push(att);
@@ -189,7 +165,7 @@ export default function GlobalReceiptsScreen() {
 
   if (loading && !refreshing) {
     return (
-      <View className="flex-1 justify-center items-center">
+      <View className="flex-1 items-center justify-center">
         <ActivityIndicator size="large" color="#3B82F6" />
       </View>
     );
@@ -198,16 +174,10 @@ export default function GlobalReceiptsScreen() {
   return (
     <SafeAreaView className="flex-1 bg-gray-50">
       {/* HEADER */}
-      <View className="pt-4 pb-2 px-5 bg-white dark:bg-slate-900">
-        <View className="flex-row items-center gap-3 mb-4">
-          <Image
-            source={require("assets/logo_hd.png")}
-            style={{ width: 40, height: 40, borderRadius: 10 }}
-          />
-          <Text className="text-3xl font-bold text-slate-900 dark:text-white">
-            {t.gallery?.title || "Kho ảnh"}
-          </Text>
-        </View>
+      <View className="px-5 pt-4 pb-3 bg-white">
+        <Text className="text-3xl font-bold mb-3">
+          {t.gallery?.title || "Kho ảnh"}
+        </Text>
 
         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
           <TouchableOpacity
@@ -215,12 +185,12 @@ export default function GlobalReceiptsScreen() {
             className={`mr-3 px-4 py-1.5 rounded-full border ${
               selectedGroupId === null
                 ? "bg-blue-600 border-blue-600"
-                : "bg-white border-slate-300"
+                : "bg-white border-gray-300"
             }`}
           >
             <Text
-              className={`font-medium ${
-                selectedGroupId === null ? "text-white" : "text-slate-600"
+              className={`${
+                selectedGroupId === null ? "text-white" : "text-gray-600"
               }`}
             >
               Tất cả
@@ -228,23 +198,18 @@ export default function GlobalReceiptsScreen() {
           </TouchableOpacity>
 
           {groups.map((g) => {
-            const isSelected = selectedGroupId === g.id;
-
+            const active = selectedGroupId === g.id;
             return (
               <TouchableOpacity
                 key={g.id}
                 onPress={() => setSelectedGroupId(g.id)}
                 className={`mr-3 px-4 py-1.5 rounded-full border ${
-                  selectedGroupId === g.id
+                  active
                     ? "bg-blue-600 border-blue-600"
-                    : "bg-white border-slate-300"
+                    : "bg-white border-gray-300"
                 }`}
               >
-                <Text
-                  className={`font-medium ${
-                    selectedGroupId === g.id ? "text-white" : "text-slate-600"
-                  }`}
-                >
+                <Text className={active ? "text-white" : "text-gray-600"}>
                   {g.name}
                 </Text>
               </TouchableOpacity>
@@ -253,10 +218,11 @@ export default function GlobalReceiptsScreen() {
         </ScrollView>
       </View>
 
+      {/* CONTENT */}
       <ScrollView
         className="flex-1 px-4"
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+          <RefreshControl refreshing={refreshing} onRefresh={fetchData} />
         }
       >
         {grouped.map((section) => (
@@ -264,21 +230,21 @@ export default function GlobalReceiptsScreen() {
             <Text className="font-bold mb-2">{section.title}</Text>
 
             <View className="flex-row flex-wrap">
-              {section.data.map((item, index) => (
+              {section.data.map((item, idx) => (
                 <TouchableOpacity
                   key={item.id}
                   onPress={() => setSelectedImage(item)}
                   style={{
                     width: (width - 16 * 2 - 12) / 2,
-                    marginRight: index % 2 === 0 ? 12 : 0,
+                    marginRight: idx % 2 === 0 ? 12 : 0,
                     marginBottom: 12,
                   }}
                 >
-                  <View className="bg-white rounded-xl overflow-hidden shadow-sm border border-gray-100 h-64 relative">
+                  <View className="h-64 rounded-xl overflow-hidden bg-white">
                     <Image
                       source={{ uri: item.file_url }}
                       className="w-full h-full"
-                      style={{ resizeMode: "cover" }}
+                      resizeMode="cover"
                     />
 
                     <LinearGradient
@@ -286,44 +252,92 @@ export default function GlobalReceiptsScreen() {
                       style={StyleSheet.absoluteFill}
                     />
 
-                    <View className="absolute bottom-3 left-3 right-3">
-                      <Text
-                        className="text-white font-bold text-sm"
-                        numberOfLines={2}
-                      >
-                        {item.groupName}
-                      </Text>
-                    </View>
+                    <Text className="absolute bottom-3 left-3 text-white font-bold">
+                      {item.groupName}
+                    </Text>
                   </View>
                 </TouchableOpacity>
               ))}
             </View>
           </View>
         ))}
-
-        {!filtered.length && (
-          <View className="items-center mt-20">
-            <Ionicons name="images-outline" size={64} color="#94A3B8" />
-            <Text className="text-slate-400 mt-4">Chưa có ảnh</Text>
-          </View>
-        )}
       </ScrollView>
 
-      {/* MODAL */}
-      <Modal visible={!!selectedImage} transparent>
-        <TouchableOpacity
-          onPress={() => setSelectedImage(null)}
-          className="flex-1 bg-black justify-center items-center"
-        >
+      {/* FULLSCREEN VIEWER */}
+      <Modal visible={!!selectedImage} transparent animationType="fade">
+        <View style={styles.modalContainer}>
+          <StatusBar hidden />
+
+          <TouchableOpacity
+            style={styles.closeBtn}
+            onPress={() => setSelectedImage(null)}
+          >
+            <Ionicons name="close" size={28} color="white" />
+          </TouchableOpacity>
+
           {selectedImage && (
-            <Image
-              source={{ uri: selectedImage.file_url }}
-              style={{ width, height: width * 1.3 }}
-              resizeMode="contain"
-            />
+            <>
+              <Image
+                source={{ uri: selectedImage.file_url }}
+                style={styles.fullImage}
+                resizeMode="contain"
+              />
+
+              {/* INFO FOOTER */}
+              <View style={styles.footer}>
+                <Text style={styles.footerText}>
+                  {t.gallery.uploaded_by}: {getUploaderName(selectedImage)}
+                </Text>
+
+                <Text style={styles.footerTime}>
+                  {new Date(selectedImage.uploaded_at).toLocaleString("vi-VN")}
+                </Text>
+              </View>
+            </>
           )}
-        </TouchableOpacity>
+        </View>
       </Modal>
     </SafeAreaView>
   );
 }
+
+/* ================= STYLES ================= */
+
+const styles = StyleSheet.create({
+  modalContainer: {
+    flex: 1,
+    backgroundColor: "black",
+    // ❌ bỏ justifyContent để giống A
+  },
+
+  closeBtn: {
+    position: "absolute",
+    top: 40, // ✅ giống A
+    right: 20,
+    zIndex: 10,
+  },
+
+  fullImage: {
+    width: "100%",
+    height: "100%",
+  },
+
+  footer: {
+    position: "absolute",
+    bottom: 0,
+    width: "100%",
+    padding: 20, // ✅ giống A
+    backgroundColor: "rgba(0,0,0,0.6)", // ✅ giống A
+  },
+
+  footerText: {
+    color: "white", // ✅ giống A
+  },
+
+  footerTime: {
+    color: "white",
+    fontSize: 12,
+    opacity: 0.8,
+    marginTop: 0, // ✅ A không có spacing riêng
+  },
+});

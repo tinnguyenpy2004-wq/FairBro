@@ -1,5 +1,5 @@
-import React from "react";
 import { View, Modal, TextInput, TouchableOpacity, Image } from "react-native";
+import { useState } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Group } from "@/services/api/group.api";
 import { GroupList } from "@/components/organisms/GroupList/GroupList";
@@ -55,6 +55,11 @@ export const GroupListTemplate: React.FC<Props> = ({
   const { colorScheme } = useColorScheme();
   const isDark = colorScheme === "dark";
 
+  const [isExpanded, setIsExpanded] = useState(false);
+
+  const displayedGroups = isExpanded ? groups : groups.slice(0, 10);
+  const showMoreVisible = !isExpanded && groups.length > 10;
+
   return (
     <SafeAreaView
       className="flex-1 bg-slate-50 dark:bg-slate-900"
@@ -64,10 +69,10 @@ export const GroupListTemplate: React.FC<Props> = ({
         {/* HEADER */}
         <View className="flex-row justify-between items-center mb-4">
           <View className="flex-row items-center gap-3">
-             <Image source={require('assets/logo_hd.png')} style={{width: 45, height: 45, borderRadius: 12}} />
-             <Text className="text-[22px] font-extrabold text-slate-900 dark:text-white">
-                {t.groups.title}
-             </Text>
+            <Image source={require('assets/logo_hd.png')} style={{ width: 45, height: 45, borderRadius: 12 }} />
+            <Text className="text-[22px] font-extrabold text-slate-900 dark:text-white">
+              {t.groups.title}
+            </Text>
           </View>
 
         </View>
@@ -85,14 +90,30 @@ export const GroupListTemplate: React.FC<Props> = ({
         </View>
 
         <GroupList
-          groups={groups}
+          groups={displayedGroups}
           onEdit={onEditGroup}
           onDelete={onDeleteGroup}
           onShare={onShareGroup}
           onEndReached={onEndReached}
           onRefresh={onRefresh}
           refreshing={refreshing}
-          ListFooterComponent={ListFooterComponent}
+          ListFooterComponent={
+            <>
+              {showMoreVisible && (
+                <TouchableOpacity
+                  onPress={() => setIsExpanded(true)}
+                  className="py-4 items-center"
+                >
+                  <View className="bg-slate-200 dark:bg-slate-700 px-4 py-2 rounded-full">
+                    <Text className="text-slate-600 dark:text-slate-300 font-semibold">
+                      Xem thêm
+                    </Text>
+                  </View>
+                </TouchableOpacity>
+              )}
+              {ListFooterComponent}
+            </>
+          }
         />
       </View>
     </SafeAreaView>
