@@ -58,18 +58,20 @@ export const getGroupDebtsApi = async (
   const res = await apiClient.get(`/api/v1/groups/${groupId}/debts`, {
     params: { page, limit }
   });
-  
+
   // Handle both old array/object format and new paginated items
   const data = res.data;
   if (Array.isArray(data)) return { debts: data };
   if (data && Array.isArray(data.items)) return { debts: data.items };
   if (data && Array.isArray(data.debts)) return { debts: data.debts };
-  
+
   return { debts: [] };
 };
 
 export const getGroups = async (): Promise<Group[]> => {
-  const res = await apiClient.get("/api/v1/groups");
+  const res = await apiClient.get("/api/v1/groups", {
+    params: { limit: 100 },
+  });
 
   // API mới: { items, total, ... }
   const items = Array.isArray(res.data?.items)
@@ -122,7 +124,7 @@ export interface GetGroupsResponse {
 
 export const getGroupsApi = async (
   page: number = 1,
-  limit: number = 10,
+  limit: number = 100,
 ): Promise<GetGroupsResponse> => {
   const res = await apiClient.get("/api/v1/groups", {
     params: { page, limit },

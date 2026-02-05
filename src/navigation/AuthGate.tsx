@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import * as Notifications from "expo-notifications";
+import * as SplashScreen from "expo-splash-screen";
 
 import { useAuthStore } from "@/services/store/auth.store";
 import AppNavigator from "./AppNavigator";
@@ -95,6 +96,17 @@ export default function AuthGate() {
       disconnectSSE();
     };
   }, [token]);
+
+  /**
+   * Effect 3: Hide Splash Screen when ready
+   */
+  useEffect(() => {
+    if (!isLoading && token) {
+      SplashScreen.hideAsync().catch((err) => {
+        console.warn("[SPLASH] Hide fail:", err);
+      });
+    }
+  }, [isLoading, token]);
 
   /**
    * UI

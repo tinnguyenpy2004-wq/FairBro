@@ -19,10 +19,12 @@ export const useBalance = () => {
         try {
             setLoading(true);
 
-            // 1. Fetch Global Summary
+            // 2. Fetch Global Summary
             const globalRes = await getGlobalBalanceSummary();
             if (globalRes.balances.length > 0) {
-                setBalanceData(globalRes.balances[0]);
+                // Prioritize VND, else pick the first one
+                const vndBalance = globalRes.balances.find(b => b.currency === 'VND');
+                setBalanceData(vndBalance || globalRes.balances[0]);
             }
 
             // 2. Fetch Groups and their individual balances

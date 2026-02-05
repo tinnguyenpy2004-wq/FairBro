@@ -28,31 +28,31 @@ export function GroupListScreen() {
   /* ================= LOAD GROUPS ================= */
 
   const token = useAuthStore(s => s.token);
-  
+
   const loadGroups = async () => {
-  if (!token) {
-    console.log("No token yet, skipping group fetch");
-    setLoading(false);
-    SplashScreen.hideAsync();
-    return;
-  }
+    if (!token) {
+      console.log("No token yet, skipping group fetch");
+      setLoading(false);
+      SplashScreen.hideAsync();
+      return;
+    }
 
-  try {
-  setLoading(true);
+    try {
+      setLoading(true);
 
-  const groups = await getGroups(); // ✅ Group[]
+      const groups = await getGroups(); // ✅ Group[]
 
-  console.log("Loaded groups:", groups);
+      console.log("Loaded groups:", groups);
 
-  setGroups(groups);
-} finally {
-  setLoading(false);
-}
-};
+      setGroups(groups);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
     if (token) {
-        loadGroups();
+      loadGroups();
     }
   }, [token]);
 
@@ -85,12 +85,12 @@ export function GroupListScreen() {
         groups={filteredGroups}
         keyword={keyword}
         onChangeKeyword={setKeyword}
-        onPressAdd={() => {}} // Placeholder or remove from interface if cleaned up
+        onPressAdd={() => { }} // Placeholder or remove from interface if cleaned up
         showJoinModal={false} // Placeholder
         inviteCode=""
-        onChangeInviteCode={() => {}}
-        onCloseJoin={() => {}}
-        onJoinGroup={() => {}}
+        onChangeInviteCode={() => { }}
+        onCloseJoin={() => { }}
+        onJoinGroup={() => { }}
         onEditGroup={(group) => {
           navigation.navigate("GroupEdit", { groupId: group.id });
         }}

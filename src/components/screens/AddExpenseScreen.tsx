@@ -131,11 +131,8 @@ export default function AddExpenseScreen() {
   console.log("getCategoriesApi trả về:", categoryRes);
   console.log("Type của response:", typeof categoryRes);
 
-const categories = Array.isArray(categoryRes)
-  ? categoryRes
-  : categoryRes?.items ?? [];
-
-setCategories(categories);
+   const categories = categoryRes;
+   setCategories(categories);
 } catch (catErr: any) {
   console.error("!!! getCategoriesApi LỖI !!!");
   console.error("Error message:", catErr.message);
@@ -256,24 +253,38 @@ setCategories(categories);
 
         // Upload images nếu có
         if (images.length > 0 && transactionId) {
-          const files = images.map((img, index) => ({
-            uri: img.uri,
-            name: img.fileName || `receipt_${Date.now()}_${index}.jpg`,
-            type: img.mimeType || "image/jpeg",
-          }));
-          await uploadTransactionAttachmentsApi(data.group.id, transactionId, files);
+          try {
+            const files = images.map((img, index) => ({
+              uri: img.uri,
+              name: img.fileName || `receipt_${Date.now()}_${index}.jpg`,
+              type: img.mimeType || "image/jpeg",
+            }));
+            await uploadTransactionAttachmentsApi(data.group.id, transactionId, files);
+          } catch (uploadErr: any) {
+            console.error("Upload failed:", uploadErr);
+            Toast.show({
+              type: "info",
+              text1: "Đã lưu khoản chi",
+              text2: "Tuy nhiên ảnh không tải lên được. Vui lòng thử lại sau.",
+              visibilityTime: 4000
+            });
+            // Don't throw here, let it finish as success for creation
+          }
         }
 
-        Toast.show({
-          type: "success",
-          text1: "Thành công",
-          text2: "Khoản chi đã được lưu!",
-        });
+        if (!((images.length > 0 && transactionId) && false)) { // Dummy check to keep flow or just simplified
+             Toast.show({
+                type: "success",
+                text1: "Thành công",
+                text2: "Khoản chi đã được lưu!",
+             });
+        }
       }
 
       setImages([]);
       navigation.goBack();
     } catch (err: any) {
+      // Logic for CREATION error only
       Toast.show({
         type: "error",
         text1: "Lỗi",

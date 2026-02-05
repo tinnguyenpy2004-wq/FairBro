@@ -2,6 +2,7 @@ import React from "react";
 import { View, TouchableOpacity } from "react-native";
 import { Text as AppText } from "@/components/atoms/Text/Text";
 import { useColorScheme } from "nativewind";
+import { formatCurrency } from "@/utils/formatCurrency";
 
 type Props = {
   title: string;
@@ -77,7 +78,7 @@ export default function ExpenseItem({
                 color: isDark ? "#F8FAFC" : "#0F172A",
             }}
         >
-            {amount.toLocaleString()} {currency === "VND" ? "₫" : currency}
+            {formatCurrency(amount)}
         </AppText>
       </View>
     </TouchableOpacity>
