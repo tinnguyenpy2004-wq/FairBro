@@ -11,7 +11,8 @@ export type GroupRole = 'owner' | 'admin' | 'member';
 export interface CreateGroupPayload {
   name: string;
   description: string;
-  group_type: GroupType;
+  category_id?: string;
+  custom_group_type?: string;
   currency: string;
   temp_members: string[];
 }
@@ -34,6 +35,7 @@ export interface Group {
   id: string;
   name: string;
   group_type: GroupType;
+  display_group_type?: string;
   role: GroupRole;
   member_count: number;
   your_balance: number;
@@ -47,6 +49,7 @@ export interface GroupInfo {
   name: string;
   description?: string;
   group_type: GroupType;
+  display_group_type?: string;
   currency: string;
   status: 'active' | 'archived';
   owner_id: string;
@@ -62,6 +65,8 @@ export interface GroupMember {
   };
   role: GroupRole;
   joined_at: string;
+  is_guest: boolean;
+  can_delete: boolean;
 }
 
 export interface GroupDetailResponse {
@@ -76,8 +81,11 @@ export interface ApiGroupMember {
   full_name: string;
   avatar_url?: string | null;
   role: GroupRole;
+  is_guest: boolean;
+  can_delete: boolean;
   joined_at: string;
 }
+
 
 // ================== JOIN / INVITE ==================
 

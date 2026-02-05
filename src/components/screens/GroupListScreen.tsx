@@ -10,8 +10,10 @@ import {
 
 import { LoadingScreen } from "@/components/atoms/LoadingScreen/LoadingScreen";
 import { GroupListTemplate } from "@/components/templates/GroupListTemplate";
-import { getGroups, Group, joinGroupByCodeApi, deleteGroupApi } from "@/services/api/group.api";
+import { Group } from "@/domain/models/Group";
 import { useAuthStore } from "@/services/store/auth.store";
+import { deleteGroupApi, getGroups } from "@/services/api/group.api";
+
 
 export function GroupListScreen() {
   const route = useRoute<any>();
@@ -26,33 +28,31 @@ export function GroupListScreen() {
   /* ================= LOAD GROUPS ================= */
 
   const token = useAuthStore(s => s.token);
-  
+
   const loadGroups = async () => {
-    // If no token, maybe we shouldn't fetch yet?
-    // Actually, Guest login might happen late.
+    if (!token) {
+      console.log("No token yet, skipping group fetch");
+      setLoading(false);
+      SplashScreen.hideAsync();
+      return;
+    }
+
     try {
       setLoading(true);
-      const data = await getGroups();
-      setGroups(data);
-    } catch {
-       // Silent fail or just log? Toast might be annoying on startup
-       // But user needs to know.
-      //  Toast.show({
-      //    type: "error",
-      //    text1: "Lỗi",
-      //    text2: "Không thể tải danh sách nhóm",
-      //  });
-      console.log("Failed to load groups (likely no token yet)");
+
+      const groups = await getGroups(); // ✅ Group[]
+
+      console.log("Loaded groups:", groups);
+
+      setGroups(groups);
     } finally {
       setLoading(false);
-      // Hide splash screen after first load (success or fail)
-      SplashScreen.hideAsync();
     }
   };
 
   useEffect(() => {
     if (token) {
-        loadGroups();
+      loadGroups();
     }
   }, [token]);
 
@@ -85,13 +85,12 @@ export function GroupListScreen() {
         groups={filteredGroups}
         keyword={keyword}
         onChangeKeyword={setKeyword}
-        onPressAdd={() => {}} // Placeholder or remove from interface if cleaned up
+        onPressAdd={() => { }} // Placeholder or remove from interface if cleaned up
         showJoinModal={false} // Placeholder
         inviteCode=""
-        onChangeInviteCode={() => {}}
-        onCloseJoin={() => {}}
-        onJoinGroup={() => {}}
-        onJoinGroup={() => {}}
+        onChangeInviteCode={() => { }}
+        onCloseJoin={() => { }}
+        onJoinGroup={() => { }}
         onEditGroup={(group) => {
           navigation.navigate("GroupEdit", { groupId: group.id });
         }}

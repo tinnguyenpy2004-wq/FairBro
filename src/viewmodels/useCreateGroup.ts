@@ -1,16 +1,36 @@
 import { useState } from 'react';
-import { CreateGroupPayload, GroupType } from '@/domain/models/Group';
+import { CreateGroupPayload } from '@/domain/models/Group';
 import { useGroupStore } from '@/services/store/group.store';
+import { getCategoriesApi } from '@/services/api/category';
+import { useEffect } from 'react';
 
 export function useCreateGroupViewModel() {
   const { createGroup } = useGroupStore();
 
+  useEffect(() => {
+    fetchCategories();
+  }, []);
+
+  const fetchCategories = async () => {
+    try {
+      const data = await getCategoriesApi({ scope: 'GROUP', page: 1, limit: 100 });
+      setCategories(Array.isArray(data) ? data : []);
+    } catch (error) {
+      console.error('Failed to fetch categories', error);
+    } finally {
+      setLoadingCategories(false);
+    }
+  };
+
   const [loading, setLoading] = useState(false);
+  const [categories, setCategories] = useState<any[]>([]);
+  const [loadingCategories, setLoadingCategories] = useState(true);
 
   const [form, setForm] = useState({
     name: '',
     description: '',
-    group_type: 'trip' as GroupType,
+    selectedCategoryId: null as string | null,
+    customType: '',
     currency: 'VND',
   });
 
@@ -25,9 +45,18 @@ export function useCreateGroupViewModel() {
       throw new Error('GROUP_NAME_REQUIRED');
     }
 
+    if (!form.selectedCategoryId && !form.customType.trim()) {
+       throw new Error('CATEGORY_REQUIRED'); // Or handle UI validation
+    }
+
     const payload: CreateGroupPayload = {
-      ...form,
+      name: form.name,
+      description: form.description,
+      currency: form.currency,
       temp_members: members.filter((m) => m.trim() !== ''),
+      ...(form.selectedCategoryId === 'OTHER' 
+          ? { custom_group_type: form.customType } 
+          : { category_id: form.selectedCategoryId! })
     };
 
     try {
@@ -41,6 +70,8 @@ export function useCreateGroupViewModel() {
   return {
     form,
     setForm,
+    categories,
+    loadingCategories,
     members,
     setMembers,
     loading,

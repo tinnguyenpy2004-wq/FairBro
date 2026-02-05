@@ -19,16 +19,19 @@ export const useBalance = () => {
         try {
             setLoading(true);
 
-            // 1. Fetch Global Summary
+            // 2. Fetch Global Summary
             const globalRes = await getGlobalBalanceSummary();
             if (globalRes.balances.length > 0) {
-                setBalanceData(globalRes.balances[0]);
+                // Prioritize VND, else pick the first one
+                const vndBalance = globalRes.balances.find(b => b.currency === 'VND');
+                setBalanceData(vndBalance || globalRes.balances[0]);
             }
 
             // 2. Fetch Groups and their individual balances
-            const groups = await getGroupsApi();
+            const groupsRes = await getGroupsApi(1, 100);
+            const groups = Array.isArray(groupsRes) ? groupsRes : (groupsRes.items || []);
             
-            const balances = await Promise.all(groups.map(async (group) => {
+            const balances = await Promise.all(groups.map(async (group: Group) => {
                 try {
                     const bal = await getMyGroupBalanceApi(group.id);
                     return {

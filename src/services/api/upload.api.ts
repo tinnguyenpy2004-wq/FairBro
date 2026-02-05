@@ -1,5 +1,7 @@
 import { apiClient } from "./axios.client";
 
+/* ================= TYPES ================= */
+
 export interface AttachmentItem {
   id: string;
   file_url: string;
@@ -25,73 +27,79 @@ export interface AttachmentsResponse {
   };
 }
 
+/* ================= API ================= */
+
 export const getGroupAttachmentsApi = async (
   groupId: string,
   page = 1,
-  limit = 20
+  limit = 20,
 ): Promise<AttachmentsResponse> => {
   const res = await apiClient.get(`/api/v1/upload/${groupId}`, {
     params: { page, limit },
   });
+
   return res.data;
 };
 
-// ...
-import { API_BASE_URL } from "@/config/env";
+import { Platform } from "react-native";
+
 import { TokenManager } from "@/services/api/token.manager";
+import { API_BASE_URL } from "@/config/env";
 
 export const uploadTransactionAttachmentsApi = async (
   groupId: string,
   transactionId: string,
-  files: { uri: string; name: string; type: string }[]
-): Promise<any[]> => {
-  if (!files.length) return [];
-
-  console.log("📤 UPLOADING FILES (FETCH):", files.length);
-
+  files: any[],
+) => {
+  const results = [];
   const token = TokenManager.getToken();
 
-  // Map each file to a separate upload request
-  const uploadPromises = files.map(async (file) => {
+  // Upload sequentially to avoid network congestion/issues on Android
+  for (const file of files) {
     const formData = new FormData();
     
-    // 1. File (Singular 'file' as per Swagger)
-    const filePayload = {
-      uri: file.uri,
-      name: file.name || `photo_${Date.now()}.jpg`,
-      type: file.type || "image/jpeg",
-    };
-    formData.append("file", filePayload as any);
+    let uri = file.uri;
+    if (Platform.OS === "android" && !uri.startsWith("file://")) {
+        uri = `file://${uri}`;
+    }
 
-    // 2. Metadata Fields (Snake case as per Swagger)
+    const fileType = file.type || "image/jpeg";
+    const fileName = file.name || `upload_${Date.now()}.jpg`;
+
+    formData.append("file", {
+      uri: uri,
+      name: fileName,
+      type: fileType,
+    } as any);
+    
     formData.append("group_id", groupId);
     formData.append("transaction_id", transactionId);
 
-    // 3. Use FETCH instead of Axios to avoid Interceptor/Header issues on Android
-    const response = await fetch(`${API_BASE_URL}/api/v1/upload`, {
-      method: "POST",
-      body: formData,
-      headers: {
-        Authorization: `Bearer ${token}`,
-        // 🚨 IMPORTANT: Do NOT set Content-Type for FormData in fetch
-        // React Native will automatically set it to multipart/form-data with boundary
-      },
-    });
+    console.log("Using FETCH to upload:", fileName, uri);
 
-    if (!response.ok) {
-        const errorText = await response.text();
-        console.error("UPLOAD FETCH ERROR:", response.status, errorText);
-        throw new Error(`Upload failed: ${response.status}`);
+    try {
+        const response = await fetch(`${API_BASE_URL}/api/v1/upload`, {
+            method: 'POST',
+            headers: {
+                'Accept': 'application/json',
+                'Authorization': token ? `Bearer ${token}` : '',
+                // 'Content-Type': 'multipart/form-data', // Fetch automatically sets this with boundary
+            },
+            body: formData,
+        });
+
+        if (!response.ok) {
+            const errorText = await response.text();
+            throw new Error(`Upload failed: ${response.status} ${errorText}`);
+        }
+
+        const data = await response.json();
+        results.push(data);
+    } catch (error) {
+        console.error("Upload error (FETCH) for file:", fileName, error);
+        throw error;
     }
-
-    return response.json();
-  });
-
-  try {
-    const responses = await Promise.all(uploadPromises);
-    return responses;
-  } catch (err) {
-    console.error("UPLOAD ERROR", err);
-    throw err;
   }
+
+  return results;
 };

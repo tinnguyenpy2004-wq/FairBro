@@ -96,16 +96,18 @@ export default function SettingsScreen() {
     Toast.show({ type: "info", text1: "Coming soon!" });
 
   const handleLogout = async () => {
-      await logout();
-      await loginAsGuest(); // Auto-login as guest -> Goes to "My Groups"
-      
-      // Force reset navigation to Main stack (Home) to refresh all screens and remove Settings from back stack
-      navigation.reset({
-        index: 0,
-        routes: [{ name: 'Main' }],
-      });
-  };
+    await logout();
+    await loginAsGuest(); // Auto-login as guest -> Goes to "My Groups"
 
+    // Force reset navigation to Main stack (Home) to refresh all screens and remove Settings from back stack
+    navigation.reset({
+      index: 0,
+      routes: [{ name: 'Main' }],
+    });
+  };
+  const handleUpgradePremium = () => {
+    navigation.navigate("Subscription");
+  };
   return (
     <>
       <SettingsTemplate
@@ -123,6 +125,7 @@ export default function SettingsScreen() {
         onEditProfile={handleOpenEdit}
         onDeleteProfile={user?.email ? handleDeleteAccount : undefined}
         onSignInGoogle={loginWithGoogle}
+        onUpgradePremium={handleUpgradePremium}
       />
 
       {/* Simple Edit Modal */}

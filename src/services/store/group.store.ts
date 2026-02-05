@@ -13,14 +13,14 @@ export const useGroupStore = create<GroupStore>((set) => ({
 
   fetchGroups: async () => {
     const data = await getGroupsApi();
-    set({ groups: data });
+    set({ groups: data.items });
   },
 
   createGroup: async (payload) => {
     await createGroupApi(payload);
     // refresh list after create
     const groups = await getGroupsApi();
-    set({ groups });
+    set({ groups: groups.items });
   },
 
   clearGroups: () => set({ groups: [] }),

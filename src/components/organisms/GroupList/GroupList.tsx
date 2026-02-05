@@ -2,18 +2,26 @@ import { FlatList, View, Text } from "react-native";
 import { Group } from "@/services/api/group.api";
 import { useNavigation } from "@react-navigation/native";
 import { GroupItem } from "@/components/molecules/GroupItem/GroupItem";
-import { useLanguageStore } from "@/services/store/language.store"; 
+import { useLanguageStore } from "@/services/store/language.store";
 
 export function GroupList({
   groups,
   onEdit,
   onDelete,
   onShare,
+  onEndReached,
+  onRefresh,
+  refreshing = false,
+  ListFooterComponent,
 }: {
   groups: Group[];
   onEdit?: (group: Group) => void;
   onDelete?: (group: Group) => void;
   onShare?: (group: Group) => void;
+  onEndReached?: () => void;
+  onRefresh?: () => void;
+  refreshing?: boolean;
+  ListFooterComponent?: React.ReactElement | null;
 }) {
   const navigation = useNavigation<any>();
   const t = useLanguageStore((s) => s.t);
@@ -37,7 +45,6 @@ export function GroupList({
       )}
       showsVerticalScrollIndicator={false}
 
-      /* 🔥 FIX CHÍ MẠNG */
       style={{ flex: 1 }}
       contentContainerStyle={{
         flexGrow: 1,
@@ -58,6 +65,7 @@ export function GroupList({
           </Text>
         </View>
       }
+      ListFooterComponent={ListFooterComponent}
     />
   );
 }

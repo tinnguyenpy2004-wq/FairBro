@@ -6,7 +6,7 @@ import {
   Modal,
   TouchableOpacity,
   Image,
-  Text as RNText // Use if needed, but we used AppText usually
+  Text as RNText,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import Toast from "react-native-toast-message";
@@ -15,8 +15,6 @@ import {
   useRoute,
   useFocusEffect,
 } from "@react-navigation/native";
-import { GroupDetailTemplate } from "../templates/GroupDetailTemplate";
-
 import { AddExpenseTemplate } from "../templates/AddExpenseTemplate";
 import {
   getGroupDetailApi,
@@ -28,15 +26,12 @@ import { Transaction, TransactionPayload } from "@/domain/models/Expense";
 import {
   createTransactionApi,
   getTransactionsApi,
-  updateTransactionApi
+  updateTransactionApi,
 } from "@/services/api/expense.api";
 import { uploadTransactionAttachmentsApi } from "@/services/api/upload.api";
 import { Category } from "@/domain/models/Category";
 import { getCategoriesApi } from "@/services/api/category";
-import { GroupBalanceScreen } from "./GroupBalanceScreen";
-import { GroupPhotosScreen } from "./GroupPhotosScreen";
 import * as ImagePicker from "expo-image-picker";
-
 import { useColorScheme } from "nativewind";
 import { Colors } from "@/constants/Colors";
 
@@ -49,108 +44,164 @@ export default function AddExpenseScreen() {
   const isDark = colorScheme === "dark";
   const colors = Colors[isDark ? "dark" : "light"];
 
-  const [tab, setTab] = useState<TabType>("expense");
   const [data, setData] = useState<GroupDetailResponse | null>(null);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
   const [categories, setCategories] = useState<Category[]>([]);
   const [images, setImages] = useState<ImagePicker.ImagePickerAsset[]>([]);
   const [previewUri, setPreviewUri] = useState<string | null>(null);
+
   const t = useLanguageStore((s) => s.t);
 
-
-  /* ================= FETCH ================= */
-
+  /* ================= FETCH DATA ================= */
   const fetchAllData = async () => {
-    try {
-      setLoading(true);
+  try {
+    setLoading(true);
 
-      const [groupRes, transRes, categoryRes] = await Promise.all([
-        getGroupDetailApi(groupId),
-        getTransactionsApi(groupId, 1, 20),
-        getCategoriesApi(),
-      ]);
+    // ────────────────────────────────────────────────
+    // 0. Kiểm tra đầu vào quan trọng nhất
+    // ────────────────────────────────────────────────
+    console.log("=== FETCH START ===");
+    console.log("groupId từ route.params:", groupId);
+    console.log("transaction từ route.params:", transaction ? transaction.id : "không có");
 
-      setData(groupRes);
-      setTransactions(transRes.transactions);
-      setCategories(categoryRes);
-    } catch (err) {
-      Toast.show({
-        type: "error",
-        text1: "Lỗi",
-        text2: "Không thể tải dữ liệu nhóm",
-      });
-    } finally {
-      setLoading(false);
+    if (!groupId) {
+      throw new Error("groupId không tồn tại hoặc undefined");
     }
-  };
+
+    // ────────────────────────────────────────────────
+    // 1. Lấy thông tin nhóm (bắt buộc)
+    // ────────────────────────────────────────────────
+    console.log(`Gọi API getGroupDetailApi với groupId = ${groupId}`);
+
+    let groupRes;
+    try {
+      groupRes = await getGroupDetailApi(groupId);
+      console.log("→ getGroupDetailApi THÀNH CÔNG");
+      console.log("Group name:", groupRes.group?.name);
+      console.log("Group id:", groupRes.group?.id);
+      console.log("Số members:", groupRes.members?.length || 0);
+      setData(groupRes);
+    } catch (groupErr: any) {
+      console.error("→ getGroupDetailApi THẤT BẠI");
+      console.error("Lỗi chi tiết:", groupErr);
+
+      // In các thông tin lỗi phổ biến nhất
+      if (groupErr.response) {
+        console.error("Status code:", groupErr.response.status);
+        console.error("Response data:", groupErr.response.data);
+        console.error("Message từ server:", groupErr.response.data?.message || groupErr.response.data?.detail);
+      } else if (groupErr.request) {
+        console.error("Không nhận được phản hồi từ server (network error?)");
+      } else {
+        console.error("Lỗi khác:", groupErr.message);
+      }
+
+      throw groupErr; // ném tiếp để vào catch ngoài
+    }
+
+    // ────────────────────────────────────────────────
+    // 2. Lấy danh sách giao dịch (không bắt buộc)
+    // ────────────────────────────────────────────────
+    try {
+      console.log(`Gọi getTransactionsApi cho group ${groupId}`);
+      const transRes = await getTransactionsApi(groupId, 1, 20);
+
+      // Vì API trả về Transaction[] trực tiếp
+      const items: Transaction[] = Array.isArray(transRes) ? transRes : [];
+
+      setTransactions(items);
+
+
+    } catch (transErr: any) {
+      console.warn("getTransactionsApi thất bại (không ảnh hưởng chính)");
+      console.warn(transErr?.message || transErr);
+      setTransactions([]);
+    }
+
+    // ────────────────────────────────────────────────
+    // 3. Lấy danh mục (không bắt buộc)
+    // ────────────────────────────────────────────────
+ try {
+  console.log("Bắt đầu gọi getCategoriesApi");
+  console.log("Params:", { scope: "TRANS", page: 1, limit: 100 });
+
+  const categoryRes = await getCategoriesApi({ scope: "TRANS", page: 1, limit: 100 });
+
+  console.log("getCategoriesApi trả về:", categoryRes);
+  console.log("Type của response:", typeof categoryRes);
+
+   const categories = categoryRes;
+   setCategories(categories);
+} catch (catErr: any) {
+  console.error("!!! getCategoriesApi LỖI !!!");
+  console.error("Error message:", catErr.message);
+  console.error("Error object:", catErr);
+  if (catErr.response) {
+    console.error("Status:", catErr.response.status);
+    console.error("Server response:", catErr.response.data);
+  }
+  setCategories([]);
+}
+
+    
+    console.log("=== FETCH HOÀN TẤT THÀNH CÔNG ===");
+  } catch (err: any) {
+    console.error("=== FETCH LỖI NẶNG ===");
+    console.error("Lỗi chính:", err);
+
+    let errorMessage = "Không thể tải thông tin nhóm";
+
+    if (err.response) {
+      const status = err.response.status;
+      if (status === 401 || status === 403) {
+        errorMessage = "Phiên đăng nhập hết hạn hoặc không có quyền truy cập";
+      } else if (status === 404) {
+        errorMessage = "Nhóm không tồn tại hoặc đã bị xóa";
+      } else if (status >= 500) {
+        errorMessage = "Lỗi máy chủ, vui lòng thử lại sau";
+      }
+    } else if (err.message.includes("groupId")) {
+      errorMessage = "Dữ liệu nhóm không hợp lệ (groupId thiếu)";
+    }
+
+    Toast.show({
+      type: "error",
+      text1: "Lỗi",
+      text2: errorMessage,
+      visibilityTime: 5000,
+    });
+  } finally {
+    setLoading(false);
+    console.log("=== FETCH KẾT THÚC ===");
+  }
+};
 
   useFocusEffect(
     useCallback(() => {
       fetchAllData();
-    }, [groupId]),
+    }, [groupId])
   );
 
-  /* ================= ADD TRANSACTION ================= */
-
-  const handleAddTransaction = async (payload: TransactionPayload) => {
-    if (!data?.group.id) return;
-
-    try {
-      if (transaction) {
-          // UPDATE
-          await updateTransactionApi(transaction.id, payload);
-          Toast.show({
-            type: "success",
-            text1: t.transaction?.update_success || "Cập nhật thành công",
-          });
-      } else {
-          // CREATE
-          const res = await createTransactionApi(data.group.id, payload);
-          // 2. Upload Images (if any)
-            if (images.length > 0 && res.id) {
-                const files = images.map((img, index) => ({
-                    uri: img.uri,
-                    name: img.fileName || `receipt_${Date.now()}_${index}.jpg`,
-                    type: img.mimeType || 'image/jpeg',
-                }));
-                await uploadTransactionAttachmentsApi(data.group.id, res.id, files);
-            }
-          Toast.show({
-            type: "success",
-            text1: "Thành công",
-            text2: "Khoản chi đã được lưu!",
-          });
-      }
-
-      setImages([]); // Clear images
-      navigation.goBack(); // Always go back (both update and create)
-    } catch (err: any) {
-      Toast.show({
-        type: "error",
-        text1: "Lỗi",
-        text2:
-          err?.response?.data?.message ||
-          err?.response?.data?.detail?.[0]?.msg ||
-          "Lỗi tạo chi tiêu",
-      });
-      throw err;
-    }
-  };
-
+  /* ================= IMAGE PICKER PERMISSIONS ================= */
   useEffect(() => {
     (async () => {
       const { status: libraryStatus } =
         await ImagePicker.requestMediaLibraryPermissionsAsync();
-      const { status: cameraStatus } = 
+      const { status: cameraStatus } =
         await ImagePicker.requestCameraPermissionsAsync();
-      
+
       if (libraryStatus !== "granted" || cameraStatus !== "granted") {
-        // Optional: Toast warning
+        Toast.show({
+          type: "info",
+          text1: "Quyền truy cập",
+          text2: "Vui lòng cấp quyền để chọn ảnh",
+        });
       }
     })();
   }, []);
 
+  /* ================= IMAGE HANDLERS ================= */
   const pickImageLibrary = async () => {
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ImagePicker.MediaTypeOptions.Images,
@@ -179,53 +230,138 @@ export default function AddExpenseScreen() {
     setImages((prev) => prev.filter((img) => img.uri !== uri));
   };
 
-  /* ================= LOADING ================= */
+  /* ================= CREATE / UPDATE TRANSACTION ================= */
+  const handleAddTransaction = async (payload: TransactionPayload) => {
+    if (!data?.group?.id) return;
 
+    try {
+      let transactionId: string | undefined;
+
+      if (transaction) {
+        // Update
+        await updateTransactionApi(transaction.id, payload);
+        transactionId = transaction.id;
+        Toast.show({
+          type: "success",
+          text1: "Thành công",
+          text2: t.transaction?.update_success || "Cập nhật thành công",
+        });
+      } else {
+        // Create
+        const res = await createTransactionApi(data.group.id, payload);
+        transactionId = res.id;
+
+        // Upload images nếu có
+        if (images.length > 0 && transactionId) {
+          try {
+            const files = images.map((img, index) => ({
+              uri: img.uri,
+              name: img.fileName || `receipt_${Date.now()}_${index}.jpg`,
+              type: img.mimeType || "image/jpeg",
+            }));
+            await uploadTransactionAttachmentsApi(data.group.id, transactionId, files);
+          } catch (uploadErr: any) {
+            console.error("Upload failed:", uploadErr);
+            Toast.show({
+              type: "info",
+              text1: "Đã lưu khoản chi",
+              text2: "Tuy nhiên ảnh không tải lên được. Vui lòng thử lại sau.",
+              visibilityTime: 4000
+            });
+            // Don't throw here, let it finish as success for creation
+          }
+        }
+
+        if (!((images.length > 0 && transactionId) && false)) { // Dummy check to keep flow or just simplified
+             Toast.show({
+                type: "success",
+                text1: "Thành công",
+                text2: "Khoản chi đã được lưu!",
+             });
+        }
+      }
+
+      setImages([]);
+      navigation.goBack();
+    } catch (err: any) {
+      // Logic for CREATION error only
+      Toast.show({
+        type: "error",
+        text1: "Lỗi",
+        text2:
+          err?.response?.data?.message ||
+          err?.response?.data?.detail?.[0]?.msg ||
+          "Không thể lưu khoản chi",
+      });
+    }
+  };
+
+  /* ================= LOADING STATE ================= */
   if (loading || !data) {
     return (
-      <View style={[styles.loadingCenter, { backgroundColor: isDark ? colors.background : "#F8F9FB" }]}> 
+      <View
+        style={[
+          styles.loadingCenter,
+          { backgroundColor: isDark ? colors.background : "#F8F9FB" },
+        ]}
+      >
         <ActivityIndicator size="large" color={colors.primary} />
       </View>
     );
   }
 
-  /* ================= UI ================= */
-
-  /* ================= UI ================= */
-
+  /* ================= MAIN UI ================= */
   return (
-      <View style={{ flex: 1, backgroundColor: isDark ? colors.background : "#fff" }}>
-        {/* Custom Header similar to GroupDetailTemplate but just for this screen */}
-        {/* Or we can reuse GroupDetailTemplate but hide bottom bar? User said "Screen 2" just for adding. 
-            Ideally it should look like a modal or a separate screen. 
-            Let's keep it simple: Just header + Form. 
-        */}
-        <View style={{ paddingTop: 40, paddingHorizontal: 16, paddingBottom: 10, flexDirection: 'row', alignItems: 'center' }}>
-            <TouchableOpacity onPress={() => navigation.goBack()} style={{ padding: 8 }}>
-                <Ionicons name="arrow-back" size={24} color={isDark ? "#fff" : "#000"} /> 
-                {/* We should use theme colors properly later, but keeping it simple for now or use NativeWind/Colors */}
-            </TouchableOpacity>
-            <View style={{ marginLeft: 16 }}>
-               <RNText style={{ fontSize: 18, fontWeight: '700', color: isDark ? "#fff" : "#000" }}>{transaction ? (t.transaction?.edit_title || "Edit Expense") : t.group_detail.add_expense}</RNText>
-               <RNText style={{ fontSize: 12, color: isDark ? "#94A3B8" : "#666" }}>{data?.group.name}</RNText>
-            </View>
+    <View style={{ flex: 1, backgroundColor: isDark ? colors.background : "#fff" }}>
+      {/* Header */}
+      <View
+        style={{
+          paddingTop: 40,
+          paddingHorizontal: 16,
+          paddingBottom: 10,
+          flexDirection: "row",
+          alignItems: "center",
+        }}
+      >
+        <TouchableOpacity onPress={() => navigation.goBack()} style={{ padding: 8 }}>
+          <Ionicons name="arrow-back" size={24} color={isDark ? "#fff" : "#000"} />
+        </TouchableOpacity>
+        <View style={{ marginLeft: 16 }}>
+          <RNText
+            style={{
+              fontSize: 18,
+              fontWeight: "700",
+              color: isDark ? "#fff" : "#000",
+            }}
+          >
+            {transaction
+              ? t.transaction?.edit_title || "Chỉnh sửa khoản chi"
+              : t.group_detail?.add_expense || "Thêm khoản chi"}
+          </RNText>
+          <RNText
+            style={{ fontSize: 12, color: isDark ? "#94A3B8" : "#666" }}
+          >
+            {data.group.name}
+          </RNText>
         </View>
+      </View>
 
-        <AddExpenseTemplate
-          groupId={data.group.id}
-          expenses={[]} // No longer showing list here
-          members={data?.members || []}
-          currency={data?.group.currency || "VND"}
-          categories={categories}
-          onAddTransaction={handleAddTransaction}
-          initialData={transaction}
-          images={images}
-          onPickLibrary={pickImageLibrary}
-          onPickCamera={pickImageCamera}
-          onPreviewImage={setPreviewUri}
-          onRemoveImage={removeImage}
-        />
+      <AddExpenseTemplate
+        groupId={data.group.id}
+        expenses={[]}
+        members={Array.isArray(data.members) ? data.members : []}
+        currency={data.group.currency || "VND"}
+        categories={categories}
+        onAddTransaction={handleAddTransaction}
+        initialData={transaction}
+        images={images}
+        onPickLibrary={pickImageLibrary}
+        onPickCamera={pickImageCamera}
+        onPreviewImage={setPreviewUri}
+        onRemoveImage={removeImage}
+      />
 
+      {/* Preview Image Modal */}
       <Modal visible={!!previewUri} transparent animationType="fade">
         <TouchableOpacity
           style={{
@@ -255,6 +391,5 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "#F8F9FB",
   },
 });
