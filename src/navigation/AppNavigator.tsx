@@ -8,7 +8,7 @@ import AddExpenseScreen from "@/components/screens/AddExpenseScreen";
 import { GroupDebtDetailScreen } from "@/components/screens/GroupDebtDetailScreen";
 import CreateGroupScreen from "@/components/screens/CreateGroupScreen";
 import JoinGroupScreen from "@/components/screens/JoinGroupScreen";
-import { SubscriptionScreen } from "@/components/screens/SubscriptionScreen";
+
 
 export type RootStackParamList = {
   Auth: undefined;
@@ -17,9 +17,8 @@ export type RootStackParamList = {
   CreateGroup: undefined;
   JoinGroup: undefined;
   MagicLogin: undefined;
-  CheckEmail: { email: string }
+  CheckEmail: { email: string };
   DebtDetail: { groupId: string };
-  Subscription: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -31,7 +30,6 @@ const linking = {
   config: {
     screens: {
       JoinGroup: "join-group",
-      // Other screens can be added if needed, but only JoinGroup was requested
     },
   },
 };
@@ -46,7 +44,6 @@ export default function AppNavigator() {
         <Stack.Screen name="CreateGroup" component={CreateGroupScreen} />
         <Stack.Screen name="JoinGroup" component={JoinGroupScreen} />
         <Stack.Screen name="DebtDetail" component={GroupDebtDetailScreen} />
-        <Stack.Screen name="Subscription" component={SubscriptionScreen} />
       </Stack.Navigator>
     </NavigationContainer>
   );

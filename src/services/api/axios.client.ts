@@ -64,14 +64,14 @@ apiClient.interceptors.response.use(
     const status = error?.response?.status;
 
     if (status === 401) {
-       console.log("ℹ️ API 401 Unauthorized (Silent):", error?.config?.url);
+      console.log("ℹ️ API 401 Unauthorized (Silent):", error?.config?.url);
     } else {
-       console.error("❌ API ERROR:", {
-         url: error?.config?.url,
-         status: status,
-         data: error?.response?.data,
-         message: error.message,
-       });
+      console.error("❌ API ERROR:", {
+        url: error?.config?.url,
+        status: status,
+        data: error?.response?.data,
+        message: error.message,
+      });
     }
 
     return Promise.reject(error);

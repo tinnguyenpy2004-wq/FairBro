@@ -7,7 +7,6 @@ import { useNavigation, getFocusedRouteNameFromRoute } from "@react-navigation/n
 import { useColorScheme } from "nativewind";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { useAuthStore } from "@/services/store/auth.store";
 import { useLanguageStore } from "@/services/store/language.store";
 
 import GroupsStackNavigator from "./GroupsStackNavigator";

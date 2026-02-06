@@ -24,15 +24,15 @@ export const translations = {
       category_label: "Loại nhóm",
     },
     category: {
-        transportation: "Di chuyển",
-        food: "Ăn uống",
-        shopping: "Mua sắm",
-        entertainment: "Giải trí",
-        home: "Nhà cửa",
-        utilities: "Hóa đơn",
-        travel: "Du lịch",
-        health: "Sức khỏe",
-        other: "Khác"
+      transportation: "Di chuyển",
+      food: "Ăn uống",
+      shopping: "Mua sắm",
+      entertainment: "Giải trí",
+      home: "Nhà cửa",
+      utilities: "Hóa đơn",
+      travel: "Du lịch",
+      health: "Sức khỏe",
+      other: "Khác"
     },
     settings: {
       title: "Cài đặt",
@@ -161,6 +161,7 @@ export const translations = {
       edit: "Chỉnh sửa",
       admin: "Quản trị viên",
       member: "Thành viên",
+      info: "Thông báo",
     },
     transaction: {
       edit: "Sửa",
@@ -212,15 +213,15 @@ export const translations = {
       category_label: "Group Type",
     },
     category: {
-        transportation: "Transportation",
-        food: "Food & Drink",
-        shopping: "Shopping",
-        entertainment: "Entertainment",
-        home: "Home",
-        utilities: "Utilities",
-        travel: "Travel",
-        health: "Health",
-        other: "Other"
+      transportation: "Transportation",
+      food: "Food & Drink",
+      shopping: "Shopping",
+      entertainment: "Entertainment",
+      home: "Home",
+      utilities: "Utilities",
+      travel: "Travel",
+      health: "Health",
+      other: "Other"
     },
     settings: {
       title: "Settings",
@@ -270,7 +271,7 @@ export const translations = {
       split_with: "Split with",
       people: "people",
       no_expenses: "No expenses yet",
-      receipt_image: "Receipt / Image", 
+      receipt_image: "Receipt / Image",
       my_expenses: "My Expenses",
       total_expenses: "Total Expenses",
       split: "Split",
@@ -350,6 +351,7 @@ export const translations = {
       edit: "Edit",
       admin: "Admin",
       member: "Member",
+      info: "Information",
     },
     transaction: {
       edit: "Edit",

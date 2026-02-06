@@ -1,13 +1,13 @@
 import React from 'react';
-import { useColorScheme } from 'react-native';
 import Toast from 'react-native-toast-message';
 import { CreateGroupTemplate } from '@/components/templates/CreateGroupTemplate';
 import { useNavigation } from '@react-navigation/native';
 import { useCreateGroupViewModel } from '@/viewmodels/useCreateGroup';
 import { Colors } from '@/constants/Colors';
-
+import { useColorScheme } from "nativewind";
 export default function CreateGroupScreen() {
-  const theme = useColorScheme() || 'light';
+  const { colorScheme } = useColorScheme();
+  const theme = colorScheme || 'light';
   const color = Colors[theme];
   const navigation = useNavigation();
 

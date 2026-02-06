@@ -16,18 +16,18 @@ export default {
       resizeMode: "contain",
       backgroundColor: "#ffffff",
       dark: {
-        image: "./assets/splash-icon-dark.png",
+        image: "./assets/splash-icon-dark.jpg",
         backgroundColor: "#1f2937", // Matching slate-800 or just black. Uploaded image has generic dark bg. Let's use black or #121212. User said "background cùng màu đen". So #000000.
       },
     },
 
     ios: {
       supportsTablet: true,
-      bundleIdentifier: "com.fairbro.app"
+      bundleIdentifier: "com.amazing.fairbro"
     },
 
     android: {
-      package: "com.fairbro.app",
+      package: "com.amazing.fairbro",
       usesCleartextTraffic: true,
       adaptiveIcon: {
         foregroundImage: "./assets/adaptive-icon.png",

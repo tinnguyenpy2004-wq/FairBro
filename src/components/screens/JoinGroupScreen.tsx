@@ -11,16 +11,23 @@ import { MaterialCommunityIcons } from "@expo/vector-icons";
 import Toast from "react-native-toast-message";
 import { useColorScheme } from "nativewind";
 import { Text } from "@/components/atoms/Text/Text";
+import { Input } from "@/components/atoms/Input/Input";
 import { useLanguageStore } from "@/services/store/language.store";
-import { joinGroupByCodeApi, getGroupsApi } from "@/services/api/group.api";
-import { apiClient } from "@/services/api/axios.client";
+import { joinGroupByCodeApi, getGroupMembersApi } from "@/services/api/group.api";
+import { useGroupStore } from "@/services/store/group.store";
+import { Colors } from "@/constants/Colors";
 
 export default function JoinGroupScreen() {
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
   const t = useLanguageStore((s) => s.t);
+  const fetchGroups = useGroupStore((s) => s.fetchGroups);
+  const groups = useGroupStore((s) => s.groups);
+
   const { colorScheme } = useColorScheme();
-  const isDark = colorScheme === "dark";
+  const theme = colorScheme || "light";
+  const color = Colors[theme];
+
   const initialCode = route.params?.code;
   const [code, setCode] = useState(initialCode || "");
   const [loading, setLoading] = useState(false);
@@ -39,92 +46,58 @@ export default function JoinGroupScreen() {
   };
 
   const joinGroup = async (inputCode: string) => {
-    if (!inputCode.trim()) return;
+    const cleanCode = extractCode(inputCode);
+    if (!cleanCode) return;
 
     try {
       setLoading(true);
-      console.log("[JOIN] Bắt đầu join với code:", inputCode);
+      console.log("[JOIN] Starting join with code:", cleanCode);
 
-      await joinGroupByCodeApi(extractCode(inputCode));
-      console.log("[JOIN] Join API thành công");
+      await joinGroupByCodeApi(cleanCode);
 
       Toast.show({
         type: "success",
         text1: "Tham gia nhóm thành công!",
       });
 
-      // Lấy danh sách groups
-      const groups = await getGroupsApi();
-      console.log(
-        "[GROUPS] Danh sách groups:",
-        groups.map((g: any) => g.name),
-      );
+      // Refresh groups list in store
+      await fetchGroups();
 
-      if (groups.length === 0) {
+      // Get the joined group (the most recent one)
+      // Since fetchGroups updates the store, we need to wait for it or get the list from the store
+      // However, fetchGroups in group.store.ts doesn't return the groups, it just sets them.
+      // So we'll get the updated groups from the store.
+      const updatedGroups = useGroupStore.getState().groups;
+
+      if (!updatedGroups || updatedGroups.length === 0) {
         navigation.navigate("Main", { screen: "GroupsTab" });
         return;
       }
 
-      // Lấy group mới nhất (giả sử là group vừa join)
-      const latestGroup = groups[groups.length - 1];
+      const latestGroup = updatedGroups[updatedGroups.length - 1];
       const groupId = latestGroup.id;
-      console.log(
-        "[GROUPS] Group giả định vừa join:",
-        latestGroup.name,
-        groupId,
-      );
 
-      // Lấy members với type rõ ràng
-      const membersRes = await apiClient.get(
-        `/api/v1/groups/${groupId}/members`,
-      );
-      const members: Array<{
-        user_id: string;
-        full_name: string;
-        is_guest: boolean;
-        role: string;
-        can_delete: boolean;
-        joined_at: string;
-        avatar_url: string | null;
-      }> = membersRes.data.members || [];
+      // Get members using API service
+      const members = await getGroupMembersApi(groupId);
 
-      console.log(
-        "[MEMBERS] Danh sách members:",
-        members.map(
-          (m) =>
-            `${m.full_name} - is_guest: ${m.is_guest} - user_id: ${m.user_id}`,
-        ),
-      );
+      // Filter guest members (excluding owner)
+      const tempMembers = members.filter(m => m.is_guest && m.role !== "owner");
 
-      const tempMembers = members.filter( m => m.is_guest === true && m.role !== "owner");
+      console.log("[JOIN] Found temp members:", tempMembers.length);
 
-
-      console.log(
-        "[TEMP MEMBERS]",
-        tempMembers.map((m) => `${m.full_name} - ${m.user_id}`),
-      );
-
-      // Nếu có temp member → cho user chọn
       if (tempMembers.length > 0) {
         navigation.navigate("Main", {
           screen: "GroupsTab",
           params: {
             screen: "ClaimMember",
-            params: {
-              groupId,
-              tempMembers, // 👈 truyền list qua
-            },
+            params: { groupId, tempMembers },
           },
         });
       } else {
-        // Không có temp → về groups
         navigation.navigate("Main", { screen: "GroupsTab" });
       }
     } catch (err: any) {
-      console.error(
-        "[ERROR] JOIN ERROR:",
-        err?.response?.data || err?.message || err,
-      );
+      console.error("[JOIN] Error:", err);
       let msg = "Không thể tham gia nhóm";
       if (err?.response?.status === 409) msg = "Bạn đã là thành viên";
       if (err?.response?.status === 400 || err?.response?.status === 404)
@@ -137,14 +110,14 @@ export default function JoinGroupScreen() {
 
   return (
     <SafeAreaView
-      style={{ flex: 1, backgroundColor: isDark ? "#000" : "#fff" }}
+      style={{ flex: 1, backgroundColor: color.background }}
     >
       <View style={{ paddingHorizontal: 16, paddingTop: 10 }}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
           <MaterialCommunityIcons
             name="arrow-left"
             size={28}
-            color={isDark ? "#fff" : "#000"}
+            color={color.text}
           />
         </TouchableOpacity>
       </View>
@@ -157,29 +130,20 @@ export default function JoinGroupScreen() {
           paddingTop: 60,
         }}
       >
-        <MaterialCommunityIcons name="link-variant" size={80} color="#3b82f6" />
-
-        <Text style={{ fontSize: 24, fontWeight: "bold", marginVertical: 12 }}>
+        <MaterialCommunityIcons name="link-variant" size={80} color={color.primary} />
+        <Text style={{ fontSize: 24, fontWeight: "bold", marginVertical: 12, color: color.text }}>
           {t.groups?.join_group || "Tham gia nhóm"}
         </Text>
-
-        <Text style={{ marginBottom: 32, textAlign: "center" }}>
+        <Text style={{ marginBottom: 32, textAlign: "center", color: color.subText }}>
           {t.groups?.join_desc || "Dán link mời hoặc mã code"}
         </Text>
 
-        <TextInput
+        <Input
           value={code}
           onChangeText={setCode}
           autoCapitalize="none"
           placeholder="Nhập mã code hoặc link"
-          style={{
-            width: "100%",
-            height: 56,
-            backgroundColor: "#f1f5f9",
-            borderRadius: 12,
-            paddingHorizontal: 16,
-            marginBottom: 24,
-          }}
+          containerStyle="mb-6 w-full"
         />
 
         <TouchableOpacity
@@ -188,7 +152,7 @@ export default function JoinGroupScreen() {
           style={{
             width: "100%",
             height: 50,
-            backgroundColor: "#3b82f6",
+            backgroundColor: color.primary,
             borderRadius: 12,
             justifyContent: "center",
             alignItems: "center",

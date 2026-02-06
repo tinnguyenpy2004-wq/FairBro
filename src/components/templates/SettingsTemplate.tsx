@@ -194,10 +194,10 @@ export default function SettingsTemplate(props: Props) {
 
             <View>
               <Text className="text-base font-bold text-yellow-700 dark:text-yellow-300">
-                Upgrade to Premium
+                Nâng cấp lên Premium
               </Text>
               <Text className="text-sm text-yellow-600 dark:text-yellow-400">
-                Unlock all premium features
+                Mở khóa tất cả các tính năng cao cấp
               </Text>
             </View>
           </View>
