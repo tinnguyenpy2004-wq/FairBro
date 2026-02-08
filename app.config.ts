@@ -16,8 +16,8 @@ export default {
       resizeMode: "contain",
       backgroundColor: "#ffffff",
       dark: {
-        image: "./assets/splash-icon-dark.jpg",
-        backgroundColor: "#1f2937", // Matching slate-800 or just black. Uploaded image has generic dark bg. Let's use black or #121212. User said "background cùng màu đen". So #000000.
+        image: "./assets/splash-icon-dark.png",
+        backgroundColor: "#1D2A3D",
       },
     },
 
@@ -42,7 +42,7 @@ export default {
       favicon: "./assets/favicon.png",
     },
 
-    plugins: ["expo-font", "expo-web-browser", "expo-notifications"],
+    plugins: ["expo-font", "expo-web-browser", "expo-notifications", "./plugins/withGradleProperties.js"],
 
     extra: {
       apiBaseUrl: process.env.EXPO_PUBLIC_API_BASE_URL,

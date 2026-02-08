@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { View, ScrollView, ActivityIndicator, TouchableOpacity, Image, Alert } from 'react-native';
 import Toast from 'react-native-toast-message';
 import { Text } from '@/components/atoms/Text/Text';
+import { LoadingScreen } from "@/components/atoms/LoadingScreen/LoadingScreen";
 import { useRoute, useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuthStore } from '@/services/store/auth.store';
@@ -107,9 +108,7 @@ export const GroupDebtDetailScreen = () => {
 
     if (loading) {
         return (
-             <View className="flex-1 justify-center items-center bg-slate-50 dark:bg-slate-900">
-                <ActivityIndicator size="large" color="#3B82F6" />
-            </View>
+             <LoadingScreen />
         );
     }
 
@@ -148,7 +147,7 @@ export const GroupDebtDetailScreen = () => {
                 </View>
                 
                  <Text className="text-slate-800 dark:text-white text-lg font-medium mb-3">
-                    {Math.round(item.amount).toLocaleString('vi-VN').replace(/,/g, '.')} {item.currency}
+                    {Math.round(item.amount).toLocaleString('en-US')} {item.currency}
                  </Text>
 
                  {isIncoming && (
@@ -187,7 +186,7 @@ export const GroupDebtDetailScreen = () => {
                  </View>
                  
                  <Text className="text-emerald-500 dark:text-emerald-400 text-2xl font-bold mb-3">
-                    {Math.round(parseFloat(item.amount)).toLocaleString('vi-VN').replace(/,/g, '.')} {item.currency === 'VND' ? 'đ' : item.currency}
+                    {Math.round(parseFloat(item.amount)).toLocaleString('en-US')} {item.currency === 'VND' ? 'đ' : item.currency}
                  </Text>
 
                  {/* Only show Mark Paid if I am the Debtor (I owe money) */}
@@ -231,7 +230,7 @@ export const GroupDebtDetailScreen = () => {
                         {isPositive ? t.debt_detail.total_receive : t.debt_detail.total_pay}
                     </Text>
      <Text className={`text-4xl font-bold ${isPositive ? 'text-emerald-500 dark:text-emerald-400' : 'text-rose-500 dark:text-rose-400'}`}>
-                        {Math.round(absNetBalance).toLocaleString('vi-VN').replace(/,/g, '.')} {balanceSummary?.currency === 'VND' ? 'đ' : balanceSummary?.currency}
+                        {Math.round(absNetBalance).toLocaleString('en-US')} {balanceSummary?.currency === 'VND' ? 'đ' : balanceSummary?.currency}
                     </Text>
                  </View>
 

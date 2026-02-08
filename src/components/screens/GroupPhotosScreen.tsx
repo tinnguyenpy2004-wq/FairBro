@@ -12,6 +12,7 @@ import {
   RefreshControl,
   StatusBar,
 } from "react-native";
+import { LoadingScreen } from "@/components/atoms/LoadingScreen/LoadingScreen";
 import { Ionicons } from "@expo/vector-icons";
 import {
   getGroupAttachmentsApi,
@@ -103,7 +104,7 @@ export function GroupPhotosScreen({ groupId }: Props) {
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       {loading && page === 1 ? (
-        <ActivityIndicator size="large" color={colors.primary} />
+        <LoadingScreen />
       ) : (
         <FlatList
           data={images}

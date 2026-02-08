@@ -12,6 +12,8 @@ import {
   StatusBar,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useColorScheme } from "nativewind";
+import { LoadingScreen } from "@/components/atoms/LoadingScreen/LoadingScreen";
 import { Text } from "@/components/atoms/Text/Text";
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect } from "@react-navigation/native";
@@ -78,6 +80,8 @@ export default function GlobalReceiptsScreen() {
   const t = useLanguageStore((s) => s.t);
   const token = useAuthStore((s) => s.token);
   const user = useAuthStore((s) => s.user);
+  const { colorScheme } = useColorScheme();
+  const isDark = colorScheme === "dark";
 
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -165,59 +169,13 @@ export default function GlobalReceiptsScreen() {
 
   if (loading && !refreshing) {
     return (
-      <View className="flex-1 items-center justify-center">
-        <ActivityIndicator size="large" color="#3B82F6" />
-      </View>
+      <LoadingScreen />
     );
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-gray-50">
+    <SafeAreaView className="flex-1 bg-gray-50 dark:bg-[#1D2A3A]">
       {/* HEADER */}
-      <View className="px-5 pt-4 pb-3 bg-white">
-        <Text className="text-3xl font-bold mb-3">
-          {t.gallery?.title || "Kho ảnh"}
-        </Text>
-
-        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-          <TouchableOpacity
-            onPress={() => setSelectedGroupId(null)}
-            className={`mr-3 px-4 py-1.5 rounded-full border ${
-              selectedGroupId === null
-                ? "bg-blue-600 border-blue-600"
-                : "bg-white border-gray-300"
-            }`}
-          >
-            <Text
-              className={`${
-                selectedGroupId === null ? "text-white" : "text-gray-600"
-              }`}
-            >
-              Tất cả
-            </Text>
-          </TouchableOpacity>
-
-          {groups.map((g) => {
-            const active = selectedGroupId === g.id;
-            return (
-              <TouchableOpacity
-                key={g.id}
-                onPress={() => setSelectedGroupId(g.id)}
-                className={`mr-3 px-4 py-1.5 rounded-full border ${
-                  active
-                    ? "bg-blue-600 border-blue-600"
-                    : "bg-white border-gray-300"
-                }`}
-              >
-                <Text className={active ? "text-white" : "text-gray-600"}>
-                  {g.name}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
-        </ScrollView>
-      </View>
-
       {/* CONTENT */}
       <ScrollView
         className="flex-1 px-4"
@@ -225,9 +183,48 @@ export default function GlobalReceiptsScreen() {
           <RefreshControl refreshing={refreshing} onRefresh={fetchData} />
         }
       >
+        <View className="py-4">
+          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+            <TouchableOpacity
+              onPress={() => setSelectedGroupId(null)}
+              className={`mr-3 px-4 py-1.5 rounded-full border ${
+                selectedGroupId === null
+                  ? "bg-blue-600 border-blue-600"
+                  : "bg-white dark:bg-slate-800 border-gray-300 dark:border-slate-700"
+              }`}
+            >
+              <Text
+                className={`${
+                  selectedGroupId === null ? "text-white" : "text-gray-600 dark:text-gray-300"
+                }`}
+              >
+                Tất cả
+              </Text>
+            </TouchableOpacity>
+
+            {groups.map((g) => {
+              const active = selectedGroupId === g.id;
+              return (
+                <TouchableOpacity
+                  key={g.id}
+                  onPress={() => setSelectedGroupId(g.id)}
+                  className={`mr-3 px-4 py-1.5 rounded-full border ${
+                    active
+                      ? "bg-blue-600 border-blue-600"
+                      : "bg-white dark:bg-slate-800 border-gray-300 dark:border-slate-700"
+                  }`}
+                >
+                  <Text className={active ? "text-white" : "text-gray-600 dark:text-gray-300"}>
+                    {g.name}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </ScrollView>
+        </View>
         {grouped.map((section) => (
           <View key={section.title} className="mb-6">
-            <Text className="font-bold mb-2">{section.title}</Text>
+            <Text className="font-bold mb-2 text-slate-900 dark:text-white">{section.title}</Text>
 
             <View className="flex-row flex-wrap">
               {section.data.map((item, idx) => (

@@ -66,16 +66,7 @@ export const GroupListTemplate: React.FC<Props> = ({
       edges={["top", "left", "right"]}
     >
       <View className="flex-1 px-4 pt-2">
-        {/* HEADER */}
-        <View className="flex-row justify-between items-center mb-4">
-          <View className="flex-row items-center gap-3">
-            <Image source={require('assets/logo_hd.png')} style={{ width: 45, height: 45, borderRadius: 12 }} />
-            <Text className="text-[22px] font-extrabold text-slate-900 dark:text-white">
-              {t.groups.title}
-            </Text>
-          </View>
-
-        </View>
+        {/* HEADER REMOVED - Using Navigation Header */}
 
         {/* SEARCH */}
         <View className="flex-row items-center bg-slate-100 dark:bg-slate-800 rounded-2xl px-4 h-14 mb-4">

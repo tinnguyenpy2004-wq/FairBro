@@ -8,6 +8,7 @@ import {
   Image,
   Text as RNText,
 } from "react-native";
+import { LoadingScreen } from "@/components/atoms/LoadingScreen/LoadingScreen";
 import { Ionicons } from "@expo/vector-icons";
 import Toast from "react-native-toast-message";
 import {
@@ -299,14 +300,7 @@ export default function AddExpenseScreen() {
   /* ================= LOADING STATE ================= */
   if (loading || !data) {
     return (
-      <View
-        style={[
-          styles.loadingCenter,
-          { backgroundColor: isDark ? colors.background : "#F8F9FB" },
-        ]}
-      >
-        <ActivityIndicator size="large" color={colors.primary} />
-      </View>
+      <LoadingScreen />
     );
   }
 

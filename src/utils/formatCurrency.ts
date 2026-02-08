@@ -6,6 +6,6 @@ export const formatCurrency = (amount: number | string): string => {
   const integerPart = Math.round(num);
   
   // Format with dots for thousands, no decimal comma
-  // vi-VN usually uses dots for thousands.
-  return integerPart.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".") + ' đ';
+  // vi-VN usually uses dots for thousands, but user requested commas.
+  return integerPart.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",") + ' đ';
 };

@@ -92,7 +92,7 @@ export default function GroupNavigator() {
   const [showAction, setShowAction] = useState(false);
 
   const isDark = colorScheme === "dark";
-  const bgColor = isDark ? "#1E293B" : "#ffffff";
+  const bgColor = isDark ? "#1D2A3A" : "#ffffff";
   const textColor = isDark ? "#F8FAFC" : "#0F172A";
   const inactiveColor = isDark ? INACTIVE_DARK : INACTIVE_LIGHT;
   const borderColor = isDark ? "#334155" : "#F1F5F9";
@@ -104,7 +104,7 @@ export default function GroupNavigator() {
           headerTitle: (props) => (
              <View style={{flexDirection: 'row', alignItems: 'center', gap: 12}}>
                 <Image 
-                    source={require('assets/logo_hd.png')} 
+                    source={isDark ? require('assets/splash-icon-dark.png') : require('assets/logo_hd.png')} 
                     style={{width: 45, height: 45, borderRadius: 12}} 
                 />
                 <Text style={{fontSize: 22, fontWeight: '800', color: textColor}}>
@@ -144,9 +144,9 @@ export default function GroupNavigator() {
           const shouldHide = routeName && routeName !== "GroupList";
 
           return {
-            headerShown: false,
+            headerShown: !shouldHide,
             tabBarLabel: t.groups.title || "Groups",
-            title: t.groups.title, // This won't be used since headerShown is false, but good for consistency
+            title: t.groups.title, 
             tabBarStyle: shouldHide ? { display: "none" } : {
               backgroundColor: bgColor,
               borderTopColor: borderColor,
@@ -199,7 +199,8 @@ export default function GroupNavigator() {
           name="Expenses"
           component={GlobalReceiptsScreen}
           options={{
-            headerShown: false,
+            headerShown: true,
+            title: t.gallery?.title || "Kho ảnh",
             tabBarLabel: t.gallery?.title || "Kho ảnh",
             tabBarIcon: ({ focused, color }) => (
               <Ionicons
