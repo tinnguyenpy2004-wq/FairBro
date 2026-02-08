@@ -311,21 +311,29 @@ export default function AddExpenseScreen() {
       <View
         style={{
           paddingTop: 40,
-          paddingHorizontal: 16,
-          paddingBottom: 10,
+          paddingHorizontal: 4, 
+          paddingBottom: 0,
+          height: 56 + 40, // height + paddingTop
           flexDirection: "row",
           alignItems: "center",
+          backgroundColor: isDark ? "#1D2A3A" : "#FFFFFF",
+          borderBottomWidth: 1,
+          borderBottomColor: isDark ? "#334155" : "#F1F5F9",
+          justifyContent: "center",
         }}
       >
-        <TouchableOpacity onPress={() => navigation.goBack()} style={{ padding: 8 }}>
-          <Ionicons name="arrow-back" size={24} color={isDark ? "#fff" : "#000"} />
-        </TouchableOpacity>
-        <View style={{ marginLeft: 16 }}>
+        <View style={{position: 'absolute', left: 4, bottom: 0, height: 56, justifyContent: 'center', zIndex: 10}}>
+           <TouchableOpacity onPress={() => navigation.goBack()} style={{ padding: 4 }}>
+             <Ionicons name="arrow-back" size={28} color={isDark ? "#F8FAFC" : "#0F172A"} />
+           </TouchableOpacity>
+        </View>
+        
+        <View style={{ alignItems: "center", justifyContent: 'center', height: 56, marginTop: 40 }}>
           <RNText
             style={{
-              fontSize: 18,
-              fontWeight: "700",
-              color: isDark ? "#fff" : "#000",
+              fontSize: 20,
+              fontWeight: "800",
+              color: isDark ? "#F8FAFC" : "#0F172A",
             }}
           >
             {transaction
