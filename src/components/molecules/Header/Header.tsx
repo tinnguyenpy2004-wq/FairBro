@@ -17,13 +17,14 @@ export function Header({ title, subTitle, rightText, rightIcon, onRightPress, on
   const { colorScheme } = useColorScheme();
   const isDark = colorScheme === 'dark';
   
-  const bgColor = isDark ? '#0F172A' : '#FFFFFF'; // Darker dark, pure white light
-  const titleColor = isDark ? '#F8FAFC' : '#1E293B'; 
+  const bgColor = isDark ? '#1D2A3A' : '#FFFFFF'; // Matched GroupNavigator
+  const titleColor = isDark ? '#F8FAFC' : '#0F172A'; 
   const subTitleColor = isDark ? '#94A3B8' : '#64748B'; 
-  const iconColor = isDark ? '#F8FAFC' : '#1E293B';
+  const iconColor = isDark ? '#F8FAFC' : '#0F172A';
+  const borderColor = isDark ? '#334155' : '#F1F5F9';
 
   return (
-    <View style={[styles.container, { backgroundColor: bgColor }]}>
+    <View style={[styles.container, { backgroundColor: bgColor, borderBottomColor: borderColor, borderBottomWidth: 1 }]}>
       {/* Nút Back bên trái */}
       <View style={styles.sideContainer}>
         {showBack && (
@@ -87,7 +88,7 @@ const styles = StyleSheet.create({
     padding: 4,
   },
   titleText: {
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: '800', // Bolder title
     letterSpacing: 0.2,
   },

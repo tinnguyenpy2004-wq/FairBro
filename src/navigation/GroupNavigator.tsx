@@ -1,8 +1,8 @@
 import { Image } from "react-native";
-import React, { useState } from "react";
-import { View, TouchableOpacity, StyleSheet, Text, Modal } from "react-native";
+import React, { useState, useRef, useEffect } from "react";
+import { View, TouchableOpacity, StyleSheet, Text, Modal, Animated, Easing, Dimensions, Platform } from "react-native";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
-import { Ionicons } from "@expo/vector-icons";
+import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { useNavigation, getFocusedRouteNameFromRoute } from "@react-navigation/native";
 import { useColorScheme } from "nativewind";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -92,7 +92,7 @@ export default function GroupNavigator() {
   const [showAction, setShowAction] = useState(false);
 
   const isDark = colorScheme === "dark";
-  const bgColor = isDark ? "#1E293B" : "#ffffff";
+  const bgColor = isDark ? "#1D2A3A" : "#ffffff";
   const textColor = isDark ? "#F8FAFC" : "#0F172A";
   const inactiveColor = isDark ? INACTIVE_DARK : INACTIVE_LIGHT;
   const borderColor = isDark ? "#334155" : "#F1F5F9";
@@ -100,11 +100,20 @@ export default function GroupNavigator() {
   return (
     <>
       <Tab.Navigator
+        screenListeners={{
+          tabPress: () => {
+             if (showAction) setShowAction(false);
+          },
+          state: (e) => {
+             // Close menu on any navigation state change if needed
+             if (showAction) setShowAction(false);
+          }
+        }}
         screenOptions={{
           headerTitle: (props) => (
              <View style={{flexDirection: 'row', alignItems: 'center', gap: 12}}>
                 <Image 
-                    source={require('assets/logo_hd.png')} 
+                    source={isDark ? require('assets/splash-icon-dark.png') : require('assets/logo_hd.png')} 
                     style={{width: 45, height: 45, borderRadius: 12}} 
                 />
                 <Text style={{fontSize: 22, fontWeight: '800', color: textColor}}>
@@ -144,9 +153,9 @@ export default function GroupNavigator() {
           const shouldHide = routeName && routeName !== "GroupList";
 
           return {
-            headerShown: false,
+            headerShown: !shouldHide,
             tabBarLabel: t.groups.title || "Groups",
-            title: t.groups.title, // This won't be used since headerShown is false, but good for consistency
+            title: t.groups.title, 
             tabBarStyle: shouldHide ? { display: "none" } : {
               backgroundColor: bgColor,
               borderTopColor: borderColor,
@@ -190,7 +199,9 @@ export default function GroupNavigator() {
           options={{
             tabBarLabel: "",
             tabBarButton: () => (
-              <MaterialFabButton onPress={() => setShowAction(true)} />
+               <View style={{width: 56, height: 56, top: -25, alignItems: 'center', justifyContent: 'center'}}>
+                  {!showAction && <MaterialFabButton onPress={() => setShowAction(true)} />}
+               </View>
             ),
           }}
         />
@@ -199,7 +210,8 @@ export default function GroupNavigator() {
           name="Expenses"
           component={GlobalReceiptsScreen}
           options={{
-            headerShown: false,
+            headerShown: true,
+            title: t.gallery?.title || "Kho ảnh",
             tabBarLabel: t.gallery?.title || "Kho ảnh",
             tabBarIcon: ({ focused, color }) => (
               <Ionicons
@@ -228,49 +240,138 @@ export default function GroupNavigator() {
         />
       </Tab.Navigator>
 
-      {/* ACTION MODAL */}
-      <Modal visible={showAction} transparent animationType="fade">
+        <FabActionModal 
+          visible={showAction} 
+          onClose={() => setShowAction(false)}
+          onNavigate={(screen) => {    
+            setShowAction(false);
+            navigation.navigate(screen);
+          }}
+          isDark={isDark}
+          insets={insets}
+          bgColor={bgColor}
+          textColor={textColor}
+        />
+    </>
+  );
+}
+
+function FabActionModal({ visible, onClose, onNavigate, isDark, insets, bgColor, textColor }: any) {
+  const slideAnim = useRef(new Animated.Value(300)).current; // Start from approx menu height, not screen bottom
+  const fadeAnim = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (visible) {
+      Animated.parallel([
+        Animated.timing(slideAnim, {
+          toValue: 0,
+          duration: 300,
+          useNativeDriver: true,
+          easing: Easing.out(Easing.poly(4)),
+        }),
+        Animated.timing(fadeAnim, {
+          toValue: 1,
+          duration: 300,
+          useNativeDriver: true,
+        }),
+      ]).start();
+    } else {
+      slideAnim.setValue(300);
+      fadeAnim.setValue(0);
+    }
+  }, [visible]);
+
+  const handleClose = () => {
+    Animated.parallel([
+      Animated.timing(slideAnim, {
+        toValue: 300, // Slide down
+        duration: 200,
+        useNativeDriver: true,
+      }),
+      Animated.timing(fadeAnim, {
+        toValue: 0,
+        duration: 200,
+        useNativeDriver: true,
+      }),
+    ]).start(() => onClose());
+  };
+
+  const tabBarHeight = 60 + (insets.bottom || 10) - 20;
+  const realTabBarHeight = 60 + (insets.bottom || 0);
+
+  if (!visible) return null;
+
+  return (
+    <View style={[StyleSheet.absoluteFill, { zIndex: 999 }]} pointerEvents="box-none">
+        {/* Overlay stops at TabBar */}
         <TouchableOpacity
           activeOpacity={1}
-          onPress={() => setShowAction(false)}
-          style={styles.overlay}
-        >
-          <View style={[
-            styles.sheet, 
-            { 
-              backgroundColor: bgColor, 
-              marginBottom: 110 + insets.bottom, // Above FAB + TabBar
-              marginHorizontal: 16,
-              borderRadius: 20 // Rounded all corners
-            }
-          ]}>
-            <TouchableOpacity
-              style={styles.action}
-              onPress={() => {
-                setShowAction(false);
-                navigation.navigate("CreateGroup");
-              }}
+          onPress={handleClose}
+          style={[styles.overlay, { marginBottom: realTabBarHeight }]}
+        />
+        
+        <View style={{
+            position: 'absolute',
+            left: 0,
+            right: 0,
+            bottom: realTabBarHeight, // Container sits on top of TabBar
+            top: 0, // Extends to top of screen
+            overflow: 'hidden', // Clips the menu as it slides up from "under" (translateY > 0)
+            zIndex: 1000,
+            pointerEvents: 'box-none'
+        }}>
+            <Animated.View 
+              style={[
+                styles.sheet, 
+                { 
+                  backgroundColor: bgColor, 
+                  bottom: 0, // Positioned at bottom of container
+                  paddingBottom: 20, 
+                  transform: [{ translateY: slideAnim }],
+                  opacity: fadeAnim,
+                  borderTopColor: isDark ? "#334155" : "#F1F5F9",
+                  borderTopWidth: 1,
+                  zIndex: 1000,
+                }
+              ]}
             >
-              <Text style={[styles.actionText, { color: textColor }]}>
-                ➕ Tạo nhóm
-              </Text>
-            </TouchableOpacity>
+                 <View style={{alignItems: 'center', marginBottom: 16}}>
+                    <View style={{width: 40, height: 4, backgroundColor: isDark ? '#334155' : '#E2E8F0', borderRadius: 2}} />
+                 </View>
 
-            <TouchableOpacity
-              style={styles.action}
-              onPress={() => {
-                setShowAction(false);
-                navigation.navigate("JoinGroup");
-              }}
-            >
-              <Text style={[styles.actionText, { color: textColor }]}>
-                🔗 Tham gia nhóm
-              </Text>
-            </TouchableOpacity>
-          </View>
-        </TouchableOpacity>
-      </Modal>
-    </>
+                <TouchableOpacity
+                  style={styles.actionItem}
+                  onPress={() => onNavigate("CreateGroup")}
+                >
+                  <View style={[styles.actionIcon, { backgroundColor: isDark ? '#334155' : '#EFF6FF' }]}>
+                     <MaterialCommunityIcons name="account-multiple-plus" size={24} color="#3B82F6" />
+                  </View>
+                  <View style={{flex: 1}}>
+                      <Text style={[styles.actionTitle, { color: textColor }]}>Tạo nhóm mới</Text>
+                      <Text style={[styles.actionSubtitle, { color: isDark ? '#94A3B8' : '#64748B' }]}>Tạo nhóm để chia sẻ chi tiêu</Text>
+                  </View>
+                  <MaterialCommunityIcons name="chevron-right" size={24} color={isDark ? '#475569' : '#CBD5E1'} />
+                </TouchableOpacity>
+
+                <View style={{height: 1, backgroundColor: isDark ? '#334155' : '#F1F5F9', marginVertical: 8}} />
+
+                <TouchableOpacity
+                  style={styles.actionItem}
+                  onPress={() => onNavigate("JoinGroup")}
+                >
+                  <View style={[styles.actionIcon, { backgroundColor: isDark ? '#334155' : '#F0FDF4' }]}>
+                     <MaterialCommunityIcons name="link-variant" size={24} color="#22C55E" />
+                  </View>
+                  <View style={{flex: 1}}>
+                      <Text style={[styles.actionTitle, { color: textColor }]}>Tham gia nhóm</Text>
+                      <Text style={[styles.actionSubtitle, { color: isDark ? '#94A3B8' : '#64748B' }]}>Nhập mã hoặc quét QR code</Text>
+                  </View>
+                   <MaterialCommunityIcons name="chevron-right" size={24} color={isDark ? '#475569' : '#CBD5E1'} />
+                </TouchableOpacity>
+
+            </Animated.View>
+        </View>
+    </View>
   );
 }
 
@@ -280,9 +381,9 @@ const styles = StyleSheet.create({
   label: { fontSize: 11, fontWeight: "600", marginBottom: 6 },
 
   materialFabWrapper: {
-    position: "absolute",
-    top: -25,
+    // position: "absolute", // No longer needed absolute here if wrapped in absolute view, but keep simpler
     alignSelf: "center",
+    // top: -25 // REMOVED: Managed by parent container in TabBar
     zIndex: 10,
   },
 
@@ -327,17 +428,37 @@ const styles = StyleSheet.create({
   },
 
   sheet: {
-    padding: 20,
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
+    width: '100%',
+    paddingHorizontal: 20,
+    paddingTop: 12,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    position: 'absolute',
+    bottom: 0,
   },
 
-  action: {
-    paddingVertical: 16,
+  actionItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 12,
   },
 
-  actionText: {
-    fontSize: 18,
-    fontWeight: "600",
+  actionIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 16,
   },
+
+  actionTitle: {
+    fontSize: 17,
+    fontWeight: "700",
+    marginBottom: 2,
+  },
+  
+  actionSubtitle: {
+    fontSize: 13,
+  }
 });

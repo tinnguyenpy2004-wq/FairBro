@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { View, ScrollView, ActivityIndicator, TouchableOpacity, Image, Alert } from 'react-native';
 import Toast from 'react-native-toast-message';
 import { Text } from '@/components/atoms/Text/Text';
+import { LoadingScreen } from "@/components/atoms/LoadingScreen/LoadingScreen";
 import { useRoute, useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuthStore } from '@/services/store/auth.store';
@@ -107,9 +108,7 @@ export const GroupDebtDetailScreen = () => {
 
     if (loading) {
         return (
-             <View className="flex-1 justify-center items-center bg-slate-50 dark:bg-slate-900">
-                <ActivityIndicator size="large" color="#3B82F6" />
-            </View>
+             <LoadingScreen />
         );
     }
 
@@ -148,7 +147,7 @@ export const GroupDebtDetailScreen = () => {
                 </View>
                 
                  <Text className="text-slate-800 dark:text-white text-lg font-medium mb-3">
-                    {Math.round(item.amount).toLocaleString('vi-VN').replace(/,/g, '.')} {item.currency}
+                    {Math.round(item.amount).toLocaleString('en-US')} {item.currency}
                  </Text>
 
                  {isIncoming && (
@@ -187,7 +186,7 @@ export const GroupDebtDetailScreen = () => {
                  </View>
                  
                  <Text className="text-emerald-500 dark:text-emerald-400 text-2xl font-bold mb-3">
-                    {Math.round(parseFloat(item.amount)).toLocaleString('vi-VN').replace(/,/g, '.')} {item.currency === 'VND' ? 'đ' : item.currency}
+                    {Math.round(parseFloat(item.amount)).toLocaleString('en-US')} {item.currency === 'VND' ? 'đ' : item.currency}
                  </Text>
 
                  {/* Only show Mark Paid if I am the Debtor (I owe money) */}
@@ -217,11 +216,28 @@ export const GroupDebtDetailScreen = () => {
     return (
         <SafeAreaView edges={['top']} className="flex-1 bg-slate-50 dark:bg-slate-900">
             {/* Header / Navigation Bar Placeholder */}
-            <View className="px-4 py-2 flex-row items-center border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
-                <TouchableOpacity onPress={() => navigation.goBack()} className="mr-4">
-                    <Ionicons name="arrow-back" size={24} color={colorScheme === 'dark' ? "white" : "#1E293B"} />
-                </TouchableOpacity>
-                <Text className="text-slate-900 dark:text-white text-lg font-bold">{t.debt_detail.title}</Text>
+            <View style={{
+                paddingHorizontal: 4,
+                height: 56,
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'center',
+                backgroundColor: colorScheme === 'dark' ? '#1D2A3A' : '#FFFFFF',
+                borderBottomWidth: 1,
+                borderBottomColor: colorScheme === 'dark' ? '#334155' : '#F1F5F9'
+            }}>
+                <View style={{position: 'absolute', left: 4, zIndex: 10}}>
+                    <TouchableOpacity onPress={() => navigation.goBack()} style={{padding: 4}}>
+                        <Ionicons name="arrow-back" size={28} color={colorScheme === 'dark' ? "#F8FAFC" : "#0F172A"} />
+                    </TouchableOpacity>
+                </View>
+                <Text style={{
+                    fontSize: 20,
+                    fontWeight: '800',
+                    color: colorScheme === 'dark' ? "#F8FAFC" : "#0F172A"
+                }}>
+                    {t.debt_detail.title}
+                </Text>
             </View>
 
             <ScrollView className="flex-1 px-4 pt-4" contentContainerStyle={{ paddingBottom: 40 }}>
@@ -231,7 +247,7 @@ export const GroupDebtDetailScreen = () => {
                         {isPositive ? t.debt_detail.total_receive : t.debt_detail.total_pay}
                     </Text>
      <Text className={`text-4xl font-bold ${isPositive ? 'text-emerald-500 dark:text-emerald-400' : 'text-rose-500 dark:text-rose-400'}`}>
-                        {Math.round(absNetBalance).toLocaleString('vi-VN').replace(/,/g, '.')} {balanceSummary?.currency === 'VND' ? 'đ' : balanceSummary?.currency}
+                        {Math.round(absNetBalance).toLocaleString('en-US')} {balanceSummary?.currency === 'VND' ? 'đ' : balanceSummary?.currency}
                     </Text>
                  </View>
 

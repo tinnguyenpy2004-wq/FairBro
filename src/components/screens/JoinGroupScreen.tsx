@@ -32,8 +32,11 @@ export default function JoinGroupScreen() {
   const [code, setCode] = useState(initialCode || "");
   const [loading, setLoading] = useState(false);
 
+  const hasJoinedRef = React.useRef(false);
+
   useEffect(() => {
-    if (initialCode) {
+    if (initialCode && !hasJoinedRef.current) {
+      hasJoinedRef.current = true;
       setCode(initialCode);
       joinGroup(initialCode);
     }
