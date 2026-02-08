@@ -366,10 +366,9 @@ export function AddExpenseTemplate({
           placeholder={t.group_detail.expense_content_placeholder}
           value={title}
           onChangeText={setTitle}
+          containerStyle="mb-3" 
           style={{
-            backgroundColor: color.input,
             color: textColor,
-            marginBottom: 12,
           }}
           placeholderTextColor={subTextColor}
         />
