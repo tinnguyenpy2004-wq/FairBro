@@ -48,7 +48,7 @@ export default {
       apiBaseUrl: process.env.EXPO_PUBLIC_API_BASE_URL,
       env: process.env.APP_ENV || "development",
       eas: {
-        projectId: "26bf92e1-1bfc-40a0-8d14-fa33f13cae28",
+        projectId: "f7df2c44-a671-4f86-b998-d786cfdc518d",
       },
     },
   },
