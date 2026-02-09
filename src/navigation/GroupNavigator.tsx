@@ -67,7 +67,7 @@ export default function GroupNavigator() {
           headerTitle: (props) => (
              <View style={{flexDirection: 'row', alignItems: 'center', gap: 12}}>
                 <Image 
-                    source={isDark ? require('assets/splash-icon-dark.png') : require('assets/logo_hd.png')} 
+                    source={isDark ? require('assets/splash_icon_dark.png') : require('assets/logo_hd.png')} 
                     style={{width: 45, height: 45, borderRadius: 12}} 
                 />
                 <Text style={{fontSize: 22, fontWeight: '800', color: textColor}}>

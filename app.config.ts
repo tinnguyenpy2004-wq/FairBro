@@ -16,7 +16,7 @@ export default {
       resizeMode: "contain",
       backgroundColor: "#ffffff",
       dark: {
-        image: "./assets/splash-icon-dark.png",
+        image: "./assets/splash_icon_dark.png",
         backgroundColor: "#1D2A3D",
       },
     },
