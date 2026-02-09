@@ -22,7 +22,7 @@ export const ForgotPasswordForm: React.FC<ForgotPasswordFormProps> = ({
       <View style={styles.iconContainer}>
         <View style={styles.iconCircle}>
           <Image
-            source={require('../../../assets/lock_recover.png')}
+            source={require('assets/lock_recover.png')}
             style={styles.iconImage}
           />
         </View>

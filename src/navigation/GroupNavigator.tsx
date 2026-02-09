@@ -41,11 +41,11 @@ export default function GroupNavigator() {
   // Colors.dark.background is #0F172A. Colors.dark.card is #1E293B.
   // Let's stick to strict replacement or close match.
   // #1D2A3A ~ #1E293B. I will use Colors.dark.card.
-
+  
   const finalBgColor = isDark ? "#1D2A3A" : "#ffffff"; // Keep original logic for safety or use theme
   // Let's use constants if exact match, otherwise keep explicit for now to avoid regression. 
   // User asked for "file nao se bi loi khong", so safety first.
-
+  
   const textColor = isDark ? Colors.dark.text : Colors.light.text;
   const inactiveColor = isDark ? Colors.dark.tabIconDefault : Colors.light.tabIconDefault;
   const borderColor = isDark ? Colors.dark.border : Colors.light.border;
@@ -56,24 +56,24 @@ export default function GroupNavigator() {
       <Tab.Navigator
         screenListeners={{
           tabPress: () => {
-            if (showAction) setShowAction(false);
+             if (showAction) setShowAction(false);
           },
           state: (e) => {
-            // Close menu on any navigation state change if needed
-            if (showAction) setShowAction(false);
+             // Close menu on any navigation state change if needed
+             if (showAction) setShowAction(false);
           }
         }}
         screenOptions={{
           headerTitle: (props) => (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-              <Image
-                source={isDark ? require('../../assets/splash_icon_dark.png') : require('../../assets/logo_hd.png')}
-                style={{ width: 45, height: 45, borderRadius: 12 }}
-              />
-              <Text style={{ fontSize: 22, fontWeight: '800', color: textColor }}>
-                {props.children}
-              </Text>
-            </View>
+             <View style={{flexDirection: 'row', alignItems: 'center', gap: 12}}>
+                <Image 
+                    source={isDark ? require('assets/splash_icon_dark.png') : require('assets/logo_hd.png')} 
+                    style={{width: 45, height: 45, borderRadius: 12}} 
+                />
+                <Text style={{fontSize: 22, fontWeight: '800', color: textColor}}>
+                  {props.children}
+                </Text>
+             </View>
           ),
           headerStyle: {
             backgroundColor: finalBgColor,
@@ -91,42 +91,42 @@ export default function GroupNavigator() {
             height: 60 + insets.bottom,
             paddingBottom: insets.bottom || 10,
             paddingTop: 10,
-          },
-          tabBarLabelStyle: styles.label,
-          tabBarActiveTintColor: primaryColor,
-          tabBarInactiveTintColor: inactiveColor,
-        }}
-      >
-        <Tab.Screen
-          name="GroupsTab"
-          component={GroupsStackNavigator}
-          options={({ route }) => {
-            const routeName = getFocusedRouteNameFromRoute(route);
-            // Hide tab bar for all screens except the initial 'GroupList'
-            const shouldHide = routeName && routeName !== "GroupList";
+        },
+        tabBarLabelStyle: styles.label,
+        tabBarActiveTintColor: primaryColor,
+        tabBarInactiveTintColor: inactiveColor,
+      }}
+    >
+      <Tab.Screen
+        name="GroupsTab"
+        component={GroupsStackNavigator}
+        options={({ route }) => {
+          const routeName = getFocusedRouteNameFromRoute(route);
+          // Hide tab bar for all screens except the initial 'GroupList'
+          const shouldHide = routeName && routeName !== "GroupList";
 
-            return {
-              headerShown: !shouldHide,
-              tabBarLabel: t.groups.title || "Groups",
-              title: t.groups.title,
-              tabBarStyle: shouldHide ? { display: "none" } : {
-                backgroundColor: finalBgColor,
-                borderTopColor: borderColor,
-                borderTopWidth: 1,
-                height: 60 + insets.bottom,
-                paddingBottom: insets.bottom || 10,
-                paddingTop: 10,
-              },
-              tabBarIcon: ({ focused, color }) => (
-                <Ionicons
-                  name={focused ? "people" : "people-outline"}
-                  size={24}
-                  color={color}
-                />
-              ),
-            };
-          }}
-        />
+          return {
+            headerShown: !shouldHide,
+            tabBarLabel: t.groups.title || "Groups",
+            title: t.groups.title, 
+            tabBarStyle: shouldHide ? { display: "none" } : {
+              backgroundColor: finalBgColor,
+              borderTopColor: borderColor,
+              borderTopWidth: 1,
+              height: 60 + insets.bottom,
+              paddingBottom: insets.bottom || 10,
+              paddingTop: 10,
+            },
+            tabBarIcon: ({ focused, color }) => (
+              <Ionicons
+                name={focused ? "people" : "people-outline"}
+                size={24}
+                color={color}
+              />
+            ),
+          };
+        }}
+      />
 
 
         <Tab.Screen
@@ -152,9 +152,9 @@ export default function GroupNavigator() {
           options={{
             tabBarLabel: "",
             tabBarButton: () => (
-              <View style={{ width: 56, height: 56, top: -25, alignItems: 'center', justifyContent: 'center' }}>
-                {!showAction && <MaterialFabButton onPress={() => setShowAction(true)} />}
-              </View>
+               <View style={{width: 56, height: 56, top: -25, alignItems: 'center', justifyContent: 'center'}}>
+                  {!showAction && <MaterialFabButton onPress={() => setShowAction(true)} />}
+               </View>
             ),
           }}
         />
@@ -193,18 +193,18 @@ export default function GroupNavigator() {
         />
       </Tab.Navigator>
 
-      <FabActionModal
-        visible={showAction}
-        onClose={() => setShowAction(false)}
-        onNavigate={(screen) => {
-          setShowAction(false);
-          navigation.navigate(screen);
-        }}
-        isDark={isDark}
-        insets={insets}
-        bgColor={finalBgColor}
-        textColor={textColor}
-      />
+        <FabActionModal 
+          visible={showAction} 
+          onClose={() => setShowAction(false)}
+          onNavigate={(screen) => {    
+            setShowAction(false);
+            navigation.navigate(screen);
+          }}
+          isDark={isDark}
+          insets={insets}
+          bgColor={finalBgColor}
+          textColor={textColor}
+        />
     </>
   );
 }
