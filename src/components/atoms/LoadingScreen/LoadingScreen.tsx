@@ -7,7 +7,7 @@ export const LoadingScreen = () => {
   return (
     <View style={[styles.container, { backgroundColor: isDark ? "#1D2A3D" : "#ffffff" }]}>
       <Image
-        source={isDark ? require("assets/splash_icon_dark.png") : require("assets/logo_hd.png")}
+        source={isDark ? require("../../../../assets/splash_icon_dark.png") : require("../../../../assets/logo_hd.png")}
         style={styles.logo}
         resizeMode="contain"
       />

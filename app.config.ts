@@ -12,7 +12,7 @@ export default {
     jsEngine: "hermes",
 
     splash: {
-      image: "./assets/splash-icon.png",
+      image: "./assets/splash_icon.png",
       resizeMode: "contain",
       backgroundColor: "#ffffff",
       dark: {
@@ -30,7 +30,7 @@ export default {
       package: "com.amazing.fairbro",
       usesCleartextTraffic: true,
       adaptiveIcon: {
-        foregroundImage: "./assets/adaptive-icon.png",
+        foregroundImage: "./assets/adaptive_icon.png",
         backgroundColor: "#ffffff",
       },
       edgeToEdgeEnabled: true,
