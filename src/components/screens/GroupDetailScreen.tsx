@@ -9,6 +9,7 @@ import {
   Modal,
   Alert
 } from "react-native";
+import { LoadingScreen } from "@/components/atoms/LoadingScreen/LoadingScreen";
 import { useColorScheme } from "nativewind";
 import { useNavigation, useRoute, useFocusEffect } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
@@ -138,9 +139,7 @@ export default function GroupDetailScreen() {
 
   if (loading || !data) {
     return (
-      <View style={[styles.loadingCenter, { backgroundColor: color.background }]}>
-        <ActivityIndicator size="large" color={color.primary} />
-      </View>
+      <LoadingScreen />
     );
   }
 

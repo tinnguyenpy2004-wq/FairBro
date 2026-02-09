@@ -1,11 +1,13 @@
 import React from "react";
-import { View, Image, StyleSheet } from "react-native";
+import { View, Image, StyleSheet, useColorScheme } from "react-native";
 
 export const LoadingScreen = () => {
+  const isDark = useColorScheme() === "dark";
+
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: isDark ? "#1D2A3D" : "#ffffff" }]}>
       <Image
-        source={require("assets/logo_hd.png")}
+        source={isDark ? require("assets/splash-icon-dark.png") : require("assets/logo_hd.png")}
         style={styles.logo}
         resizeMode="contain"
       />
@@ -16,7 +18,6 @@ export const LoadingScreen = () => {
 const styles = StyleSheet.create({
   container: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: "#ffffff", // Màu nền giống Splash Screen
     justifyContent: "center",
     alignItems: "center",
     zIndex: 9999, // Đảm bảo luôn nằm trên cùng

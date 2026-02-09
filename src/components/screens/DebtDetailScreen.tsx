@@ -1,5 +1,6 @@
 import React from 'react';
 import { DebtDetailTemplate } from '../templates/DebtDetailTemplate';
+import { LoadingScreen } from "@/components/atoms/LoadingScreen/LoadingScreen";
 import { ActivityIndicator, View } from 'react-native';
 import { useDebtDetail } from '@/viewmodels/useDebtDetail';
 
@@ -8,9 +9,7 @@ export const DebtDetailScreen = () => {
 
   if (loading) {
     return (
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#121225' }}>
-        <ActivityIndicator size="large" color="#536DFE" />
-      </View>
+      <LoadingScreen />
     );
   }
 

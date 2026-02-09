@@ -7,6 +7,7 @@ import {
   Image,
 } from "react-native";
 import { Text } from "@/components/atoms/Text/Text";
+import { LoadingScreen } from "@/components/atoms/LoadingScreen/LoadingScreen";
 import { useGroupBalance } from "@/viewmodels/useGroupBalance";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
@@ -26,9 +27,7 @@ export function GroupBalanceScreen({ route }: any) {
 
   if (loading) {
     return (
-      <View className="flex-1 justify-center items-center bg-slate-50 dark:bg-slate-900">
-        <ActivityIndicator size="large" color="#3B82F6" />
-      </View>
+      <LoadingScreen />
     );
   }
 
