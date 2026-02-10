@@ -43,7 +43,7 @@ export async function registerPushToken() {
 
     const tokenData = await Notifications.getExpoPushTokenAsync({ projectId });
     const token = tokenData.data;
-    
+
 
     console.log("Expo Push Token registered:", token); // Copy cái này để test
 
