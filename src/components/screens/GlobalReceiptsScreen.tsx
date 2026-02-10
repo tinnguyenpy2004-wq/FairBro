@@ -183,7 +183,7 @@ export default function GlobalReceiptsScreen() {
           <RefreshControl refreshing={refreshing} onRefresh={fetchData} />
         }
       >
-        <View className="py-4">
+        <View className="pb-4">
           <ScrollView horizontal showsHorizontalScrollIndicator={false}>
             <TouchableOpacity
               onPress={() => setSelectedGroupId(null)}

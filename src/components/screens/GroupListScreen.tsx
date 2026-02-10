@@ -1,5 +1,8 @@
-import { useState, useCallback, useEffect } from "react";
-import { View, ActivityIndicator, Alert } from "react-native";
+import { useState, useCallback, useEffect, useLayoutEffect } from "react";
+import { View, ActivityIndicator, Alert, TouchableOpacity } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { useColorScheme } from "nativewind";
+import { Colors } from "@/constants/Colors";
 import Toast from "react-native-toast-message";
 import * as SplashScreen from "expo-splash-screen";
 import {
@@ -21,9 +24,30 @@ export function GroupListScreen() {
 
   const [groups, setGroups] = useState<Group[]>([]);
   const [loading, setLoading] = useState(false);
-
+  const [showSearch, setShowSearch] = useState(false);
+  
+  const { colorScheme } = useColorScheme();
+  const isDark = colorScheme === "dark";
+  const textColor = isDark ? Colors.dark.text : Colors.light.text;
 
   const [keyword, setKeyword] = useState("");
+
+  useLayoutEffect(() => {
+    navigation.getParent()?.setOptions({
+      headerRight: () => (
+        <TouchableOpacity 
+          onPress={() => {
+            setShowSearch(prev => !prev);
+            // Optional: Clear keyword when closing?
+            // if (showSearch) setKeyword(""); 
+          }} 
+          style={{ marginRight: 16 }}
+        >
+          <Ionicons name={showSearch ? "search" : "search-outline"} size={24} color={textColor} />
+        </TouchableOpacity>
+      ),
+    });
+  }, [navigation, showSearch, textColor]);
 
   /* ================= LOAD GROUPS ================= */
 
@@ -84,6 +108,7 @@ export function GroupListScreen() {
       <GroupListTemplate
         groups={filteredGroups}
         keyword={keyword}
+        showSearch={showSearch}
         onChangeKeyword={setKeyword}
         onPressAdd={() => { }} // Placeholder or remove from interface if cleaned up
         showJoinModal={false} // Placeholder
