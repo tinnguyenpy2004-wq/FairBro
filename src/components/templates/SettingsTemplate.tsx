@@ -58,7 +58,11 @@ export default function SettingsTemplate(props: Props) {
           <Text className="text-lg font-bold text-slate-900 dark:text-white">
             {props.name || t.common.guest}
           </Text>
-          <Text className="text-slate-500 dark:text-slate-400 text-md">
+          <Text
+            numberOfLines={1}
+            ellipsizeMode="tail"
+            className="text-slate-500 dark:text-slate-400 text-md"
+          >
             {props.email || t.common.not_logged_in}
           </Text>
         </View>
@@ -224,7 +228,10 @@ export default function SettingsTemplate(props: Props) {
 
       {/* Delete Account */}
       {props.onDeleteProfile && (
-        <TouchableOpacity className="mt-6 items-center p-2" onPress={props.onDeleteProfile}>
+        <TouchableOpacity
+          className="mt-6 items-center p-2"
+          onPress={props.onDeleteProfile}
+        >
           <Text className="text-slate-400 dark:text-slate-600 font-medium text-sm">
             {t.settings.delete_account}
           </Text>
