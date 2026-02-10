@@ -7,6 +7,8 @@ import { AuthState } from "@/domain/models/AuthState";
 import { getDeviceId } from "@/utils/device";
 import { useGroupStore } from "./group.store";
 import { useUserStore } from "./user.store";
+import { Platform } from "react-native";
+import { registerPushToken } from "@/utils/notification";
 
 export const useAuthStore = create<AuthState>((set, get) => ({
   user: undefined,
@@ -19,10 +21,14 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
     try {
       const deviceId = await getDeviceId();
+      const pushToken = await registerPushToken();
 
       const payload = {
         token,
         device_id: deviceId,
+        device_uuid: deviceId,
+        expo_push_token: pushToken || "none", // Gửi "none" nếu chưa cấp quyền
+        platform: Platform.OS,
       };
 
       const data = await authApi.exchangeToken(payload);
@@ -45,28 +51,28 @@ export const useAuthStore = create<AuthState>((set, get) => ({
             avatar: data.user.avatar_url,
           },
         });
-      } 
+      }
       // CASE 2: Response has user_id at root (Flattened)
       else if ((data as any).user_id) {
-         const flatData = data as any;
-         set({
-            user: {
-                id: flatData.user_id,
-                name: flatData.full_name,
-                email: flatData.email,
-                avatar: flatData.avatar_url,
-            }
-         });
+        const flatData = data as any;
+        set({
+          user: {
+            id: flatData.user_id,
+            name: flatData.full_name,
+            email: flatData.email,
+            avatar: flatData.avatar_url,
+          }
+        });
       }
       // CASE 3: Only Token returned -> Decode JWT or fetch Me
       else {
-          try {
-              // Option A: Just fetch profile immediately
-              const userProfile = await getMeApi();
-              set({ user: userProfile });
-          } catch (err) {
-              console.error("🔥 [AuthStore] Failed to fetch profile after exchange:", err);
-          }
+        try {
+          // Option A: Just fetch profile immediately
+          const userProfile = await getMeApi();
+          set({ user: userProfile });
+        } catch (err) {
+          console.error("🔥 [AuthStore] Failed to fetch profile after exchange:", err);
+        }
       }
     } finally {
       set({ isLoading: false });
@@ -74,7 +80,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   loginAsGuest: async () => {
-    if (get().isLoading || get().token) return; 
+    if (get().isLoading || get().token) return;
 
     set({ isLoading: true });
 
@@ -110,26 +116,26 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   logout: async () => {
     // 1. Fire API call but don't await indefinitely (Best effort)
     try {
-       await authApi.logout();
+      await authApi.logout();
     } catch (error) {
-       console.log("ℹ️ [AuthStore] Logout API warning:", error);
+      console.log("ℹ️ [AuthStore] Logout API warning:", error);
     }
-    
+
     // 2. Always cleanup local state
     try {
-        await AsyncStorage.removeItem("token");
-    } catch(e) {
-        console.error("Failed to remove token", e);
+      await AsyncStorage.removeItem("token");
+    } catch (e) {
+      console.error("Failed to remove token", e);
     }
-    
+
     // 3. Clear memory state & Reset other stores
     TokenManager.setToken(null);
-    
+
     // Clear Group Store data to prevent stale data
     useGroupStore.getState().clearGroups();
     useUserStore.getState().clearUser();
 
-    set({ user: undefined, token: undefined, isLoading: false }); 
+    set({ user: undefined, token: undefined, isLoading: false });
   },
 
   restoreSession: async () => {
@@ -149,11 +155,11 @@ export const useAuthStore = create<AuthState>((set, get) => ({
           // console.error("Failed to fetch user profile", err); // Muted to avoid RedBox
           // NEW: If token is invalid (401), we must clear it so the app can fallback to Guest Login
           if (err?.response?.status === 401 || err?.status === 401) {
-             console.log("ℹ️ [AuthStore] Token expired (401). Switch to Guest...");
-             await get().logout(); 
-             await get().loginAsGuest();
+            console.log("ℹ️ [AuthStore] Token expired (401). Switch to Guest...");
+            await get().logout();
+            await get().loginAsGuest();
           } else {
-             console.warn("[AuthStore] Restore session failed:", err);
+            console.warn("[AuthStore] Restore session failed:", err);
           }
         }
       }

@@ -53,8 +53,10 @@ export async function registerPushToken() {
     const payload = {
       expo_push_token: token,
       device_id: deviceId,
+      device_uuid: deviceId, // Thường dùng chung với deviceId hoặc lấy ID riêng
+      platform: Platform.OS, // Sẽ gửi lên 'android' hoặc 'ios'
     };
-    console.log("Sending payload to server:", JSON.stringify(payload));
+    console.log("Sending full payload to server:", JSON.stringify(payload));
 
     await apiClient.patch("/api/v1/users/me/push-token", payload);
 
