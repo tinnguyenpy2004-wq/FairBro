@@ -9,6 +9,8 @@ export const Colors = {
     border: '#E2E8F0',
     expense: '#1E293B',
     settlement: '#10B981',
+    tabIconDefault: '#94A3B8',
+    tabIconSelected: '#3B82F6',
   },
   dark: {
     background: '#0F172A',
@@ -20,5 +22,7 @@ export const Colors = {
     border: '#334155',
     expense: '#F8FAFC',
     settlement: '#34D399',
+    tabIconDefault: '#64748B',
+    tabIconSelected: '#3B82F6',
   }
 };

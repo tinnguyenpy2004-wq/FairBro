@@ -17,6 +17,9 @@ import {
   ActivityIndicator,
 } from "react-native";
 import Toast from "react-native-toast-message";
+import { SubscriptionTemplate } from "../templates/SubscriptionTemplate";
+import { Colors } from "@/constants/Colors";
+
 
 export default function SettingsScreen() {
   const user = useUserStore((s) => s.user);
@@ -28,6 +31,18 @@ export default function SettingsScreen() {
   const [editModalVisible, setEditModalVisible] = useState(false);
   const [newName, setNewName] = useState("");
   const [newAvatar, setNewAvatar] = useState("");
+  const [subscriptionModalVisible, setSubscriptionModalVisible] = useState(false);
+
+  const features = [
+    { label: 'Upload ảnh chi tiêu' },
+    { label: 'Tạo nhóm không giới hạn' },
+    { label: 'Thông báo của app' },
+    { label: 'Không quảng cáo' },
+  ];
+
+  const { colorScheme, toggleColorScheme } = useColorScheme();
+  const theme = colorScheme === "dark" ? "dark" : "light";
+  const color = Colors[theme];
 
   const handleOpenEdit = () => {
     setNewName(user?.name || "");
@@ -55,7 +70,8 @@ export default function SettingsScreen() {
   };
   const [notifications, setNotifications] = useState(true);
   const navigation = useNavigation<any>();
-  const { colorScheme, toggleColorScheme } = useColorScheme();
+
+
 
   useEffect(() => {
     fetchUserProfile();
@@ -100,14 +116,20 @@ export default function SettingsScreen() {
     await loginAsGuest(); // Auto-login as guest -> Goes to "My Groups"
 
     // Force reset navigation to Main stack (Home) to refresh all screens and remove Settings from back stack
-    navigation.reset({
+    navigation.getParent()?.reset({
       index: 0,
       routes: [{ name: 'Main' }],
     });
   };
   const handleUpgradePremium = () => {
-    navigation.navigate("Subscription");
+    setSubscriptionModalVisible(true);
   };
+
+  const handleSubscribe = () => {
+    setSubscriptionModalVisible(false);
+    Alert.alert(t.common?.info || "Thông báo", "Đăng ký thành công!");
+  };
+
   return (
     <>
       <SettingsTemplate
@@ -127,6 +149,32 @@ export default function SettingsScreen() {
         onSignInGoogle={loginWithGoogle}
         onUpgradePremium={handleUpgradePremium}
       />
+
+      {/* Subscription ActionSheet (Modal) */}
+      <Modal
+        animationType="slide"
+        transparent={true}
+        visible={subscriptionModalVisible}
+        onRequestClose={() => setSubscriptionModalVisible(false)}
+      >
+        <TouchableOpacity
+          style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.5)' }}
+          activeOpacity={1}
+          onPress={() => setSubscriptionModalVisible(false)}
+        >
+          <View style={{ flex: 1, justifyContent: 'flex-end' }}>
+            <TouchableOpacity activeOpacity={1} style={{ height: '70%', backgroundColor: color.background, borderTopLeftRadius: 24, borderTopRightRadius: 24 }}>
+              <SubscriptionTemplate
+                color={color}
+                features={features}
+                onSubscribe={handleSubscribe}
+                onBack={() => setSubscriptionModalVisible(false)}
+              />
+            </TouchableOpacity>
+          </View>
+        </TouchableOpacity>
+      </Modal>
+
 
       {/* Simple Edit Modal */}
       <Modal

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { View, ScrollView, TextInput, TouchableOpacity, Alert, ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Modal, StyleSheet } from "react-native";
+import { LoadingScreen } from "@/components/atoms/LoadingScreen/LoadingScreen";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useColorScheme } from "nativewind";
@@ -123,9 +124,7 @@ export default function GroupEditScreen() {
 
   if (loading) {
     return (
-      <View className="flex-1 bg-slate-50 dark:bg-slate-900 justify-center items-center">
-        <ActivityIndicator size="large" color="#3B82F6" />
-      </View>
+      <LoadingScreen />
     );
   }
 

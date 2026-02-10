@@ -58,7 +58,11 @@ export default function SettingsTemplate(props: Props) {
           <Text className="text-lg font-bold text-slate-900 dark:text-white">
             {props.name || t.common.guest}
           </Text>
-          <Text className="text-slate-500 dark:text-slate-400 text-md">
+          <Text
+            numberOfLines={1}
+            ellipsizeMode="tail"
+            className="text-slate-500 dark:text-slate-400 text-md"
+          >
             {props.email || t.common.not_logged_in}
           </Text>
         </View>
@@ -194,10 +198,10 @@ export default function SettingsTemplate(props: Props) {
 
             <View>
               <Text className="text-base font-bold text-yellow-700 dark:text-yellow-300">
-                Upgrade to Premium
+                Nâng cấp lên Premium
               </Text>
               <Text className="text-sm text-yellow-600 dark:text-yellow-400">
-                Unlock all premium features
+                Mở khóa tất cả các tính năng cao cấp
               </Text>
             </View>
           </View>
@@ -224,7 +228,10 @@ export default function SettingsTemplate(props: Props) {
 
       {/* Delete Account */}
       {props.onDeleteProfile && (
-        <TouchableOpacity className="mt-6 items-center p-2" onPress={props.onDeleteProfile}>
+        <TouchableOpacity
+          className="mt-6 items-center p-2"
+          onPress={props.onDeleteProfile}
+        >
           <Text className="text-slate-400 dark:text-slate-600 font-medium text-sm">
             {t.settings.delete_account}
           </Text>

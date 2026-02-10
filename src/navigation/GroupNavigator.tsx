@@ -1,82 +1,24 @@
 import { Image } from "react-native";
 import React, { useState } from "react";
-import { View, TouchableOpacity, StyleSheet, Text, Modal } from "react-native";
+import { View, StyleSheet, Text } from "react-native";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation, getFocusedRouteNameFromRoute } from "@react-navigation/native";
 import { useColorScheme } from "nativewind";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { useAuthStore } from "@/services/store/auth.store";
 import { useLanguageStore } from "@/services/store/language.store";
+import { Colors } from "@/constants/Colors";
 
 import GroupsStackNavigator from "./GroupsStackNavigator";
 import SettingsScreen from "@/components/screens/SettingsScreen";
 import BalanceScreen from "@/components/screens/BalanceScreen";
 import GlobalReceiptsScreen from "@/components/screens/GlobalReceiptsScreen";
 
+import { MaterialFabButton } from "@/components/atoms/MaterialFabButton";
+import { FabActionModal } from "@/components/organisms/FabActionModal";
+
 const Tab = createBottomTabNavigator();
-
-const PRIMARY = "#3B82F6";
-const INACTIVE_LIGHT = "#94A3B8";
-const INACTIVE_DARK = "#64748B";
-
-/* ================= FAB ================= */
-
-function MaterialFabButton({ onPress }: { onPress: () => void }) {
-  return (
-    <TouchableOpacity
-      activeOpacity={0.9}
-      onPress={onPress}
-      style={styles.materialFabWrapper}
-    >
-      <View style={styles.fab}>
-        <View style={styles.plusH} />
-        <View style={styles.plusV} />
-      </View>
-    </TouchableOpacity>
-  );
-}
-
-/* ================= AVATAR ================= */
-
-// function AvatarBadge() {
-//   const navigation = useNavigation<any>();
-//   const user = useAuthStore((s) => s.user);
-//   const { colorScheme } = useColorScheme();
-
-//   if (!user || user.id === "guest") return null;
-
-//   const initials = user.name
-//     ?.split(" ")
-//     .map((n) => n[0])
-//     .join("")
-//     .slice(0, 2)
-//     .toUpperCase();
-
-//   return (
-//     <TouchableOpacity
-//       style={{ marginRight: 15 }}
-//       onPress={() => navigation.navigate("Settings")}
-//     >
-//       <View
-//         style={[
-//           styles.avatar,
-//           { backgroundColor: colorScheme === "dark" ? "#334155" : "#E0E7FF" },
-//         ]}
-//       >
-//         <Text
-//           style={[
-//             styles.avatarText,
-//             { color: colorScheme === "dark" ? "#E2E8F0" : "#3730A3" },
-//           ]}
-//         >
-//           {initials}
-//         </Text>
-//       </View>
-//     </TouchableOpacity>
-//   );
-// }
 
 /* ================= MAIN ================= */
 
@@ -93,19 +35,39 @@ export default function GroupNavigator() {
   const [showAction, setShowAction] = useState(false);
 
   const isDark = colorScheme === "dark";
-  const bgColor = isDark ? "#1E293B" : "#ffffff";
-  const textColor = isDark ? "#F8FAFC" : "#0F172A";
-  const inactiveColor = isDark ? INACTIVE_DARK : INACTIVE_LIGHT;
-  const borderColor = isDark ? "#334155" : "#F1F5F9";
+  const bgColor = isDark ? Colors.dark.background : Colors.light.card; // Using card for light mode tab bar background usually white
+  // Note: Previous code used #ffffff which is Colors.light.card. isDark ? #1D2A3A which is close to Colors.dark.background #0F172A? 
+  // Wait, previous code: isDark ? "#1D2A3A" : "#ffffff".
+  // Colors.dark.background is #0F172A. Colors.dark.card is #1E293B.
+  // Let's stick to strict replacement or close match.
+  // #1D2A3A ~ #1E293B. I will use Colors.dark.card.
+  
+  const finalBgColor = isDark ? "#1D2A3A" : "#ffffff"; // Keep original logic for safety or use theme
+  // Let's use constants if exact match, otherwise keep explicit for now to avoid regression. 
+  // User asked for "file nao se bi loi khong", so safety first.
+  
+  const textColor = isDark ? Colors.dark.text : Colors.light.text;
+  const inactiveColor = isDark ? Colors.dark.tabIconDefault : Colors.light.tabIconDefault;
+  const borderColor = isDark ? Colors.dark.border : Colors.light.border;
+  const primaryColor = isDark ? Colors.dark.primary : Colors.light.primary;
 
   return (
     <>
       <Tab.Navigator
+        screenListeners={{
+          tabPress: () => {
+             if (showAction) setShowAction(false);
+          },
+          state: (e) => {
+             // Close menu on any navigation state change if needed
+             if (showAction) setShowAction(false);
+          }
+        }}
         screenOptions={{
           headerTitle: (props) => (
              <View style={{flexDirection: 'row', alignItems: 'center', gap: 12}}>
                 <Image 
-                    source={require('assets/logo_hd.png')} 
+                    source={isDark ? require('assets/splash-icon-dark.png') : require('assets/logo_hd.png')} 
                     style={{width: 45, height: 45, borderRadius: 12}} 
                 />
                 <Text style={{fontSize: 22, fontWeight: '800', color: textColor}}>
@@ -114,7 +76,7 @@ export default function GroupNavigator() {
              </View>
           ),
           headerStyle: {
-            backgroundColor: bgColor,
+            backgroundColor: finalBgColor,
             borderBottomColor: borderColor,
             borderBottomWidth: 1,
           },
@@ -122,9 +84,8 @@ export default function GroupNavigator() {
             color: textColor,
             fontWeight: "bold",
           },
-          // headerRight: () => <AvatarBadge />,
           tabBarStyle: {
-            backgroundColor: bgColor,
+            backgroundColor: finalBgColor,
             borderTopColor: borderColor,
             borderTopWidth: 1,
             height: 60 + insets.bottom,
@@ -132,7 +93,7 @@ export default function GroupNavigator() {
             paddingTop: 10,
         },
         tabBarLabelStyle: styles.label,
-        tabBarActiveTintColor: PRIMARY,
+        tabBarActiveTintColor: primaryColor,
         tabBarInactiveTintColor: inactiveColor,
       }}
     >
@@ -145,11 +106,11 @@ export default function GroupNavigator() {
           const shouldHide = routeName && routeName !== "GroupList";
 
           return {
-            headerShown: false,
+            headerShown: !shouldHide,
             tabBarLabel: t.groups.title || "Groups",
-            title: t.groups.title, // This won't be used since headerShown is false, but good for consistency
+            title: t.groups.title, 
             tabBarStyle: shouldHide ? { display: "none" } : {
-              backgroundColor: bgColor,
+              backgroundColor: finalBgColor,
               borderTopColor: borderColor,
               borderTopWidth: 1,
               height: 60 + insets.bottom,
@@ -191,7 +152,9 @@ export default function GroupNavigator() {
           options={{
             tabBarLabel: "",
             tabBarButton: () => (
-              <MaterialFabButton onPress={() => setShowAction(true)} />
+               <View style={{width: 56, height: 56, top: -25, alignItems: 'center', justifyContent: 'center'}}>
+                  {!showAction && <MaterialFabButton onPress={() => setShowAction(true)} />}
+               </View>
             ),
           }}
         />
@@ -200,7 +163,8 @@ export default function GroupNavigator() {
           name="Expenses"
           component={GlobalReceiptsScreen}
           options={{
-            headerShown: false,
+            headerShown: true,
+            title: t.gallery?.title || "Kho ảnh",
             tabBarLabel: t.gallery?.title || "Kho ảnh",
             tabBarIcon: ({ focused, color }) => (
               <Ionicons
@@ -229,116 +193,23 @@ export default function GroupNavigator() {
         />
       </Tab.Navigator>
 
-      {/* ACTION MODAL */}
-      <Modal visible={showAction} transparent animationType="fade">
-        <TouchableOpacity
-          activeOpacity={1}
-          onPress={() => setShowAction(false)}
-          style={styles.overlay}
-        >
-          <View style={[
-            styles.sheet, 
-            { 
-              backgroundColor: bgColor, 
-              marginBottom: 110 + insets.bottom, // Above FAB + TabBar
-              marginHorizontal: 16,
-              borderRadius: 20 // Rounded all corners
-            }
-          ]}>
-            <TouchableOpacity
-              style={styles.action}
-              onPress={() => {
-                setShowAction(false);
-                navigation.navigate("CreateGroup");
-              }}
-            >
-              <Text style={[styles.actionText, { color: textColor }]}>
-                ➕ Tạo nhóm
-              </Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={styles.action}
-              onPress={() => {
-                setShowAction(false);
-                navigation.navigate("JoinGroup");
-              }}
-            >
-              <Text style={[styles.actionText, { color: textColor }]}>
-                🔗 Tham gia nhóm
-              </Text>
-            </TouchableOpacity>
-          </View>
-        </TouchableOpacity>
-      </Modal>
+        <FabActionModal 
+          visible={showAction} 
+          onClose={() => setShowAction(false)}
+          onNavigate={(screen) => {    
+            setShowAction(false);
+            navigation.navigate(screen);
+          }}
+          isDark={isDark}
+          insets={insets}
+          bgColor={finalBgColor}
+          textColor={textColor}
+        />
     </>
   );
 }
 
-/* ================= STYLES ================= */
-
 const styles = StyleSheet.create({
   label: { fontSize: 11, fontWeight: "600", marginBottom: 6 },
-
-  materialFabWrapper: {
-    position: "absolute",
-    top: -25,
-    alignSelf: "center",
-    zIndex: 10,
-  },
-
-  fab: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: PRIMARY,
-    justifyContent: "center",
-    alignItems: "center",
-    elevation: 8,
-  },
-
-  plusH: {
-    position: "absolute",
-    width: 24,
-    height: 3,
-    backgroundColor: "#fff",
-  },
-
-  plusV: {
-    position: "absolute",
-    width: 3,
-    height: 24,
-    backgroundColor: "#fff",
-  },
-
-  avatar: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-
-  avatarText: { fontSize: 12, fontWeight: "700" },
-
-  overlay: {
-    flex: 1,
-    backgroundColor: "rgba(0,0,0,0.4)",
-    justifyContent: "flex-end",
-  },
-
-  sheet: {
-    padding: 20,
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-  },
-
-  action: {
-    paddingVertical: 16,
-  },
-
-  actionText: {
-    fontSize: 18,
-    fontWeight: "600",
-  },
 });
+

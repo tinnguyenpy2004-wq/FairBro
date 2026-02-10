@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { View, ScrollView, ActivityIndicator, TouchableOpacity, Image, Alert } from 'react-native';
 import Toast from 'react-native-toast-message';
 import { Text } from '@/components/atoms/Text/Text';
+import { LoadingScreen } from "@/components/atoms/LoadingScreen/LoadingScreen";
 import { useRoute, useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuthStore } from '@/services/store/auth.store';
@@ -54,7 +55,7 @@ export const GroupDebtDetailScreen = () => {
             setLoading(true);
             await createSettlementApi(groupId, {
                 to_user_id: item.to_user_id,
-                amount: parseFloat(item.amount),
+                amount: Number(parseFloat(item.amount).toFixed(2)), // Round to 2 decimal places to match backend expectation
                 currency: item.currency,
                 method: 'cash',
                 note: t.debt_detail.mark_paid
@@ -85,31 +86,11 @@ export const GroupDebtDetailScreen = () => {
         }
     };
 
-    const handleConfirmDeny = async (settlementId: string, action: 'confirm' | 'deny') => {
-        try {
-            setLoading(true);
-            await confirmSettlementApi(settlementId, { action });
-            Toast.show({
-                type: 'success',
-                text1: action === 'confirm' ? "Đã xác nhận" : "Đã từ chối",
-            });
-            fetchData();
-        } catch (error: any) {
-            Toast.show({
-                type: 'error',
-                text1: "Đã có lỗi xảy ra",
-                text2: error?.response?.data?.message
-            });
-        } finally {
-            setLoading(false);
-        }
-    };
+
 
     if (loading) {
         return (
-             <View className="flex-1 justify-center items-center bg-slate-50 dark:bg-slate-900">
-                <ActivityIndicator size="large" color="#3B82F6" />
-            </View>
+             <LoadingScreen />
         );
     }
 
@@ -131,45 +112,7 @@ export const GroupDebtDetailScreen = () => {
         );
     };
 
-    const renderPendingSettlement = (item: Settlement) => {
-        const isIncoming = item.to_user_id === user?.id; // Someone paid me
-        // For display: if incoming, show "From User Name?" (Need name, currently UI might lack connection to name map, but simple logic:
-        // Getting names is hard here without a map. But let's assume valid ID.
-        
-        return (
-            <View key={item.id} className="bg-orange-50 dark:bg-slate-800 p-4 rounded-xl mb-3 border border-orange-200 dark:border-slate-700">
-                <View className="flex-row justify-between items-center mb-2">
-                    <Text className="text-orange-600 dark:text-orange-400 font-bold">
-                        {isIncoming ? "Yêu cầu duyệt" : "Đang chờ duyệt"}
-                    </Text>
-                     <Text className="text-slate-500 text-xs">
-                        {new Date(item.created_at).toLocaleDateString('vi-VN')}
-                    </Text>
-                </View>
-                
-                 <Text className="text-slate-800 dark:text-white text-lg font-medium mb-3">
-                    {Math.round(item.amount).toLocaleString('vi-VN').replace(/,/g, '.')} {item.currency}
-                 </Text>
 
-                 {isIncoming && (
-                     <View className="flex-row gap-3">
-                         <TouchableOpacity 
-                            onPress={() => handleConfirmDeny(item.id, 'confirm')}
-                            className="flex-1 py-2 bg-emerald-500 rounded-lg items-center"
-                         >
-                             <Text className="text-white font-bold">Đồng ý</Text>
-                         </TouchableOpacity>
-                         <TouchableOpacity 
-                            onPress={() => handleConfirmDeny(item.id, 'deny')}
-                            className="flex-1 py-2 bg-rose-500 rounded-lg items-center"
-                         >
-                             <Text className="text-white font-bold">Từ chối</Text>
-                         </TouchableOpacity>
-                     </View>
-                 )}
-            </View>
-        );
-    };
 
     const renderDebtItem = (item: DebtItem, isMine: boolean) => {
         const isIOwe = item.from_user_id === user?.id;
@@ -187,7 +130,7 @@ export const GroupDebtDetailScreen = () => {
                  </View>
                  
                  <Text className="text-emerald-500 dark:text-emerald-400 text-2xl font-bold mb-3">
-                    {Math.round(parseFloat(item.amount)).toLocaleString('vi-VN').replace(/,/g, '.')} {item.currency === 'VND' ? 'đ' : item.currency}
+                    {Math.round(parseFloat(item.amount)).toLocaleString('en-US')} {item.currency === 'VND' ? 'đ' : item.currency}
                  </Text>
 
                  {/* Only show Mark Paid if I am the Debtor (I owe money) */}
@@ -195,7 +138,7 @@ export const GroupDebtDetailScreen = () => {
                      <View className="mt-1">
                          {pendingRequest ? (
                              <View className="w-full py-3 rounded-xl bg-slate-300 dark:bg-slate-700 items-center">
-                                 <Text className="text-slate-600 dark:text-slate-400 font-bold">Đã gửi yêu cầu</Text>
+                                 <Text className="text-slate-600 dark:text-slate-400 font-bold">{t.debt_detail.request_sent}</Text>
                              </View>
                          ) : (
                             <TouchableOpacity 
@@ -211,40 +154,48 @@ export const GroupDebtDetailScreen = () => {
         );
     };
 
-    const incomingSettlements = pendingSettlements.filter(s => s.to_user_id === user?.id);
-    const outgoingSettlements = pendingSettlements.filter(s => s.from_user_id === user?.id);
+
 
     return (
         <SafeAreaView edges={['top']} className="flex-1 bg-slate-50 dark:bg-slate-900">
             {/* Header / Navigation Bar Placeholder */}
-            <View className="px-4 py-2 flex-row items-center border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
-                <TouchableOpacity onPress={() => navigation.goBack()} className="mr-4">
-                    <Ionicons name="arrow-back" size={24} color={colorScheme === 'dark' ? "white" : "#1E293B"} />
-                </TouchableOpacity>
-                <Text className="text-slate-900 dark:text-white text-lg font-bold">{t.debt_detail.title}</Text>
+            <View style={{
+                paddingHorizontal: 4,
+                height: 56,
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'center',
+                backgroundColor: colorScheme === 'dark' ? '#1D2A3A' : '#FFFFFF',
+                borderBottomWidth: 1,
+                borderBottomColor: colorScheme === 'dark' ? '#334155' : '#F1F5F9'
+            }}>
+                <View style={{position: 'absolute', left: 4, zIndex: 10}}>
+                    <TouchableOpacity onPress={() => navigation.goBack()} style={{padding: 4}}>
+                        <Ionicons name="arrow-back" size={28} color={colorScheme === 'dark' ? "#F8FAFC" : "#0F172A"} />
+                    </TouchableOpacity>
+                </View>
+                <Text style={{
+                    fontSize: 20,
+                    fontWeight: '800',
+                    color: colorScheme === 'dark' ? "#F8FAFC" : "#0F172A"
+                }}>
+                    {t.debt_detail.title}
+                </Text>
             </View>
 
             <ScrollView className="flex-1 px-4 pt-4" contentContainerStyle={{ paddingBottom: 40 }}>
-                {/* 1. Summary Card */}
+                {/* 1. Pending Actions (Moved to Top) */}
+
+
+                {/* 2. Summary Card */}
                  <View className="bg-white dark:bg-slate-800 rounded-2xl p-6 mb-6 items-center border border-slate-200 dark:border-slate-700 shadow-sm">
                     <Text className="text-slate-500 dark:text-slate-400 text-sm font-uppercase mb-2">
                         {isPositive ? t.debt_detail.total_receive : t.debt_detail.total_pay}
                     </Text>
-     <Text className={`text-4xl font-bold ${isPositive ? 'text-emerald-500 dark:text-emerald-400' : 'text-rose-500 dark:text-rose-400'}`}>
-                        {Math.round(absNetBalance).toLocaleString('vi-VN').replace(/,/g, '.')} {balanceSummary?.currency === 'VND' ? 'đ' : balanceSummary?.currency}
+                    <Text className={`text-4xl font-bold ${isPositive ? 'text-emerald-500 dark:text-emerald-400' : 'text-rose-500 dark:text-rose-400'}`}>
+                        {Math.round(absNetBalance).toLocaleString('en-US')} {balanceSummary?.currency === 'VND' ? 'đ' : balanceSummary?.currency}
                     </Text>
                  </View>
-
-                {/* 2. Pending Actions (New) */}
-                {(incomingSettlements.length > 0 || outgoingSettlements.length > 0) && (
-                    <View className="mb-6">
-                        <Text className="text-slate-500 dark:text-slate-400 font-bold mb-3">Giao dịch đang chờ</Text>
-                        {incomingSettlements.map(renderPendingSettlement)}
-                        {/* We don't necessarily show outgoing here if it's already reflected in the debt card state, 
-                            but showing it is good for visibility */}
-                        {outgoingSettlements.map(renderPendingSettlement)}
-                    </View>
-                )}
 
                 {/* 3. My Debts */}
                 {myDebts.length > 0 && (

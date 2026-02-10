@@ -9,6 +9,7 @@ import {
   Modal,
   Alert
 } from "react-native";
+import { LoadingScreen } from "@/components/atoms/LoadingScreen/LoadingScreen";
 import { useColorScheme } from "nativewind";
 import { useNavigation, useRoute, useFocusEffect } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
@@ -26,7 +27,10 @@ import {
   leaveGroupApi
 } from "@/services/api/group.api";
 import { getTransactionsApi } from "@/services/api/expense.api";
+import { getMySettlementsApi, confirmSettlementApi } from "@/services/api/settlement.api"; // Added imports
 import { Transaction } from "@/domain/models/Expense";
+import { Settlement } from "@/domain/models/Settlement"; // Added import
+import { PaymentStatusCard } from "@/components/molecules/PaymentStatusCard"; // Added import
 import Toast from "react-native-toast-message";
 import { useLanguageStore } from "@/services/store/language.store";
 import { useAuthStore } from "@/services/store/auth.store";
@@ -59,6 +63,8 @@ export default function GroupDetailScreen() {
   const [newMemberNames, setNewMemberNames] = useState<string[]>([]);
   const [hasDismissedBanner, setHasDismissedBanner] = useState(false);
   const [newMemberName, setNewMemberName] = useState<string>('');
+  const [pendingSettlements, setPendingSettlements] = useState<Settlement[]>([]); // Added state
+  const [showAllNotifications, setShowAllNotifications] = useState(false); // Collapsible state
 
   // Calculate My Expenses
   const myExpenses = React.useMemo(() => {
@@ -68,15 +74,17 @@ export default function GroupDetailScreen() {
   const fetchAllData = async () => {
     try {
       setLoading(true);
-      const [groupRes, transRes] = await Promise.all([
+      const [groupRes, transRes, settlementsRes] = await Promise.all([
         getGroupDetailApi(groupId),
         getTransactionsApi(groupId, 1, 50),
+        getMySettlementsApi({ status: 'pending', group_id: groupId }) // Added fetch
       ]);
       setData(groupRes);
-      setData(groupRes);
+      // setData(groupRes); // Removed duplicate line
       // getTransactionsApi now returns Transaction[] directly
       const transList = Array.isArray(transRes) ? transRes : [];
       setTransactions(transList);
+      setPendingSettlements(settlementsRes.items || []); // Set settlements state
     } catch (err) {
       Toast.show({
         type: "error",
@@ -120,15 +128,15 @@ export default function GroupDetailScreen() {
         navigation.navigate("GroupEdit", { groupId });
         break;
       case 'delete':
-        Alert.alert("Xóa nhóm", "Hành động này không thể hoàn tác!", [
-          { text: 'Hủy', style: 'cancel' },
+        Alert.alert(t.group_detail.delete_confirm_title, t.group_detail.delete_confirm_message, [
+          { text: t.common.cancel, style: 'cancel' },
           {
             text: 'Xóa', style: 'destructive', onPress: async () => {
               try {
                 await deleteGroupApi(groupId);
                 navigation.navigate("GroupList");
-                Toast.show({ type: 'success', text1: 'Đã xóa nhóm' });
-              } catch (e) { Toast.show({ type: 'error', text1: 'Lỗi xóa nhóm' }); }
+                Toast.show({ type: 'success', text1: t.group_detail.delete_success });
+              } catch (e) { Toast.show({ type: 'error', text1: t.group_detail.delete_error }); }
             }
           }
         ]);
@@ -136,11 +144,29 @@ export default function GroupDetailScreen() {
     }
   };
 
+  const handleConfirmSettlement = async (id: string) => {
+      try {
+          await confirmSettlementApi(id, { action: 'confirm' });
+          Toast.show({ type: 'success', text1: t.payment.confirm_success });
+          fetchAllData();
+      } catch (e) {
+          Toast.show({ type: 'error', text1: t.payment.confirm_error });
+      }
+  };
+
+  const handleDenySettlement = async (id: string) => {
+      try {
+          await confirmSettlementApi(id, { action: 'deny' });
+          Toast.show({ type: 'success', text1: t.payment.deny_success });
+          fetchAllData();
+      } catch (e) {
+          Toast.show({ type: 'error', text1: t.payment.deny_error });
+      }
+  };
+
   if (loading || !data) {
     return (
-      <View style={[styles.loadingCenter, { backgroundColor: color.background }]}>
-        <ActivityIndicator size="large" color={color.primary} />
-      </View>
+      <LoadingScreen />
     );
   }
 
@@ -163,7 +189,7 @@ export default function GroupDetailScreen() {
         {showNewMemberBanner && (
           <View style={{ backgroundColor: '#3B82F6', margin: 16, padding: 12, borderRadius: 8, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
             <AppText style={{ color: '#fff', flex: 1 }}>
-              {newMemberNames.join(', ')} đã tham gia nhóm!
+              {newMemberNames.join(', ')} {t.common.joined_group}
             </AppText>
             <TouchableOpacity onPress={() => {
               setShowNewMemberBanner(false);
@@ -214,6 +240,43 @@ export default function GroupDetailScreen() {
           onRefresh={fetchAllData}
           ListHeaderComponent={
             <View style={{ marginBottom: 12, marginHorizontal: 16 }}>
+              {/* Payment Status Cards */}
+              {pendingSettlements.length > 0 && (
+                  <View style={{ marginBottom: 16 }}>
+                      {/* Show limited items or all based on state */}
+                      {(showAllNotifications ? pendingSettlements : pendingSettlements.slice(0, 2)).map(item => (
+                          <PaymentStatusCard 
+                              key={item.id}
+                              settlement={item}
+                              currentUserId={currentUser?.id || ""}
+                              members={data?.members || []}
+                              onConfirm={handleConfirmSettlement}
+                              onDeny={handleDenySettlement}
+                          />
+                      ))}
+
+                      {/* Toggle Button */}
+                      {pendingSettlements.length > 2 && (
+                          <TouchableOpacity 
+                            onPress={() => setShowAllNotifications(!showAllNotifications)}
+                            style={{ 
+                                alignSelf: 'center', 
+                                paddingVertical: 8, 
+                                paddingHorizontal: 16,
+                                backgroundColor: isDark ? '#334155' : '#F1F5F9',
+                                borderRadius: 20
+                            }}
+                          >
+                              <AppText style={{ color: color.subText, fontSize: 12, fontWeight: '600' }}>
+                                  {showAllNotifications 
+                                    ? t.common.collapse 
+                                    : `${t.common.see_more} ${pendingSettlements.length - 2} ${t.common.others}`}
+                              </AppText>
+                          </TouchableOpacity>
+                      )}
+                  </View>
+              )}
+
               <AppText style={{ fontSize: 16, fontWeight: '600', color: color.text }}>
                 {t.group_detail.recent_activity}
               </AppText>

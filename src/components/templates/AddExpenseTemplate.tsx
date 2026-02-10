@@ -50,11 +50,11 @@ type SplitType = "equal" | "custom" | "parts";
 const formatNumber = (num: string) => {
   if (!num) return "";
   const cleaned = num.replace(/\D/g, "");
-  return cleaned.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  return cleaned.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 };
 
 const parseNumber = (formatted: string) => {
-  return formatted.replace(/\./g, "");
+  return formatted.replace(/,/g, "");
 };
 
 // ... (helpers)
@@ -286,7 +286,7 @@ export function AddExpenseTemplate({
         Toast.show({
           type: "error",
           text1: "Error",
-          text2: `Tổng chia (${sum.toLocaleString()}) không khớp tổng tiền (${numAmount.toLocaleString()})`,
+          text2: `Tổng chia (${sum.toLocaleString("en-US")}) không khớp tổng tiền (${numAmount.toLocaleString("en-US")})`,
         });
         return;
       }
@@ -366,10 +366,9 @@ export function AddExpenseTemplate({
           placeholder={t.group_detail.expense_content_placeholder}
           value={title}
           onChangeText={setTitle}
+          containerStyle="mb-3" 
           style={{
-            backgroundColor: color.input,
             color: textColor,
-            marginBottom: 12,
           }}
           placeholderTextColor={subTextColor}
         />
@@ -629,7 +628,7 @@ export function AddExpenseTemplate({
                       style={{ color: isSelected ? textColor : subTextColor }}
                     >
                       {isSelected
-                        ? `${Math.round(share).toLocaleString("vi-VN").replace(/,/g, ".")} ${currency === "VND" ? "₫" : currency}`
+                        ? `${Math.round(share).toLocaleString("en-US")} ${currency === "VND" ? "₫" : currency}`
                         : "-"}
                     </Text>
                   )}
@@ -651,8 +650,7 @@ export function AddExpenseTemplate({
                         </Text>
                         <Text style={{ fontSize: 10, color: subTextColor }}>
                           {Math.round(share)
-                            .toLocaleString("vi-VN")
-                            .replace(/,/g, ".")}{" "}
+                            .toLocaleString("en-US")}{" "}
                           {currency === "VND" ? "₫" : currency}
                         </Text>
                       </View>

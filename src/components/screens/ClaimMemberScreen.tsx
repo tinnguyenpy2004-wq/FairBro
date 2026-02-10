@@ -1,23 +1,12 @@
-// components/screens/ClaimMemberScreen.tsx
 import React, { useState, useEffect } from "react";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import Toast from "react-native-toast-message";
-import { apiClient } from "@/services/api/axios.client";
-import { claimTempMemberApi } from "@/services/api/group.api";
+import { claimTempMemberApi, getGroupMembersApi } from "@/services/api/group.api";
 import { useAuthStore } from "@/services/store/auth.store";
 import { updateProfileApi } from "@/services/api/user.api";
+import { GroupMember } from "@/domain/models/Group";
 
 import ClaimMemberTemplate from "@/components/templates/ClaimMemberTemplate";
-
-interface GroupMember {
-  user_id: string;
-  full_name: string;
-  avatar_url: string | null;
-  role: string;
-  is_guest: boolean;
-  can_delete: boolean;
-  joined_at: string;
-}
 
 export default function ClaimMemberScreen() {
   const navigation = useNavigation<any>();
@@ -34,21 +23,20 @@ export default function ClaimMemberScreen() {
     const fetchTempMembers = async () => {
       try {
         setLoading(true);
-        const res = await apiClient.get(`/api/v1/groups/${groupId}/members`);
-        const allMembers: GroupMember[] = res.data.members || [];
+        const allMembers = await getGroupMembersApi(groupId);
 
-        // Lọc: is_guest = true và KHÔNG PHẢI user hiện tại
+        // Lọc: is_guest = true, KHÔNG PHẢI user hiện tại, và KHÔNG PHẢI owner
         const pendingTemps = allMembers.filter(
-          (m) => m.is_guest === true && m.user_id !== currentUserId
+          (m: GroupMember) => m.is_guest && m.user.id !== currentUserId && m.role !== "owner"
         );
 
         console.log("[CLAIM] Current User ID:", currentUserId);
-        console.log("[CLAIM] Pending temp members:", pendingTemps.map(m => m.full_name));
+        console.log("[CLAIM] Pending temp members:", pendingTemps.length);
 
         setTempMembers(pendingTemps);
 
         // Tìm current user member
-        const currentMember = allMembers.find(m => m.user_id === currentUserId);
+        const currentMember = allMembers.find(m => m.user.id === currentUserId);
         setCurrentUserMember(currentMember || null);
       } catch (err) {
         console.error("Lỗi tải danh sách:", err);
@@ -67,8 +55,8 @@ export default function ClaimMemberScreen() {
 
   const handleClaim = async (tempUserId: string) => {
     try {
-      const tempMember = tempMembers.find(m => m.user_id === tempUserId);
-      const newName = tempMember ? tempMember.full_name : undefined;
+      const tempMember = tempMembers.find(m => m.user.id === tempUserId);
+      const newName = tempMember ? tempMember.user.name : undefined;
       await claimTempMemberApi(groupId, tempUserId, newName);
       Toast.show({
         type: "success",
