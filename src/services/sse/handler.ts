@@ -18,6 +18,10 @@ export function handleEvent(event: any) {
           title: "Thành viên mới! 🎉",
           body: `${memberName} vừa vào ${groupName}`,
           sound: true,
+          // @ts-ignore
+          android: {
+            channelId: "important-events",
+          },
         },
         trigger: null,
       });
@@ -39,6 +43,10 @@ export function handleEvent(event: any) {
           title: "Chi tiêu mới 💰",
           body: `${creator}: ${message || `Thêm ${amount}đ`}`,
           sound: true,
+          // @ts-ignore
+          android: {
+            channelId: "important-events",
+          },
         },
         trigger: null,
       });

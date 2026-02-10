@@ -51,7 +51,6 @@ export async function registerPushToken() {
 
     await apiClient.patch("/api/v1/users/me/push-token", {
       expo_push_token: token,
-      device_id: deviceId,
     });
 
     console.log("Token sent to server successfully");
