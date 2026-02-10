@@ -48,10 +48,15 @@ export async function registerPushToken() {
     console.log("Expo Push Token registered:", token); // Copy cái này để test
 
     const deviceId = await getDeviceId();
+    console.log("Device ID retrieved:", deviceId);
 
-    await apiClient.patch("/api/v1/users/me/push-token", {
+    const payload = {
       expo_push_token: token,
-    });
+      device_id: deviceId,
+    };
+    console.log("Sending payload to server:", JSON.stringify(payload));
+
+    await apiClient.patch("/api/v1/users/me/push-token", payload);
 
     console.log("Token sent to server successfully");
     return token;
