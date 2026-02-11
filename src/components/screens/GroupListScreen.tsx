@@ -14,7 +14,6 @@ import { Group } from "@/domain/models/Group";
 import { useAuthStore } from "@/services/store/auth.store";
 import { deleteGroupApi, getGroups } from "@/services/api/group.api";
 
-
 export function GroupListScreen() {
   const route = useRoute<any>();
   const navigation = useNavigation<any>();
@@ -22,12 +21,11 @@ export function GroupListScreen() {
   const [groups, setGroups] = useState<Group[]>([]);
   const [loading, setLoading] = useState(false);
 
-
   const [keyword, setKeyword] = useState("");
 
   /* ================= LOAD GROUPS ================= */
 
-  const token = useAuthStore(s => s.token);
+  const token = useAuthStore((s) => s.token);
 
   const loadGroups = async () => {
     if (!token) {
@@ -62,11 +60,7 @@ export function GroupListScreen() {
     }, []),
   );
 
-
-
   /* ================= JOIN GROUP ================= */
-
-
 
   /* ================= UI ================= */
 
@@ -85,12 +79,12 @@ export function GroupListScreen() {
         groups={filteredGroups}
         keyword={keyword}
         onChangeKeyword={setKeyword}
-        onPressAdd={() => { }} // Placeholder or remove from interface if cleaned up
+        onPressAdd={() => {}} // Placeholder or remove from interface if cleaned up
         showJoinModal={false} // Placeholder
         inviteCode=""
-        onChangeInviteCode={() => { }}
-        onCloseJoin={() => { }}
-        onJoinGroup={() => { }}
+        onChangeInviteCode={() => {}}
+        onCloseJoin={() => {}}
+        onJoinGroup={() => {}}
         onEditGroup={(group) => {
           navigation.navigate("GroupEdit", { groupId: group.id });
         }}
@@ -128,7 +122,7 @@ export function GroupListScreen() {
                   }
                 },
               },
-            ]
+            ],
           );
         }}
       />
