@@ -14,7 +14,6 @@ import AuthGate from "@/navigation/AuthGate";
 // Cho phép hiển thị notification khi app đang foreground
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
-
     shouldShowBanner: true,
     shouldShowList: true,
     shouldPlaySound: true,
