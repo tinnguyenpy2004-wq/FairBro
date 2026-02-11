@@ -6,8 +6,11 @@ import { handleEvent } from "./handler";
 let es: EventSourcePolyfill | null = null;
 let retryTimer: NodeJS.Timeout | null = null;
 
+let sseHandler: ((event: any) => void) | null = null;
+
 export function registerSSEHandler(handler: (event: any) => void) {
-  // Bạn đã có handler global, giữ nguyên
+  sseHandler = handler;
+  console.log("📡 SSE Handler registered");
 }
 
 export function connectSSE() {
@@ -42,7 +45,11 @@ export function connectSSE() {
       }
 
       console.log("📩 Nhận event SSE:", event);
-      handleEvent(event); // gọi handler của bạn
+      if (sseHandler) {
+        sseHandler(event);
+      } else {
+        handleEvent(event); // fallback
+      }
     } catch (err) {
       console.error("Lỗi parse JSON từ SSE:", err, "Data:", e.data);
     }
