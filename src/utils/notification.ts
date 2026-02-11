@@ -20,50 +20,56 @@ export async function setupNotificationChannels() {
 
 export async function registerPushToken() {
   try {
-    const { status } = await Notifications.getPermissionsAsync();
-    let finalStatus = status;
+    if (Platform.OS === "android") {
+      await Notifications.setNotificationChannelAsync("default", {
+        name: "default",
+        importance: Notifications.AndroidImportance.MAX,
+        vibrationPattern: [0, 250, 250, 250],
+        lightColor: "#FF231F7C",
+      });
+    }
 
-    if (status !== "granted") {
-      const { status: requestStatus } = await Notifications.requestPermissionsAsync();
-      finalStatus = requestStatus;
+    const { status: existingStatus } = await Notifications.getPermissionsAsync();
+    let finalStatus = existingStatus;
+
+    if (existingStatus !== "granted") {
+      const { status } = await Notifications.requestPermissionsAsync();
+      finalStatus = status;
     }
 
     if (finalStatus !== "granted") {
-      console.warn("Notification permissions not granted");
+      console.log("Failed to get push token for push notification!");
       return null;
     }
 
-    // Lấy projectId từ EAS config (bắt buộc cho dev build)
-    const projectId = Constants?.expoConfig?.extra?.eas?.projectId;
-    console.log("Using EAS projectId for token:", projectId);
+    const projectId = Constants?.expoConfig?.extra?.eas?.projectId ?? Constants?.easConfig?.projectId;
     if (!projectId) {
-      console.error("EAS projectId not found in app.json/app.config.js");
+      console.error("Project ID not found");
       return null;
     }
 
-    const tokenData = await Notifications.getExpoPushTokenAsync({ projectId });
+    const tokenData = await Notifications.getExpoPushTokenAsync({
+      projectId,
+    });
     const token = tokenData.data;
+    console.log("Expo Push Token:", token);
 
+    // Lấy thêm Device Token (FCM) để test trực tiếp trên Firebase Console
+    const deviceTokenData = await Notifications.getDevicePushTokenAsync();
+    console.log("Native FCM Token:", deviceTokenData.data);
 
-    console.log("Expo Push Token registered:", token); // Copy cái này để test
-
-    const deviceId = await getDeviceId();
-    console.log("Device ID retrieved:", deviceId);
-
+    // Payload theo đúng schema API user cung cấp
     const payload = {
       expo_push_token: token,
-      device_id: deviceId,
-      device_uuid: deviceId, // Thường dùng chung với deviceId hoặc lấy ID riêng
-      platform: Platform.OS, // Sẽ gửi lên 'android' hoặc 'ios'
     };
-    console.log("Sending full payload to server:", JSON.stringify(payload));
 
+    console.log("Sending payload to server:", JSON.stringify(payload));
     await apiClient.patch("/api/v1/users/me/push-token", payload);
-
     console.log("Token sent to server successfully");
+
     return token;
   } catch (error) {
-    console.error("Push token registration failed:", error);
+    console.error("Error registering push token:", error);
     return null;
   }
 }

@@ -20,7 +20,7 @@ export function handleEvent(event: any) {
           sound: true,
           // @ts-ignore
           android: {
-            channelId: "important-events",
+            channelId: "default",
           },
         },
         trigger: null,
@@ -45,7 +45,7 @@ export function handleEvent(event: any) {
           sound: true,
           // @ts-ignore
           android: {
-            channelId: "important-events",
+            channelId: "default",
           },
         },
         trigger: null,

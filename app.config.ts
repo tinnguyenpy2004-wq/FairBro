@@ -4,6 +4,7 @@ export default {
   expo: {
     name: "FairBro",
     slug: "FairBro",
+    owner: "fairbro",
     version: "1.0.0",
     orientation: "portrait",
     icon: "./assets/icon.png",
@@ -42,7 +43,18 @@ export default {
       favicon: "./assets/favicon.png",
     },
 
-    plugins: ["expo-font", "expo-web-browser", "expo-notifications", "./plugins/withGradleProperties.js"],
+    plugins: [
+      "expo-font",
+      "expo-web-browser",
+      [
+        "expo-notifications",
+        {
+          icon: "./assets/icon.png",
+          color: "#ffffff",
+        },
+      ],
+      "./plugins/withGradleProperties.js"
+    ],
 
     extra: {
       apiBaseUrl: process.env.EXPO_PUBLIC_API_BASE_URL,
