@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { pickImage } from "@/domain/logic/image.logic";
-import { uploadAttachment } from "@/services/api/upload.api";
+import { uploadTransactionAttachmentsApi } from "@/services/api/upload.api";
 import { Attachment } from "@/domain/models/attachment.model";
 
 interface UseInlineUploadVMResult {
@@ -39,11 +39,12 @@ export function useInlineUploadVM(
     try {
       setLoading(true);
 
-      const res = await uploadAttachment({
-        fileUri: imageUri,
-        groupId,
-        transactionId, // null = bill, uuid = payment proof
-      });
+      const resFn = await uploadTransactionAttachmentsApi(
+          groupId, 
+          transactionId || "", 
+          [{ uri: imageUri }]
+      );
+      const res = resFn[0]; // Take first result
 
       setResult(res);
     } catch (err) {

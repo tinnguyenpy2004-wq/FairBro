@@ -1,6 +1,6 @@
 /* ================= API ================= */
 
-import { ApiTransaction, Transaction, TransactionPayload, TransactionResponse } from "@/domain/models/Expense";
+import { ApiTransaction, Transaction, TransactionPayload, TransactionResponse, GetTransactionsResponse } from "@/domain/models/Expense";
 import { apiClient } from "./axios.client";
 
 export const createTransactionApi = async (
@@ -52,11 +52,13 @@ export const getTransactionsApi = async (
   page = 1,
   limit = 20
 ): Promise<Transaction[]> => {
-  const res = await apiClient.get(`/api/v1/groups/${groupId}/transactions`, {
+  const res = await apiClient.get<GetTransactionsResponse>(`/api/v1/groups/${groupId}/transactions`, {
     params: { page, limit },
   });
 
-  return res.data?.items ?? [];
+  const items = res.data?.items || res.data?.transactions || []; 
+  // Safety check for different response structures + mapping
+  return Array.isArray(items) ? items.map(mapApiTransaction) : [];
 };
 
 

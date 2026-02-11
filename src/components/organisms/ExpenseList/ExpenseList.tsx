@@ -1,5 +1,5 @@
 import { View, StyleSheet } from 'react-native';
-import { ExpenseItem } from '../../molecules/ExpenseItem/ExpenseItem';
+import ExpenseItem from '../../molecules/ExpenseItem/ExpenseItem';
 
 export function ExpenseList({ expenses }: { expenses: any[] }) {
   return (
@@ -11,8 +11,6 @@ export function ExpenseList({ expenses }: { expenses: any[] }) {
           paidBy={item.paidBy}
           amount={item.amount}
           date={item.date}
-          youPaid={item.youPaid}
-          youOwe={item.youOwe}
         />
       ))}
     </View>

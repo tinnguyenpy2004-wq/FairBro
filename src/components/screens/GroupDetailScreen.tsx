@@ -68,8 +68,26 @@ export default function GroupDetailScreen() {
 
   // Calculate My Expenses
   const myExpenses = React.useMemo(() => {
-    return transactions.reduce((sum, t) => sum + (t.your_share || 0), 0);
-  }, [transactions]);
+    return transactions.reduce((sum, t) => {
+      // Logic:
+      // 1. If 'your_share' exists (I am a debtor in this transaction), use it.
+      // 2. If 'your_share' is missing AND I am the payer:
+      //    - This usually means the API didn't calculate my split.
+      //    - Fallback: Assume EQUAL SPLIT -> Amount / Total Members.
+      // 3. Otherwise 0.
+
+      if (t.your_share !== undefined) {
+        return sum + t.your_share;
+      }
+
+      // Fallback for Payer if API returns null/undefined for your_share
+      if (t.payer_id === currentUser?.id && data?.members?.length) {
+        return sum + (t.amount / data.members.length);
+      }
+
+      return sum;
+    }, 0);
+  }, [transactions, currentUser, data]);
 
   const fetchAllData = async () => {
     try {
@@ -77,14 +95,13 @@ export default function GroupDetailScreen() {
       const [groupRes, transRes, settlementsRes] = await Promise.all([
         getGroupDetailApi(groupId),
         getTransactionsApi(groupId, 1, 50),
-        getMySettlementsApi({ status: 'pending', group_id: groupId }) // Added fetch
+        getMySettlementsApi({ status: 'pending', group_id: groupId })
       ]);
       setData(groupRes);
-      // setData(groupRes); // Removed duplicate line
-      // getTransactionsApi now returns Transaction[] directly
-      const transList = Array.isArray(transRes) ? transRes : [];
-      setTransactions(transList);
-      setPendingSettlements(settlementsRes.items || []); // Set settlements state
+      
+      // transRes is now guaranteed to be Transaction[] thanks to the API update
+      setTransactions(transRes); 
+      setPendingSettlements(settlementsRes.items || []); 
     } catch (err) {
       Toast.show({
         type: "error",

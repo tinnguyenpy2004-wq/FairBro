@@ -1,5 +1,5 @@
 import { View, Image, TouchableOpacity } from "react-native";
-import { Text } from "@/components/atoms/Text/AppText";
+import AppText from "@/components/atoms/Text/AppText";
 import { useRoute } from "@react-navigation/native";
 import { useState } from "react";
 import { pickImage } from "src/utils/pickImage";
@@ -28,7 +28,7 @@ export default function ExpenseDetailScreen() {
 
   return (
     <View className="flex-1 bg-white p-4">
-      <Text className="font-bold text-lg mb-4">Upload ảnh hoá đơn</Text>
+      <AppText className="font-bold text-lg mb-4">Upload ảnh hoá đơn</AppText>
 
       <TouchableOpacity
         onPress={handlePick}
@@ -40,7 +40,7 @@ export default function ExpenseDetailScreen() {
             className="w-full h-full rounded-xl"
           />
         ) : (
-          <Text className="text-slate-500">Chọn ảnh</Text>
+          <AppText className="text-slate-500">Chọn ảnh</AppText>
         )}
       </TouchableOpacity>
 
@@ -50,9 +50,9 @@ export default function ExpenseDetailScreen() {
           disabled={loading}
           className="bg-blue-500 mt-4 py-3 rounded-xl items-center"
         >
-          <Text className="text-white font-bold">
+          <AppText className="text-white font-bold">
             {loading ? "Đang tải..." : "Tải ảnh lên"}
-          </Text>
+          </AppText>
         </TouchableOpacity>
       )}
     </View>
