@@ -59,6 +59,7 @@ export const translations = {
       no_groups: "Bạn chưa tham gia nhóm nào",
       search_placeholder: "Tìm nhóm...",
       join_group: "Tham gia nhóm",
+      join_desc: "Dán link mời hoặc quét mã QR",
       join_placeholder: "Nhập mã hoặc link mời",
       join_btn: "Tham gia",
       close: "Đóng",

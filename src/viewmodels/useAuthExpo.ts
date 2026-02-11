@@ -45,8 +45,9 @@ export function useAuthExpo() {
         const idToken = response.authentication?.idToken;
         if (idToken) {
           try {
-            const res = await authApi.googleLogin({ id_token: idToken });
-            setAuth(res.access_token, res.user);
+            // const res = await authApi.googleLogin({ id_token: idToken });
+            // setAuth(res.access_token, res.user);
+            console.warn("Google Login API not implemented");
           } catch (err: any) {
             console.warn("Google login failed:", err);
           }
@@ -57,9 +58,11 @@ export function useAuthExpo() {
   }, [response]);
 
   const loginWithEmail = async (email: string, password: string) => {
-    const res = await authApi.login({ email, password });
-    setAuth(res.access_token, res.user);
-    return res;
+    // const res = await authApi.login({ email, password });
+    // setAuth(res.access_token, res.user);
+    // return res;
+    console.warn("Email Login API not implemented");
+    throw new Error("Login not implemented");
   };
 
   const loginWithGoogle = async () => {

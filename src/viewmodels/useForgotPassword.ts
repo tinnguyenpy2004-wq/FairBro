@@ -27,7 +27,8 @@ export function useForgotPassword() {
       setLoading(true);
       setEmailError("");
 
-      await authApi.forgotPassword({ email });
+      // await authApi.forgotPassword({ email });
+      console.warn("Forgot Password API not implemented");
 
       // ✅ luôn success dù email tồn tại hay không
       setSuccess(true);

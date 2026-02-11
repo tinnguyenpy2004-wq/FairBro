@@ -7,7 +7,8 @@ type Props = {
   weight?: 'normal' | 'bold' | 'semibold';
   align?: 'left' | 'center' | 'right';
   color?: 'primary' | 'secondary' | 'danger';
-  style?: TextStyle; // ✅ thêm
+  style?: TextStyle;
+  className?: string;
 };
 
 const sizeMap = {
@@ -32,6 +33,7 @@ export default function AppText({
   align = 'left',
   color = 'primary',
   style,
+  className,
 }: Props) {
   return (
     <Text
@@ -49,6 +51,7 @@ export default function AppText({
         },
         style, // ✅ merge style từ ngoài
       ]}
+      className={className}
     >
       {children}
     </Text>

@@ -5,8 +5,11 @@ export type AuthState = {
   token?: string;
   isLoading: boolean;
 
+  login: (email: string, pass: string) => Promise<void>;
   loginWithMagicToken: (token: string) => Promise<void>;
   loginAsGuest: () => Promise<void>;
   logout: () => void;
   restoreSession: () => Promise<void>;
+  isAuthenticated: boolean;
+  setAuth: (token: string, user: any) => void;
 };

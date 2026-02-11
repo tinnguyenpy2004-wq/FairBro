@@ -12,6 +12,17 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   user: undefined,
   token: undefined,
   isLoading: false,
+  isAuthenticated: false, // Default false
+
+  login: async (email, pass) => {
+      console.warn("Login with password not implemented yet. Use Magic Link.");
+      throw new Error("Tính năng đang phát triển. Vui lòng dùng Magic Link.");
+  },
+
+  setAuth: (token: string, user: any) => {
+    TokenManager.setToken(token);
+    set({ token, user, isLoading: false });
+  },
 
   loginWithMagicToken: async (token: string) => {
     if (get().isLoading) return;
