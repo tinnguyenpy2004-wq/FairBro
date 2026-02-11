@@ -1,20 +1,33 @@
 import { apiClient } from "./axios.client";
-import { MagicLoginRequestPayload, AuthResponse, GuestLoginPayload, MagicLoginResponse, ExchangeTokenPayload } from "@/domain/models/Auth";
+import {
+  MagicLoginRequestPayload,
+  AuthResponse,
+  GuestLoginPayload,
+  MagicLoginResponse,
+  ExchangeTokenPayload,
+} from "@/domain/models/Auth";
 
 export const authApi = {
-  requestMagicLink: async (payload: MagicLoginRequestPayload): Promise<MagicLoginResponse> => {
-    const res = await apiClient.post("/api/v1/auth/magic-login-request", payload);
+  requestMagicLink: async (
+    payload: MagicLoginRequestPayload,
+  ): Promise<MagicLoginResponse> => {
+    const res = await apiClient.post(
+      "/api/v1/auth/magic-login-request",
+      payload,
+    );
     return res.data;
   },
-  
-  exchangeToken: async (payload: ExchangeTokenPayload): Promise<AuthResponse> => {
+
+  exchangeToken: async (
+    payload: ExchangeTokenPayload,
+  ): Promise<AuthResponse> => {
     const res = await apiClient.post("/api/v1/auth/exchange-token", payload);
     return res.data;
   },
 
   logout: async (): Promise<void> => {
     await apiClient.post("/api/v1/auth/logout");
-  }
+  },
 };
 
 export async function guestLoginApi(payload: GuestLoginPayload) {
