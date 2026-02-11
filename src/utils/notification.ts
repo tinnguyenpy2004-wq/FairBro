@@ -61,22 +61,12 @@ export async function registerPushToken() {
     // Payload theo đúng schema API user cung cấp
     const payload = {
       expo_push_token: token,
+      device_id: getDeviceId(),
     };
 
     console.log("Sending payload to server:", JSON.stringify(payload));
     await apiClient.patch("/api/v1/users/me/push-token", payload);
     console.log("Token sent to server successfully");
-
-    // TEST: Gửi một thông báo local ngay lập tức để kiểm tra engine
-    await Notifications.scheduleNotificationAsync({
-      content: {
-        title: "Hệ thống thông báo 🔔",
-        body: "Chào anh! Hệ thống thông báo đã sẵn sàng.",
-        data: { test: true },
-      },
-      trigger: null,
-    });
-    console.log("Test local notification scheduled");
 
     return token;
   } catch (error) {

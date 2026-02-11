@@ -58,5 +58,50 @@ export function handleEvent(event: any) {
       });
       break;
     }
+
+    case "payment_request": {
+      const amount = data.amount?.toLocaleString("vi-VN") || "?";
+      const creator = actor_name || "Server";
+
+      Notifications.scheduleNotificationAsync({
+        content: {
+          title: "Yêu cầu thanh toán 💳",
+          body: `${creator} yêu cầu trả ${amount}đ`,
+          sound: true,
+          // @ts-ignore
+          android: { channelId: "default" },
+        },
+        trigger: null,
+      });
+
+      Toast.show({
+        type: "info",
+        text1: "Yêu cầu thanh toán",
+        text2: `${amount}đ từ ${creator}`,
+      });
+      break;
+    }
+
+    case "settlement_confirmed": {
+      const creator = actor_name || "Server";
+
+      Notifications.scheduleNotificationAsync({
+        content: {
+          title: "Thanh toán hoàn tất ✅",
+          body: `${creator} đã xác nhận thanh toán`,
+          sound: true,
+          // @ts-ignore
+          android: { channelId: "default" },
+        },
+        trigger: null,
+      });
+
+      Toast.show({
+        type: "success",
+        text1: "Xác nhận thanh toán",
+        text2: `Đã xong bởi ${creator}`,
+      });
+      break;
+    }
   }
 }
