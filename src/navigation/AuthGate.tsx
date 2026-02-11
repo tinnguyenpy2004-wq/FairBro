@@ -52,6 +52,7 @@ export default function AuthGate() {
         subscriptionRef.current =
           Notifications.addNotificationResponseReceivedListener((response) => {
             const data = response.notification.request.content.data;
+            console.log("[NOTIF] Tapped Notification Data:", data);
 
             if (
               data?.event_type === "new_transaction" &&
@@ -64,6 +65,10 @@ export default function AuthGate() {
               // TODO: navigation later
             }
           });
+
+        Notifications.addNotificationReceivedListener((notification) => {
+          console.log("[NOTIF] Received Notification in JS:", notification);
+        });
       } catch (err) {
         console.error("[NOTIF] Init fail:", err);
       }

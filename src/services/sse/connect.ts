@@ -48,13 +48,18 @@ export function connectSSE() {
     }
   };
 
-  es.onerror = (err) => {
-    console.log("🔴 SSE lỗi:", err);
+  es.onerror = (err: any) => {
+    console.log("🔴 SSE lỗi chi tiết:", {
+      message: err.message,
+      type: err.type,
+      status: err.status,
+      readyState: es?.readyState
+    });
     disconnectSSE();
 
     // Reconnect với backoff đơn giản
     const delay = Math.min(5000 * Math.pow(1.5, (retryTimer ? 1 : 0)), 60000);
-    console.log(`Thử kết nối lại sau ${delay/1000}s`);
+    console.log(`Thử kết nối lại sau ${delay / 1000}s`);
     retryTimer = setTimeout(connectSSE, delay);
   };
 }
