@@ -16,6 +16,7 @@ import {
   registerPushToken,
   setupNotificationChannels,
 } from "@/utils/notification";
+import { authApi } from "@/services/api/auth.api";
 
 export default function AuthGate() {
   const { token, isLoading, restoreSession, loginAsGuest } = useAuthStore();
@@ -88,19 +89,36 @@ export default function AuthGate() {
    * Effect 2: SSE + push token (khi có token)
    */
   useEffect(() => {
-    if (!token) return;
+    if (!token) {
+      disconnectSSE();
+      return;
+    }
 
-    registerSSEHandler(handleEvent);
-    connectSSE();
+    const syncPushAndSSE = async () => {
+      try {
+        // 1. Register SSE handler (QUAN TRỌNG)
+        registerSSEHandler(handleEvent);
 
-    registerPushToken().catch((err) =>
-      console.warn("[PUSH] Register token fail:", err)
-    );
+        // 2. Sync Push Token
+        const pushToken = await registerPushToken();
+        if (pushToken) {
+          console.log("✅ Push token registered and synced to server");
+        }
+
+        // 3. Connect SSE
+        connectSSE();
+      } catch (err) {
+        console.warn("❌ Sync push/SSE fail:", err);
+      }
+    };
+
+    syncPushAndSSE();
 
     return () => {
       disconnectSSE();
     };
   }, [token]);
+
 
   /**
    * Effect 3: Hide Splash Screen when ready

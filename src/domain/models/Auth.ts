@@ -9,10 +9,10 @@ export interface MagicLoginResponse {
 
 export interface ExchangeTokenPayload {
   token: string;
-  device_id: string;
   device_uuid: string;
   expo_push_token: string;
   platform: string;
+  device_id?: string;
 }
 
 export interface AuthResponse {

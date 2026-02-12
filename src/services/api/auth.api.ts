@@ -25,6 +25,12 @@ export const authApi = {
     return res.data;
   },
 
+  updatePushToken: async (
+    payload: { expo_push_token: string },
+  ): Promise<void> => {
+    await apiClient.patch("/api/v1/users/me/push-token", payload);
+  },
+
   logout: async (): Promise<void> => {
     await apiClient.post("/api/v1/auth/logout");
   },

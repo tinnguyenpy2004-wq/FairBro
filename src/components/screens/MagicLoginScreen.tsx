@@ -54,14 +54,7 @@ export function MagicLoginScreen() {
         deviceId = await Application.getIosIdForVendorAsync();
       }
 
-      const res = await authApi.exchangeToken({
-        token: verificationCode,
-        device_id: deviceId || "unknown_device",
-        platform: Platform.OS,
-      });
 
-      // ⚠️ Nếu useMagicLogin có store token thì nên lưu ở đây
-      console.log("Exchange success:", res);
 
       Toast.show({
         type: "success",

@@ -6,7 +6,12 @@ export function handleEvent(event: any) {
   const { event_type, data = {}, message = "", actor_name = "Ai đó" } = event;
   const isForeground = AppState.currentState === "active";
 
-  if (!isForeground) return; // 👈 background để push xử lý
+  console.log("🔍 [SSE Handler] Received event:", event_type, "State:", AppState.currentState);
+
+  if (!isForeground) {
+    console.log("ℹ️ [SSE Handler] Ignored (App in background, Push should handle)");
+    return;
+  }
 
   switch (event_type) {
     case "member_joined": {

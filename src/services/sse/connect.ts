@@ -20,7 +20,8 @@ export function connectSSE() {
   if (!token) return;
 
   const url = `${process.env.EXPO_PUBLIC_API_BASE_URL}/api/v1/events/`;
-  console.log("🟢 Kết nối SSE:", url);
+  console.log("🟢 [SSE] Attempting connection to:", url);
+  console.log("🔑 [SSE] Token check:", token.substring(0, 10) + "...");
 
   es = new EventSourcePolyfill(url, {
     headers: { Authorization: `Bearer ${token}` },

@@ -42,31 +42,39 @@ export async function registerPushToken() {
       return null;
     }
 
+    console.log("🔥 [NOTIF] Registering push token...");
     const projectId = Constants?.expoConfig?.extra?.eas?.projectId ?? Constants?.easConfig?.projectId;
     if (!projectId) {
-      console.error("Project ID not found");
+      console.error("❌ [NOTIF] Project ID not found in Constants");
       return null;
     }
+    console.log("ℹ️ [NOTIF] Using Project ID:", projectId);
 
     const tokenData = await Notifications.getExpoPushTokenAsync({
       projectId,
     });
     const token = tokenData.data;
-    console.log("Expo Push Token:", token);
+    console.log("✅ [NOTIF] Expo Push Token obtained:", token);
 
     // Lấy thêm Device Token (FCM) để test trực tiếp trên Firebase Console
-    const deviceTokenData = await Notifications.getDevicePushTokenAsync();
-    console.log("Native FCM Token:", deviceTokenData.data);
+    let fcmToken = null;
+    try {
+      const deviceTokenData = await Notifications.getDevicePushTokenAsync();
+      fcmToken = deviceTokenData.data;
+      console.log("✅ [NOTIF] Native FCM Token:", fcmToken);
+    } catch (e) {
+      console.warn("⚠️ [NOTIF] Could not get Native FCM Token:", e);
+    }
 
-    // Payload theo đúng schema API user cung cấp
+    // Payload theo đúng snippet BE cung cấp: PATCH /api/v1/users/me/push-token
     const payload = {
       expo_push_token: token,
-      device_id: getDeviceId(),
     };
 
-    console.log("Sending payload to server:", JSON.stringify(payload));
+    console.log("📤 [NOTIF] Sending push token to server:", JSON.stringify(payload));
+
     await apiClient.patch("/api/v1/users/me/push-token", payload);
-    console.log("Token sent to server successfully");
+    console.log("🚀 [NOTIF] Push token updated successfully");
 
     return token;
   } catch (error) {
