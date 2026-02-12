@@ -1,6 +1,6 @@
 import { Image } from "react-native";
 import React, { useState } from "react";
-import { View, StyleSheet, Text } from "react-native";
+import { View, StyleSheet, Text, TouchableOpacity } from "react-native";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation, getFocusedRouteNameFromRoute } from "@react-navigation/native";
@@ -151,10 +151,16 @@ export default function GroupNavigator() {
           component={EmptyComponent}
           options={{
             tabBarLabel: "",
-            tabBarButton: () => (
-               <View style={{width: 56, height: 56, top: -25, alignItems: 'center', justifyContent: 'center'}}>
-                  {!showAction && <MaterialFabButton onPress={() => setShowAction(true)} />}
-               </View>
+            tabBarButton: (props) => (
+               <TouchableOpacity
+                  style={[props.style, { alignItems: 'center', justifyContent: 'center', zIndex: 10 }]}
+                  onPress={() => setShowAction(true)}
+                  activeOpacity={0.9}
+               >
+                  <View style={{ width: 56, height: 56, top: -25 }}>
+                      {!showAction && <MaterialFabButton onPress={() => setShowAction(true)} />}
+                  </View>
+               </TouchableOpacity>
             ),
           }}
         />
