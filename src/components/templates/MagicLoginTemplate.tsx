@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import {
   View,
   Text,
@@ -20,10 +20,11 @@ type Props = {
   email: string;
   fullName: string;
   loading: boolean;
+  guestLoading?: boolean;
   setEmail: (v: string) => void;
   setFullName: (v: string) => void;
   onSubmit: () => void;
-  onGuest: () => Promise<void> | void;
+  onGuest: () => void;
 
   isReviewAccount?: boolean;
   verificationCode?: string;
@@ -34,19 +35,6 @@ type Props = {
 export function MagicLoginTemplate(props: Props) {
   const t = useLanguageStore((s) => s.t);
   const { colorScheme } = useColorScheme();
-
-  const [guestLoading, setGuestLoading] = useState(false);
-
-  const onGuestPress = async () => {
-    if (guestLoading) return;
-
-    setGuestLoading(true);
-    try {
-      await props.onGuest();
-    } finally {
-      setGuestLoading(false);
-    }
-  };
 
   return (
     <SafeAreaView className="flex-1 bg-slate-50 dark:bg-slate-900">
@@ -145,8 +133,8 @@ export function MagicLoginTemplate(props: Props) {
               <AppButton
                 title={t?.auth?.continue_guest || "Tiếp tục với tư cách khách"}
                 variant="ghost"
-                onPress={onGuestPress}
-                disabled={guestLoading}
+                onPress={props.onGuest}
+                disabled={props.guestLoading}
                 textClassName="text-slate-600 dark:text-slate-400 text-sm font-semibold"
               />
             </View>
