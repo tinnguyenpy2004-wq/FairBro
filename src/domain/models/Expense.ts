@@ -56,6 +56,7 @@ export interface TransactionPagination {
 
 export interface GetTransactionsResponse {
   transactions: ApiTransaction[];
+  items?: ApiTransaction[]; // Backend often returns items for pagination
   pagination: {
     current_page: number;
     total_pages: number;

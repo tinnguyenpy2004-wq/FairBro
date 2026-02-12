@@ -8,6 +8,7 @@ type Props = {
   onChangeText: (v: string) => void;
   secureTextEntry?: boolean;
   type?: "email" | "password";
+  error?: string;
 };
 
 export default function FormInput({
@@ -16,6 +17,7 @@ export default function FormInput({
   onChangeText,
   secureTextEntry,
   type = "email",
+  error,
 }: Props) {
   return (
     <View style={styles.container}>
@@ -29,6 +31,7 @@ export default function FormInput({
           type={type}
         />
       </View>
+      {error && <AppText style={{ color: 'red', fontSize: 12 }}>{error}</AppText>}
     </View>
   );
 }

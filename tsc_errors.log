@@ -1,0 +1,40 @@
+src/components/organisms/ExpenseList/ExpenseList.tsx(2,10): error TS2614: Module '"../../molecules/ExpenseItem/ExpenseItem"' has no exported member 'ExpenseItem'. Did you mean to use 'import ExpenseItem from "../../molecules/ExpenseItem/ExpenseItem"' instead?
+src/components/screens/ExpenseDetailScreen.tsx(2,10): error TS2614: Module '"@/components/atoms/Text/AppText"' has no exported member 'Text'. Did you mean to use 'import Text from "@/components/atoms/Text/AppText"' instead?
+src/components/screens/LoginScreen.tsx(11,7): error TS2322: Type 'string | null' is not assignable to type 'string | undefined'.
+  Type 'null' is not assignable to type 'string | undefined'.
+src/components/templates/ForgotPasswordTemplate.tsx(37,9): error TS2322: Type '{ label: string; value: string; onChangeText: (v: string) => void; error: string; type: "email"; }' is not assignable to type 'IntrinsicAttributes & Props'.
+  Property 'error' does not exist on type 'IntrinsicAttributes & Props'.
+src/components/templates/ForgotPasswordTemplate.tsx(44,9): error TS2322: Type '{ title: string; onPress: () => void; loading: boolean; disabled: boolean; }' is not assignable to type 'IntrinsicAttributes & Props'.
+  Property 'loading' does not exist on type 'IntrinsicAttributes & Props'.
+src/components/templates/LoginTemplate.tsx(3,25): error TS2307: Cannot find module '@/components/molecules/BrandHeader' or its corresponding type declarations.
+src/config/toast.tsx(201,9): error TS2769: No overload matches this call.
+  Overload 1 of 2, '(props: LinearGradientProps): LinearGradient', gave the following error.
+    Type 'string[]' is not assignable to type 'readonly [ColorValue, ColorValue, ...ColorValue[]]'.
+      Source provides no match for required element at position 0 in target.
+  Overload 2 of 2, '(props: LinearGradientProps, context: any): LinearGradient', gave the following error.
+    Type 'string[]' is not assignable to type 'readonly [ColorValue, ColorValue, ...ColorValue[]]'.
+      Source provides no match for required element at position 0 in target.
+src/config/toast.tsx(208,11): error TS2769: No overload matches this call.
+  Overload 1 of 2, '(props: LinearGradientProps): LinearGradient', gave the following error.
+    Type 'string[]' is not assignable to type 'readonly [ColorValue, ColorValue, ...ColorValue[]]'.
+      Source provides no match for required element at position 0 in target.
+  Overload 2 of 2, '(props: LinearGradientProps, context: any): LinearGradient', gave the following error.
+    Type 'string[]' is not assignable to type 'readonly [ColorValue, ColorValue, ...ColorValue[]]'.
+      Source provides no match for required element at position 0 in target.
+src/services/store/auth.store.ts(129,30): error TS2339: Property 'clearGroups' does not exist on type 'GroupStore'.
+src/services/store/language.store.ts(12,3): error TS2719: Type '{ navigation: { expenses: string; balance: string; photos: string; settings: string; create_group: string; back: string; }; create_group: { group_category_other: string; custom_group_type_label: string; ... 10 more ...; category_label: string; }; ... 13 more ...; payment: { ...; }; }' is not assignable to type '{ navigation: { expenses: string; balance: string; photos: string; settings: string; create_group: string; back: string; }; create_group: { group_category_other: string; custom_group_type_label: string; ... 10 more ...; category_label: string; }; ... 13 more ...; payment: { ...; }; }'. Two different types with this name exist, but they are unrelated.
+  Types of property 'groups' are incompatible.
+    Property 'join_desc' is missing in type '{ title: string; financial_overview: string; members: string; no_groups: string; search_placeholder: string; join_group: string; join_placeholder: string; join_btn: string; close: string; }' but required in type '{ title: string; financial_overview: string; members: string; no_groups: string; search_placeholder: string; join_group: string; join_desc: string; join_placeholder: string; join_btn: string; close: string; }'.
+src/services/store/language.store.ts(15,5): error TS2322: Type '{ navigation: { expenses: string; balance: string; photos: string; settings: string; create_group: string; back: string; }; create_group: { group_category_other: string; custom_group_type_label: string; ... 10 more ...; category_label: string; }; ... 13 more ...; payment: { ...; }; } | { ...; }' is not assignable to type '{ navigation: { expenses: string; balance: string; photos: string; settings: string; create_group: string; back: string; }; create_group: { group_category_other: string; custom_group_type_label: string; ... 10 more ...; category_label: string; }; ... 13 more ...; payment: { ...; }; } | undefined'.
+  Type '{ navigation: { expenses: string; balance: string; photos: string; settings: string; create_group: string; back: string; }; create_group: { group_category_other: string; custom_group_type_label: string; ... 10 more ...; category_label: string; }; ... 13 more ...; payment: { ...; }; }' is not assignable to type '{ navigation: { expenses: string; balance: string; photos: string; settings: string; create_group: string; back: string; }; create_group: { group_category_other: string; custom_group_type_label: string; ... 10 more ...; category_label: string; }; ... 13 more ...; payment: { ...; }; }'. Two different types with this name exist, but they are unrelated.
+    Types of property 'groups' are incompatible.
+      Property 'join_desc' is missing in type '{ title: string; financial_overview: string; members: string; no_groups: string; search_placeholder: string; join_group: string; join_placeholder: string; join_btn: string; close: string; }' but required in type '{ title: string; financial_overview: string; members: string; no_groups: string; search_placeholder: string; join_group: string; join_desc: string; join_placeholder: string; join_btn: string; close: string; }'.
+src/viewmodels/useAuth.ts(12,16): error TS2339: Property 'login' does not exist on type 'AuthState'.
+src/viewmodels/useAuth.ts(15,26): error TS2339: Property 'isAuthenticated' does not exist on type 'AuthState'.
+src/viewmodels/useAuthExpo.ts(10,41): error TS2339: Property 'setAuth' does not exist on type 'AuthState'.
+src/viewmodels/useAuthExpo.ts(48,39): error TS2339: Property 'googleLogin' does not exist on type '{ requestMagicLink: (payload: MagicLoginRequestPayload) => Promise<MagicLoginResponse>; exchangeToken: (payload: ExchangeTokenPayload) => Promise<...>; logout: () => Promise<...>; }'.
+src/viewmodels/useAuthExpo.ts(60,31): error TS2339: Property 'login' does not exist on type '{ requestMagicLink: (payload: MagicLoginRequestPayload) => Promise<MagicLoginResponse>; exchangeToken: (payload: ExchangeTokenPayload) => Promise<...>; logout: () => Promise<...>; }'.
+src/viewmodels/useForgotPassword.ts(30,21): error TS2339: Property 'forgotPassword' does not exist on type '{ requestMagicLink: (payload: MagicLoginRequestPayload) => Promise<MagicLoginResponse>; exchangeToken: (payload: ExchangeTokenPayload) => Promise<...>; logout: () => Promise<...>; }'.
+src/viewmodels/useInlineUploadVM.ts(3,10): error TS2305: Module '"@/services/api/upload.api"' has no exported member 'uploadAttachment'.
+src/viewmodels/useLogin.ts(9,44): error TS2339: Property 'login' does not exist on type 'AuthState'.
+src/viewmodels/useSignUp.ts(7,39): error TS2339: Property 'login' does not exist on type 'AuthState'.

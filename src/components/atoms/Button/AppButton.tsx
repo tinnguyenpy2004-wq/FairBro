@@ -1,10 +1,11 @@
-import { TouchableOpacity, Text } from "react-native";
+import { TouchableOpacity, Text, ActivityIndicator } from "react-native";
 
 type ButtonVariant = "primary" | "outline" | "ghost";
 
 type Props = {
   title: string;
   onPress: () => void;
+  loading?: boolean;
   disabled?: boolean;
   variant?: ButtonVariant;
   className?: string;
@@ -18,12 +19,13 @@ export default function AppButton({
   variant = "primary",
   className = "",
   textClassName = "",
+  loading = false,
 }: Props) {
   const isPrimary = variant === "primary";
   const isOutline = variant === "outline";
 
   // Base styles
-  const containerBase = "py-4 rounded-3xl items-center justify-center";
+  const containerBase = "py-4 rounded-3xl items-center justify-center flex-row gap-2";
   let variantStyle = "";
   let textVariantStyle = "";
 
@@ -42,10 +44,11 @@ export default function AppButton({
   return (
     <TouchableOpacity
       onPress={onPress}
-      disabled={disabled}
+      disabled={disabled || loading}
       activeOpacity={0.7}
-      className={`${containerBase} ${variantStyle} ${disabled ? "opacity-60" : ""} ${className}`}
+      className={`${containerBase} ${variantStyle} ${disabled || loading ? "opacity-60" : ""} ${className}`}
     >
+      {loading && <ActivityIndicator color={isPrimary ? "white" : "#3B82F6"} />}
       <Text
         className={`font-bold text-lg ${textVariantStyle} ${textClassName}`}
       >

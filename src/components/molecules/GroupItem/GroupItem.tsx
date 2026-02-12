@@ -59,7 +59,7 @@ export function GroupItem({ group, onPress, onEdit, onDelete, onShare }: Props) 
           >
             <View style={{ width: 70, alignItems: 'center', justifyContent: 'center' }}>
                <MaterialCommunityIcons name="pencil" size={24} color="white" />
-               <Text className="text-white text-[10px] font-bold mt-1">Sửa</Text>
+               <Text className="text-white text-[10px] font-bold mt-1">{t.common.edit}</Text>
             </View>
           </TouchableOpacity>
 
@@ -68,7 +68,7 @@ export function GroupItem({ group, onPress, onEdit, onDelete, onShare }: Props) 
             className="bg-blue-500 w-[70px] justify-center items-center"
           >
              <MaterialCommunityIcons name="share-variant" size={24} color="white" />
-             <Text className="text-white text-[10px] font-bold mt-1">Chia sẻ</Text>
+             <Text className="text-white text-[10px] font-bold mt-1">{t.common.share}</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -76,7 +76,7 @@ export function GroupItem({ group, onPress, onEdit, onDelete, onShare }: Props) 
             className="bg-rose-500 w-[70px] justify-center items-center rounded-r-2xl"
           >
              <MaterialCommunityIcons name="trash-can-outline" size={24} color="white" />
-             <Text className="text-white text-[10px] font-bold mt-1">Xóa</Text>
+             <Text className="text-white text-[10px] font-bold mt-1">{t.upload.delete}</Text>
           </TouchableOpacity>
       </View>
     );

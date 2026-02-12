@@ -8,7 +8,7 @@ export default function LoginScreen() {
     <LoginTemplate
       email={vm.email}
       password={vm.password}
-      error={vm.error}
+      error={vm.error || undefined}
       onEmailChange={vm.setEmail}
       onPasswordChange={vm.setPassword}
       onLogin={vm.login}

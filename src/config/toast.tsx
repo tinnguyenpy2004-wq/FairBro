@@ -148,23 +148,23 @@ const HorizontalToast = ({ text1, text2, type }: any) => {
 
   const config = {
     error: {
-      gradient: ["#FEE2E2", "#FECACA"],
+      gradient: ["#FEE2E2", "#FECACA"] as const,
       accent: "#DC2626",
-      accentGradient: ["#EF4444", "#DC2626"],
+      accentGradient: ["#EF4444", "#DC2626"] as const,
       shadow: "#EF4444",
       emoji: "😢",
     },
     success: {
-      gradient: ["#D1FAE5", "#A7F3D0"],
+      gradient: ["#D1FAE5", "#A7F3D0"] as const,
       accent: "#059669",
-      accentGradient: ["#10B981", "#059669"],
+      accentGradient: ["#10B981", "#059669"] as const,
       shadow: "#10B981",
       emoji: "🎉",
     },
     info: {
-      gradient: ["#DBEAFE", "#BFDBFE"],
+      gradient: ["#DBEAFE", "#BFDBFE"] as const,
       accent: "#2563EB",
-      accentGradient: ["#3B82F6", "#2563EB"],
+      accentGradient: ["#3B82F6", "#2563EB"] as const,
       shadow: "#3B82F6",
       emoji: "💡",
     },
