@@ -3,8 +3,7 @@ import "dotenv/config";
 export default {
   expo: {
     name: "FairBro",
-    slug: "fairbro",
-    owner: "fairbros-organization",
+    slug: "FairBro",
     version: "1.0.0",
     orientation: "portrait",
     icon: "./assets/icon.png",
@@ -60,7 +59,7 @@ export default {
       apiBaseUrl: process.env.EXPO_PUBLIC_API_BASE_URL,
       env: process.env.APP_ENV || "development",
       eas: {
-        projectId: "22aef458-64d4-42e1-8aba-75c191c2a22e",
+        projectId: "26bf92e1-1bfc-40a0-8d14-fa33f13cae28",
       },
     },
   },
