@@ -17,12 +17,31 @@ export interface ExchangeTokenPayload {
 
 export interface AuthResponse {
   access_token: string;
-  refresh_token: string;
+  refresh_token?: string;
   token_type: string;
-  user: any;
+  user?: {
+    id: string;
+    full_name: string;
+    email: string;
+    avatar_url: string | null;
+  };
+}
+
+export interface GuestAuthResponse {
+  token: string;
+  user_id: string;
+  full_name: string;
 }
 
 export type GuestLoginPayload = {
   full_name: string;
   device_id: string;
 };
+export interface UserProfile {
+  id: string;
+  email: string;
+  name: string;
+  avatar_url?: string;
+  role?: string;
+  created_at?: string;
+}

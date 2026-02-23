@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { Platform } from "react-native";
 import * as Notifications from "expo-notifications";
 import * as SplashScreen from "expo-splash-screen";
 
@@ -17,6 +18,8 @@ import {
   setupNotificationChannels,
 } from "@/utils/notification";
 import { authApi } from "@/services/api/auth.api";
+import { getMeApi } from "@/services/api/user.api";
+import { getDeviceId } from "@/utils/device";
 
 export default function AuthGate() {
   const { token, isLoading, restoreSession, loginAsGuest } = useAuthStore();
@@ -96,17 +99,31 @@ export default function AuthGate() {
 
     const syncPushAndSSE = async () => {
       try {
-        // 1. Register SSE handler (QUAN TRỌNG)
+        // 1️⃣ Verify token trước
+        await getMeApi();
+
+        // 2️⃣ Register SSE handler
         registerSSEHandler(handleEvent);
 
-        // 2. Sync Push Token
+        // 3️⃣ Register & Sync Push Token
         const pushToken = await registerPushToken();
+
         if (pushToken) {
-          console.log("✅ Push token registered and synced to server");
+          console.log("📤 Syncing push token to server...");
+
+          await authApi.updatePushToken({
+            expo_push_token: pushToken,
+            device_id: await getDeviceId(),
+            platform: Platform.OS,
+          });
+
+          console.log("✅ Push token synced to server");
         }
 
-        // 3. Connect SSE
+        // 4️⃣ Connect SSE sau cùng
         connectSSE();
+
+        console.log("✅ SSE connected");
       } catch (err) {
         console.warn("❌ Sync push/SSE fail:", err);
       }
@@ -118,8 +135,6 @@ export default function AuthGate() {
       disconnectSSE();
     };
   }, [token]);
-
-
   /**
    * Effect 3: Hide Splash Screen when ready
    */

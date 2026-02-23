@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { guestLoginApi, authApi } from "@/services/api/auth.api";
+import { authApi } from "@/services/api/auth.api";
 import { getMeApi } from "@/services/api/user.api";
 import { TokenManager } from "@/services/api/token.manager";
 import { AuthState } from "@/domain/models/AuthState";
@@ -17,12 +17,12 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   isAuthenticated: false, // Default false
 
   login: async (email, pass) => {
-      console.warn("Login with password not implemented yet. Use Magic Link.");
-      throw new Error("Tính năng đang phát triển. Vui lòng dùng Magic Link.");
+    console.warn("Login with password not implemented yet. Use Magic Link.");
+    throw new Error("Tính năng đang phát triển. Vui lòng dùng Magic Link.");
   },
 
-  setAuth: (token: string, user: any) => {
-    TokenManager.setToken(token);
+  setAuth: async (token: string, user: any) => {
+    await TokenManager.setToken(token);
     set({ token, user, isLoading: false });
   },
 
@@ -47,8 +47,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       const accessToken = data.access_token;
 
       if (accessToken) {
-        await AsyncStorage.setItem("token", accessToken);
-        TokenManager.setToken(accessToken);
+        await TokenManager.setToken(accessToken);
         set({ token: accessToken });
       }
 
@@ -103,10 +102,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         device_id: deviceId,
       };
 
-      const data = await guestLoginApi(payload);
+      const data = await authApi.guestLoginApi(payload);
 
-      await AsyncStorage.setItem("token", data.token);
-      TokenManager.setToken(data.token);
+      await TokenManager.setToken(data.token);
 
       console.log("🔥 [AuthStore] Guest Login:", data); // DEBUG
 
@@ -132,15 +130,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       console.log("ℹ️ [AuthStore] Logout API warning:", error);
     }
 
-    // 2. Always cleanup local state
-    try {
-      await AsyncStorage.removeItem("token");
-    } catch (e) {
-      console.error("Failed to remove token", e);
-    }
-
     // 3. Clear memory state & Reset other stores
-    TokenManager.setToken(null);
+    await TokenManager.setToken(null);
 
     // Clear Group Store data to prevent stale data
     useGroupStore.getState().clearGroups();
@@ -150,32 +141,25 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   restoreSession: async () => {
-    // Helper to restore session on app launch
     try {
-      const token = await AsyncStorage.getItem("token");
-      if (token) {
-        TokenManager.setToken(token);
-        set({ token });
+      const token = await TokenManager.getToken();
 
-        // 🔥 Restore User Profile
-        try {
-          const user = await getMeApi();
-          console.log("🔥 [AuthStore] Restore User:", JSON.stringify(user, null, 2)); // DEBUG
-          set({ user });
-        } catch (err: any) {
-          // console.error("Failed to fetch user profile", err); // Muted to avoid RedBox
-          // NEW: If token is invalid (401), we must clear it so the app can fallback to Guest Login
-          if (err?.response?.status === 401 || err?.status === 401) {
-            console.log("ℹ️ [AuthStore] Token expired (401). Switch to Guest...");
-            await get().logout();
-            await get().loginAsGuest();
-          } else {
-            console.warn("[AuthStore] Restore session failed:", err);
-          }
-        }
+      if (!token) return;
+
+      set({ token });
+
+      const user = await getMeApi();
+      set({ user });
+
+    } catch (err: any) {
+      if (err?.response?.status === 401) {
+        console.log("Token expired → switch guest");
+        await get().logout();
+        await get().loginAsGuest();
+      } else {
+        console.warn("Restore failed:", err);
       }
-    } catch (e) {
-      console.log("Failed to restore session (storage empty)", e);
     }
   },
 }));
+
