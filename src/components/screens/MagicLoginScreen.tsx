@@ -1,14 +1,8 @@
-import React, { useState } from "react";
-import { Platform } from "react-native";
+import React from "react";
 import { useNavigation } from "@react-navigation/native";
-import Toast from "react-native-toast-message";
-import * as Application from "expo-application";
 
 import { useMagicLogin } from "@/viewmodels/useMagicLogin";
 import { MagicLoginTemplate } from "@/components/templates/MagicLoginTemplate";
-import { authApi } from "@/services/api/auth.api";
-
-const REVIEW_EMAIL = "test_google@fairbro.com";
 
 export function MagicLoginScreen() {
   const navigation = useNavigation<any>();
@@ -19,8 +13,15 @@ export function MagicLoginScreen() {
     fullName,
     setFullName,
     loading,
+    guestLoading,
     onRequestLink,
     loginAsGuest,
+    isReviewAccount,
+    verificationCode,
+    setVerificationCode,
+    onVerifyCode,
+    mode,
+    setMode,
   } = useMagicLogin();
 
   const [isReviewAccount, setIsReviewAccount] = useState(false);
@@ -81,12 +82,15 @@ export function MagicLoginScreen() {
       fullName={fullName}
       setFullName={setFullName}
       loading={loading}
-      onSubmit={handleSubmit}
+      guestLoading={guestLoading}
+      onSubmit={onRequestLink}
       onGuest={loginAsGuest}
       isReviewAccount={isReviewAccount}
       verificationCode={verificationCode}
       setVerificationCode={setVerificationCode}
-      onVerifyCode={handleVerifyCode}
+      onVerifyCode={onVerifyCode}
+      mode={mode}
+      setMode={setMode}
     />
   );
 }
