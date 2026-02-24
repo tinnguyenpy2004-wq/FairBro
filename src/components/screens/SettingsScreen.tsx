@@ -19,6 +19,7 @@ import {
 import Toast from "react-native-toast-message";
 import { SubscriptionTemplate } from "../templates/SubscriptionTemplate";
 import { Colors } from "@/constants/Colors";
+import Purchases from "react-native-purchases";
 
 
 export default function SettingsScreen() {
@@ -31,7 +32,11 @@ export default function SettingsScreen() {
   const [editModalVisible, setEditModalVisible] = useState(false);
   const [newName, setNewName] = useState("");
   const [newAvatar, setNewAvatar] = useState("");
+  
+  // States cho RevenueCat Subscription
   const [subscriptionModalVisible, setSubscriptionModalVisible] = useState(false);
+  const [currentPackage, setCurrentPackage] = useState<any>(null);
+  const [isPurchasing, setIsPurchasing] = useState(false);
 
   const features = [
     { label: 'Upload ảnh chi tiêu' },
@@ -121,13 +126,51 @@ export default function SettingsScreen() {
       routes: [{ name: 'Main' }],
     });
   };
+
+  useEffect(() => {
+    const fetchOfferings = async () => {
+      try {
+        const offerings = await Purchases.getOfferings();
+        if (offerings.current !== null && offerings.current.availablePackages.length !== 0) {
+          // Lấy gói đầu tiên (thường là monthly hoặc yearly tùy bạn cấu hình trên dashboard)
+          setCurrentPackage(offerings.current.availablePackages[0]);
+        }
+      } catch (e) {
+        console.error("Error fetching offerings", e);
+      }
+    };
+
+    if (subscriptionModalVisible) {
+      fetchOfferings();
+    }
+  }, [subscriptionModalVisible]);
+
   const handleUpgradePremium = () => {
     setSubscriptionModalVisible(true);
   };
 
-  const handleSubscribe = () => {
-    setSubscriptionModalVisible(false);
-    Alert.alert(t.common?.info || "Thông báo", "Đăng ký thành công!");
+  const handleSubscribe = async () => {
+    if (!currentPackage) {
+      Alert.alert("Lỗi", "Đang tải dữ liệu gói, vui lòng thử lại sau.");
+      return;
+    }
+    
+    try {
+      setIsPurchasing(true);
+      const { customerInfo } = await Purchases.purchasePackage(currentPackage);
+      
+      // Kiểm tra xem user có quyền Premium chưa (Tên entitlement tuỳ bạn set trên RevenueCat, ví dụ 'premium')
+      if (typeof customerInfo.entitlements.active['premium'] !== "undefined") {
+        Alert.alert(t.common?.info || "Thông báo", "Đăng ký thành công! Bạn đã là thành viên Premium.");
+        setSubscriptionModalVisible(false);
+      }
+    } catch (error: any) {
+      if (!error.userCancelled) {
+         Alert.alert("Lỗi thanh toán", error.message);
+      }
+    } finally {
+      setIsPurchasing(false);
+    }
   };
 
   return (
@@ -167,6 +210,8 @@ export default function SettingsScreen() {
               <SubscriptionTemplate
                 color={color}
                 features={features}
+                currentPackage={currentPackage}
+                isPurchasing={isPurchasing}
                 onSubscribe={handleSubscribe}
                 onBack={() => setSubscriptionModalVisible(false)}
               />

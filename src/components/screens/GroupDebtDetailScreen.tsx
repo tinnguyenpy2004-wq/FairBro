@@ -122,7 +122,7 @@ export const GroupDebtDetailScreen = () => {
         const toName = item.to_user_id === user?.id ? t.debt_detail.you : item.to_user_name;
         
         return (
-            <View key={`${item.from_user_id}-${item.to_user_id}-${item.amount}`} className="bg-white dark:bg-slate-800 p-4 rounded-xl mb-3 border border-slate-200 dark:border-slate-700 shadow-sm">
+            <View key={`${item.from_user_id}-${item.to_user_id}-${item.amount}`} className="bg-white dark:bg-slate-800 p-4 rounded-xl mb-3 border border-white dark:border-slate-700 shadow-sm">
                  <View className="flex-row items-center mb-2">
                     <Text className="text-slate-800 dark:text-white text-lg font-medium">
                         <Text className="font-bold">{fromName}</Text> <Text className="font-extrabold mx-1">{t.debt_detail.owes}</Text> <Text className="font-bold">{toName}</Text>
@@ -157,7 +157,7 @@ export const GroupDebtDetailScreen = () => {
 
 
     return (
-        <SafeAreaView edges={['top']} className="flex-1 bg-slate-50 dark:bg-slate-900">
+        <SafeAreaView edges={['top']} className="flex-1 bg-slate-100 dark:bg-slate-900">
             {/* Header / Navigation Bar Placeholder */}
             <View style={{
                 paddingHorizontal: 4,
@@ -188,7 +188,7 @@ export const GroupDebtDetailScreen = () => {
 
 
                 {/* 2. Summary Card */}
-                 <View className="bg-white dark:bg-slate-800 rounded-2xl p-6 mb-6 items-center border border-slate-200 dark:border-slate-700 shadow-sm">
+                 <View className="bg-white dark:bg-slate-800 rounded-2xl p-6 mb-6 items-center border border-white dark:border-slate-700 shadow-sm">
                     <Text className="text-slate-500 dark:text-slate-400 text-sm font-uppercase mb-2">
                         {isPositive ? t.debt_detail.total_receive : t.debt_detail.total_pay}
                     </Text>

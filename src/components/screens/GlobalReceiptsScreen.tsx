@@ -174,7 +174,7 @@ export default function GlobalReceiptsScreen() {
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-gray-50 dark:bg-[#1D2A3A]">
+    <SafeAreaView className="flex-1 bg-slate-100 dark:bg-[#1D2A3A]">
       {/* HEADER */}
       {/* CONTENT */}
       <ScrollView

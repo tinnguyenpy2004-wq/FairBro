@@ -164,7 +164,7 @@ export function CreateGroupTemplate({
                           styles.typeCard,
                           {
                             borderColor: isActive ? catColor : color.border,
-                            backgroundColor: isActive ? `${catColor}15` : 'transparent', // 15 = ~8% opacity
+                            backgroundColor: isActive ? `${catColor}15` : (color.background === '#F1F5F9' || color.background === '#F8F9FB' ? '#FFFFFF' : 'transparent'), // Use white for light mode inactive
                           },
                         ]}
                       >
@@ -193,7 +193,7 @@ export function CreateGroupTemplate({
                       styles.typeCard,
                       {
                         borderColor: form.selectedCategoryId === 'OTHER' ? color.primary : color.border,
-                        backgroundColor: form.selectedCategoryId === 'OTHER' ? `${color.primary}15` : 'transparent',
+                        backgroundColor: form.selectedCategoryId === 'OTHER' ? `${color.primary}15` : (color.background === '#F1F5F9' || color.background === '#F8F9FB' ? '#FFFFFF' : 'transparent'),
                       },
                     ]}
                   >
@@ -297,5 +297,10 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 2,
+    elevation: 2,
   },
 });

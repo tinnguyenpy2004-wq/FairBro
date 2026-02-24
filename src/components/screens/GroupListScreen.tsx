@@ -99,7 +99,7 @@ export function GroupListScreen() {
   );
 
   return (
-    <View className="flex-1 bg-slate-50 dark:bg-slate-900">
+    <View className="flex-1 bg-slate-100 dark:bg-slate-900">
       <GroupListTemplate
         groups={filteredGroups}
         keyword={keyword}

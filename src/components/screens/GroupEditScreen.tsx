@@ -140,7 +140,7 @@ export default function GroupEditScreen() {
   };
 
   return (
-    <View className="flex-1 bg-slate-50 dark:bg-slate-900">
+    <View className="flex-1 bg-slate-100 dark:bg-slate-900">
       {/* Header Custom */}
       {/* ... keeping header same ... */}
        <View className="flex-row items-center justify-between px-4 py-3 bg-white dark:bg-slate-800 shadow-sm pt-12">

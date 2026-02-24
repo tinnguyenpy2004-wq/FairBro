@@ -89,15 +89,15 @@ export const GroupListTemplate: React.FC<Props> = ({
 
   return (
     <SafeAreaView
-      className="flex-1 bg-slate-50 dark:bg-slate-900"
+      className="flex-1 bg-slate-100 dark:bg-slate-900"
       edges={["top", "left", "right"]}
     >
       <View className="flex-1 px-4 pt-2">
         {/* HEADER REMOVED - Using Navigation Header */}
 
         {/* SEARCH */}
-        <Animated.View style={{ height: searchHeight, opacity: searchOpacity, overflow: 'hidden' }}>
-          <View className="flex-row items-center bg-slate-100 dark:bg-slate-800 rounded-2xl px-4 h-14 mb-4">
+        <View style={{ overflow: 'hidden', display: showSearch ? 'flex' : 'none' }}>
+          <View className="flex-row items-center bg-white dark:bg-slate-800 border border-white dark:border-slate-700 shadow-sm rounded-2xl px-4 h-14 mb-4">
             <TextInput
               placeholder={t.groups.search_placeholder}
               placeholderTextColor="#94A3B8"
@@ -108,7 +108,7 @@ export const GroupListTemplate: React.FC<Props> = ({
             />
             <MaterialCommunityIcons name="magnify" size={24} color="#94A3B8" />
           </View>
-        </Animated.View>
+        </View>
 
         <GroupList
           groups={displayedGroups}

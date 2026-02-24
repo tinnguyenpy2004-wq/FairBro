@@ -401,7 +401,16 @@ export function AddExpenseTemplate({
                   onPress={() => setCategoryId(item.id)}
                   style={[
                     styles.categoryItem,
-                    { backgroundColor: selected ? color.primary : color.input },
+                    { 
+                      backgroundColor: selected ? color.primary : (isDark ? color.input : cardColor),
+                      ...(selected || isDark ? {} : {
+                         shadowColor: "#000",
+                         shadowOffset: { width: 0, height: 1 },
+                         shadowOpacity: 0.05,
+                         shadowRadius: 2,
+                         elevation: 2,
+                      })
+                    },
                   ]}
                 >
                   <Text style={styles.categoryIcon}>{item.icon}</Text>
@@ -434,7 +443,17 @@ export function AddExpenseTemplate({
           <TouchableOpacity
             style={[
               styles.imagePicker,
-              { backgroundColor: color.input, borderColor: color.border },
+              { 
+                backgroundColor: isDark ? color.input : cardColor, 
+                borderColor: color.border,
+                ...(isDark ? {} : {
+                  shadowColor: "#000",
+                  shadowOffset: { width: 0, height: 1 },
+                  shadowOpacity: 0.05,
+                  shadowRadius: 2,
+                  elevation: 2,
+                })
+              },
             ]}
             onPress={() => setShowImageModal(true)}
           >
@@ -554,6 +573,13 @@ export function AddExpenseTemplate({
                         borderRadius: 6,
                         backgroundColor:
                           splitType === type ? color.card : "transparent",
+                        ...(splitType === type && !isDark ? {
+                          shadowColor: "#000",
+                          shadowOffset: { width: 0, height: 1 },
+                          shadowOpacity: 0.1,
+                          shadowRadius: 1,
+                          elevation: 1,
+                        } : {})
                       }}
                     >
                       <Text
@@ -574,13 +600,19 @@ export function AddExpenseTemplate({
           </View>
         </View>
 
-        {/* === SPLIT LIST SECTION === */}
         <View
           style={{
             backgroundColor: cardColor,
             borderRadius: 16,
             overflow: "hidden",
             flex: 1,
+            shadowColor: isDark ? "transparent" : "#000",
+            shadowOffset: { width: 0, height: 1 },
+            shadowOpacity: isDark ? 0 : 0.05,
+            shadowRadius: 2,
+            elevation: isDark ? 0 : 2,
+            borderWidth: isDark ? 1 : 0,
+            borderColor: color.border,
           }}
         >
           {members.map((member, index) => {

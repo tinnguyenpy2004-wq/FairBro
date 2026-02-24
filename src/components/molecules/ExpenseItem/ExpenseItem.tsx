@@ -38,10 +38,10 @@ export default function ExpenseItem({
         flexDirection: "row",
         alignItems: "center",
         shadowColor: "#000",
-        shadowOffset: { width: 0, height: 1 },
-        shadowOpacity: 0.05,
-        shadowRadius: 2,
-        elevation: 2,
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.08,
+        shadowRadius: 4,
+        elevation: 3,
       }}
     >
       {/* LEFT ICON */}

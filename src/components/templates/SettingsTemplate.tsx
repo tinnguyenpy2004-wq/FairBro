@@ -40,9 +40,9 @@ export default function SettingsTemplate(props: Props) {
   const { t } = props;
 
   return (
-    <View className="flex-1 bg-gray-50 dark:bg-slate-900 p-4">
+    <View className="flex-1 bg-slate-100 dark:bg-slate-900 p-4">
       {/* Profile Card */}
-      <View className="flex-row items-center bg-white dark:bg-slate-800 p-6 rounded-3xl shadow-sm mb-3 border border-gray-100 dark:border-slate-700">
+      <View className="flex-row items-center bg-white dark:bg-slate-800 p-6 rounded-3xl shadow-sm mb-3 border border-slate-200 dark:border-slate-700">
         <View className="w-16 h-16 rounded-full bg-indigo-50 dark:bg-slate-700 items-center justify-center overflow-hidden">
           <Text className="text-indigo-600 dark:text-indigo-400 font-bold text-xl">
             {(props.name || "")
@@ -92,7 +92,7 @@ export default function SettingsTemplate(props: Props) {
           </TouchableOpacity>
 
           <TouchableOpacity
-            className="bg-white dark:bg-slate-800 flex-row items-center w-full p-6 rounded-3xl mb-3 border border-gray-100 dark:border-slate-700"
+            className="bg-white dark:bg-slate-800 flex-row items-center w-full p-6 rounded-3xl mb-3 border border-slate-200 shadow-sm dark:border-slate-700"
             onPress={props.onSignInGoogle}
           >
             <View className="mr-4">
@@ -106,7 +106,7 @@ export default function SettingsTemplate(props: Props) {
       )}
 
       {/* Settings Box */}
-      <View className="bg-white dark:bg-slate-800 rounded-3xl border border-gray-100 dark:border-slate-700 overflow-hidden mb-6">
+      <View className="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 shadow-sm dark:border-slate-700 overflow-hidden mb-6">
         {/* Language */}
         <TouchableOpacity
           className="flex-row items-center justify-between p-4 border-b border-gray-100 dark:border-slate-700"

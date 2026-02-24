@@ -49,7 +49,7 @@ export function GroupBalanceScreen({ route }: any) {
   // Member List is now GLOBAL NET BALANCE
   return (
     <ScrollView
-      className="flex-1 bg-slate-50 dark:bg-slate-900 px-4 pt-4"
+      className="flex-1 bg-slate-100 dark:bg-slate-900 px-4 pt-4"
       contentContainerStyle={{ paddingBottom: 100 }}
     >
       {/* 1. PERSONAL BALANCE CARD */}
