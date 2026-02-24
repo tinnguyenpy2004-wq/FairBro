@@ -6,8 +6,11 @@ import { handleEvent } from "./handler";
 let es: EventSourcePolyfill | null = null;
 let retryTimer: NodeJS.Timeout | null = null;
 
+let sseHandler: ((event: any) => void) | null = null;
+
 export function registerSSEHandler(handler: (event: any) => void) {
-  // Bạn đã có handler global, giữ nguyên
+  sseHandler = handler;
+  console.log("📡 SSE Handler registered");
 }
 
 export function connectSSE() {
@@ -17,7 +20,8 @@ export function connectSSE() {
   if (!token) return;
 
   const url = `${process.env.EXPO_PUBLIC_API_BASE_URL}/api/v1/events/`;
-  console.log("🟢 Kết nối SSE:", url);
+  console.log("🟢 [SSE] Attempting connection to:", url);
+  console.log("🔑 [SSE] Token check:", token.substring(0, 10) + "...");
 
   es = new EventSourcePolyfill(url, {
     headers: { Authorization: `Bearer ${token}` },
@@ -42,19 +46,28 @@ export function connectSSE() {
       }
 
       console.log("📩 Nhận event SSE:", event);
-      handleEvent(event); // gọi handler của bạn
+      if (sseHandler) {
+        sseHandler(event);
+      } else {
+        handleEvent(event); // fallback
+      }
     } catch (err) {
       console.error("Lỗi parse JSON từ SSE:", err, "Data:", e.data);
     }
   };
 
-  es.onerror = (err) => {
-    console.log("🔴 SSE lỗi:", err);
+  es.onerror = (err: any) => {
+    console.log("🔴 SSE lỗi chi tiết:", {
+      message: err.message,
+      type: err.type,
+      status: err.status,
+      readyState: es?.readyState
+    });
     disconnectSSE();
 
     // Reconnect với backoff đơn giản
     const delay = Math.min(5000 * Math.pow(1.5, (retryTimer ? 1 : 0)), 60000);
-    console.log(`Thử kết nối lại sau ${delay/1000}s`);
+    console.log(`Thử kết nối lại sau ${delay / 1000}s`);
     retryTimer = setTimeout(connectSSE, delay);
   };
 }

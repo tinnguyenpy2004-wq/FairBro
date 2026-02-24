@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { Platform } from "react-native";
 import * as Notifications from "expo-notifications";
 import * as SplashScreen from "expo-splash-screen";
 
@@ -16,6 +17,9 @@ import {
   registerPushToken,
   setupNotificationChannels,
 } from "@/utils/notification";
+import { authApi } from "@/services/api/auth.api";
+import { getMeApi } from "@/services/api/user.api";
+import { getDeviceId } from "@/utils/device";
 
 export default function AuthGate() {
   const { token, isLoading, restoreSession, loginAsGuest } = useAuthStore();
@@ -52,6 +56,7 @@ export default function AuthGate() {
         subscriptionRef.current =
           Notifications.addNotificationResponseReceivedListener((response) => {
             const data = response.notification.request.content.data;
+            console.log("[NOTIF] Tapped Notification Data:", data);
 
             if (
               data?.event_type === "new_transaction" &&
@@ -64,6 +69,10 @@ export default function AuthGate() {
               // TODO: navigation later
             }
           });
+
+        Notifications.addNotificationReceivedListener((notification) => {
+          console.log("[NOTIF] Received Notification in JS:", notification);
+        });
       } catch (err) {
         console.error("[NOTIF] Init fail:", err);
       }
@@ -83,20 +92,49 @@ export default function AuthGate() {
    * Effect 2: SSE + push token (khi có token)
    */
   useEffect(() => {
-    if (!token) return;
+    if (!token) {
+      disconnectSSE();
+      return;
+    }
 
-    registerSSEHandler(handleEvent);
-    connectSSE();
+    const syncPushAndSSE = async () => {
+      try {
+        // 1️⃣ Verify token trước
+        await getMeApi();
 
-    registerPushToken().catch((err) =>
-      console.warn("[PUSH] Register token fail:", err)
-    );
+        // 2️⃣ Register SSE handler
+        registerSSEHandler(handleEvent);
+
+        // 3️⃣ Register & Sync Push Token
+        const pushToken = await registerPushToken();
+
+        if (pushToken) {
+          console.log("📤 Syncing push token to server...");
+
+          await authApi.updatePushToken({
+            expo_push_token: pushToken,
+            device_id: await getDeviceId(),
+            platform: Platform.OS,
+          });
+
+          console.log("✅ Push token synced to server");
+        }
+
+        // 4️⃣ Connect SSE sau cùng
+        connectSSE();
+
+        console.log("✅ SSE connected");
+      } catch (err) {
+        console.warn("❌ Sync push/SSE fail:", err);
+      }
+    };
+
+    syncPushAndSSE();
 
     return () => {
       disconnectSSE();
     };
   }, [token]);
-
   /**
    * Effect 3: Hide Splash Screen when ready
    */

@@ -22,14 +22,14 @@ export const ForgotPasswordForm: React.FC<ForgotPasswordFormProps> = ({
       <View style={styles.iconContainer}>
         <View style={styles.iconCircle}>
           <Image
-            source={require('../../../assets/lock-recover.png')}
+            source={require('assets/lock_recover.png')}
             style={styles.iconImage}
           />
         </View>
       </View>
 
       <Text style={styles.title}>Quên mật khẩu?</Text>
-      
+
       <Text style={styles.description}>
         Nhập địa chỉ email đã đăng ký của bạn. Chúng tôi sẽ gửi cho bạn một liên kết để đặt lại mật khẩu.
       </Text>
