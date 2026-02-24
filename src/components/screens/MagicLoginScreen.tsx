@@ -20,6 +20,8 @@ export function MagicLoginScreen() {
     verificationCode,
     setVerificationCode,
     onVerifyCode,
+    mode,
+    setMode,
   } = useMagicLogin();
 
   return (
@@ -37,6 +39,8 @@ export function MagicLoginScreen() {
       verificationCode={verificationCode}
       setVerificationCode={setVerificationCode}
       onVerifyCode={onVerifyCode}
+      mode={mode}
+      setMode={setMode}
     />
   );
 }

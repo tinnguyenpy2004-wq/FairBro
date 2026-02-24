@@ -20,6 +20,7 @@ export function useMagicLogin() {
   const [fullName, setFullName] = useState("");
   const [loading, setLoading] = useState(false);
   const [guestLoading, setGuestLoading] = useState(false);
+  const [mode, setMode] = useState<"login" | "signup">("login");
 
   // Logic cho Review Account (Apple/Google Review)
   const [isReviewAccount, setIsReviewAccount] = useState(false);
@@ -43,18 +44,27 @@ export function useMagicLogin() {
 
   // 1. Gửi yêu cầu Magic Link
   const onRequestLink = async () => {
-    if (!email.trim() || !fullName.trim()) {
+    if (mode === "signup" && (!email.trim() || !fullName.trim())) {
       Toast.show({
         type: "error",
         text1: "Vui lòng nhập đầy đủ thông tin",
       });
       return;
     }
+
+    if (mode === "login" && !email.trim()) {
+      Toast.show({
+        type: "error",
+        text1: "Vui lòng nhập email",
+      });
+      return;
+    }
+
     try {
       setLoading(true);
       const res = await authApi.requestMagicLink({
         email,
-        full_name: fullName,
+        full_name: mode === "signup" ? fullName : "",
       });
 
       // Check Review Account Logic
@@ -108,7 +118,7 @@ export function useMagicLogin() {
         expo_push_token: pushToken,
         platform: Platform.OS,
       });
-      
+
       await loginWithMagicToken(verificationCode);
 
       Toast.show({
@@ -177,6 +187,8 @@ export function useMagicLogin() {
     guestLoading,
     onRequestLink,
     loginAsGuest,
+    mode,
+    setMode,
 
     // Review Account Props
     isReviewAccount,

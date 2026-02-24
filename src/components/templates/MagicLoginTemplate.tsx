@@ -25,6 +25,8 @@ type Props = {
   setFullName: (v: string) => void;
   onSubmit: () => void;
   onGuest: () => void;
+  mode: "login" | "signup";
+  setMode: (mode: "login" | "signup") => void;
 
   isReviewAccount?: boolean;
   verificationCode?: string;
@@ -78,18 +80,61 @@ export function MagicLoginTemplate(props: Props) {
               </Text>
             </View>
 
+            {/* Mode Tabs */}
+            <View className="flex-row gap-3 mb-8 bg-gray-200 dark:bg-slate-800 p-1 rounded-xl">
+              <TouchableOpacity
+                onPress={() => props.setMode("login")}
+                className={`flex-1 py-2 px-4 rounded-lg transition-colors ${
+                  props.mode === "login"
+                    ? "bg-white dark:bg-slate-700"
+                    : "bg-transparent"
+                }`}
+              >
+                <Text
+                  className={`text-center font-semibold text-sm ${
+                    props.mode === "login"
+                      ? "text-slate-900 dark:text-white"
+                      : "text-slate-600 dark:text-slate-400"
+                  }`}
+                >
+                  Đăng nhập
+                </Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                onPress={() => props.setMode("signup")}
+                className={`flex-1 py-2 px-4 rounded-lg transition-colors ${
+                  props.mode === "signup"
+                    ? "bg-white dark:bg-slate-700"
+                    : "bg-transparent"
+                }`}
+              >
+                <Text
+                  className={`text-center font-semibold text-sm ${
+                    props.mode === "signup"
+                      ? "text-slate-900 dark:text-white"
+                      : "text-slate-600 dark:text-slate-400"
+                  }`}
+                >
+                  Đăng kí
+                </Text>
+              </TouchableOpacity>
+            </View>
+
             {/* Inputs */}
             <View className="gap-6 mb-8">
-              <Input
-                iconName="account-outline"
-                value={props.fullName}
-                onChangeText={props.setFullName}
-                placeholder={
-                  t?.auth?.display_name_placeholder || "Nhập tên hiển thị"
-                }
-                autoCapitalize="words"
-                containerStyle="bg-white dark:bg-slate-800 border-gray-200 dark:border-slate-700 shadow-sm"
-              />
+              {props.mode === "signup" && (
+                <Input
+                  iconName="account-outline"
+                  value={props.fullName}
+                  onChangeText={props.setFullName}
+                  placeholder={
+                    t?.auth?.display_name_placeholder || "Nhập tên hiển thị"
+                  }
+                  autoCapitalize="words"
+                  containerStyle="bg-white dark:bg-slate-800 border-gray-200 dark:border-slate-700 shadow-sm"
+                />
+              )}
 
               <Input
                 iconName="email-outline"
@@ -121,7 +166,9 @@ export function MagicLoginTemplate(props: Props) {
                 title={
                   props.isReviewAccount
                     ? "Submit Code"
-                    : t?.auth?.send_link || "Gửi Link Đăng Nhập"
+                    : props.mode === "login"
+                      ? t?.auth?.send_link || "Gửi Link Đăng Nhập"
+                      : "Gửi link Đăng Kí "
                 }
                 onPress={
                   props.isReviewAccount ? props.onVerifyCode : props.onSubmit
