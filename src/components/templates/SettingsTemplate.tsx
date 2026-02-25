@@ -32,6 +32,7 @@ type Props = {
 
   /** ⭐ NEW */
   onUpgradePremium?: () => void;
+  isPro?: boolean;
 };
 
 export default function SettingsTemplate(props: Props) {
@@ -55,9 +56,17 @@ export default function SettingsTemplate(props: Props) {
         </View>
 
         <View className="ml-3 flex-1">
-          <Text className="text-lg font-bold text-slate-900 dark:text-white">
-            {props.name || t.common.guest}
-          </Text>
+          <View className="flex-row items-center">
+            <Text className="text-lg font-bold text-slate-900 dark:text-white mr-2">
+              {props.name || t.common.guest}
+            </Text>
+            {/* Show PRO badge next to name if user is Pro */}
+            {props.isPro && (
+              <View className="bg-yellow-400 px-2 py-0.5 rounded-full">
+                <Text className="text-yellow-900 text-xs font-bold">PRO</Text>
+              </View>
+            )}
+          </View>
           <Text
             numberOfLines={1}
             ellipsizeMode="tail"
@@ -178,8 +187,39 @@ export default function SettingsTemplate(props: Props) {
         </View>
       </View>
 
-      {/* ⭐ Upgrade to Premium */}
-      {props.onUpgradePremium && (
+      {/* ⭐ Subscription Banner */}
+      {props.isPro ? (
+        <View
+          className="mb-4 flex-row items-center justify-between p-5 rounded-3xl
+                     bg-yellow-50 dark:bg-yellow-900/30
+                     border border-yellow-200 dark:border-yellow-700"
+        >
+          <View className="flex-row items-center">
+            <View className="w-10 h-10 rounded-full bg-yellow-400/20 items-center justify-center mr-3">
+              <Ionicons
+                name="star"
+                size={22}
+                color={isDark ? "#FACC15" : "#CA8A04"}
+              />
+            </View>
+
+            <View>
+              <Text className="text-base font-bold text-yellow-700 dark:text-yellow-300">
+                FairBro Pro đang kích hoạt
+              </Text>
+              <Text className="text-sm text-yellow-600 dark:text-yellow-400">
+                Cảm ơn bạn đã đồng hành
+              </Text>
+            </View>
+          </View>
+
+          <Ionicons
+            name="checkmark-circle"
+            size={24}
+            color={isDark ? "#FACC15" : "#CA8A04"}
+          />
+        </View>
+      ) : props.onUpgradePremium ? (
         <TouchableOpacity
           onPress={props.onUpgradePremium}
           activeOpacity={0.85}
@@ -198,7 +238,7 @@ export default function SettingsTemplate(props: Props) {
 
             <View>
               <Text className="text-base font-bold text-yellow-700 dark:text-yellow-300">
-                Nâng cấp lên Premium
+                Nâng cấp lên Pro
               </Text>
               <Text className="text-sm text-yellow-600 dark:text-yellow-400">
                 Mở khóa tất cả các tính năng cao cấp
@@ -212,7 +252,7 @@ export default function SettingsTemplate(props: Props) {
             color={isDark ? "#FDE68A" : "#CA8A04"}
           />
         </TouchableOpacity>
-      )}
+      ) : null}
 
       {/* Logout */}
       {props.email && (

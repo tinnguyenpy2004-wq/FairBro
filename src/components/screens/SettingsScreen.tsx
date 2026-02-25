@@ -15,6 +15,8 @@ import {
   Platform,
   Alert,
   ActivityIndicator,
+  AppState,
+  AppStateStatus,
 } from "react-native";
 import Toast from "react-native-toast-message";
 import { SubscriptionTemplate } from "../templates/SubscriptionTemplate";
@@ -37,6 +39,7 @@ export default function SettingsScreen() {
   const [subscriptionModalVisible, setSubscriptionModalVisible] = useState(false);
   const [currentPackage, setCurrentPackage] = useState<any>(null);
   const [isPurchasing, setIsPurchasing] = useState(false);
+  const [isPro, setIsPro] = useState(false);
 
   const features = [
     { label: 'Upload ảnh chi tiêu' },
@@ -128,21 +131,39 @@ export default function SettingsScreen() {
   };
 
   useEffect(() => {
-    const fetchOfferings = async () => {
+    const fetchOfferingsAndInfo = async () => {
       try {
+        // Fetch Offerings
         const offerings = await Purchases.getOfferings();
         if (offerings.current !== null && offerings.current.availablePackages.length !== 0) {
-          // Lấy gói đầu tiên (thường là monthly hoặc yearly tùy bạn cấu hình trên dashboard)
           setCurrentPackage(offerings.current.availablePackages[0]);
         }
+        
+        // Fetch current Subscription Status
+        const customerInfo = await Purchases.getCustomerInfo();
+        if (typeof customerInfo.entitlements.active['FairBro Pro'] !== "undefined") {
+          setIsPro(true);
+        } else {
+          setIsPro(false);
+        }
       } catch (e) {
-        console.error("Error fetching offerings", e);
+        console.error("Error fetching RevenueCat info", e);
       }
     };
 
-    if (subscriptionModalVisible) {
-      fetchOfferings();
-    }
+    // 1. Lần đầu Component Mount hoặc đổi trạng thái Modal
+    fetchOfferingsAndInfo();
+
+    // 2. Lắng nghe trạng thái App để tự chạy lại khi User từ Cài Đặt/Google Play quay lại App
+    const subscription = AppState.addEventListener('change', (nextAppState) => {
+      if (nextAppState === 'active') {
+        fetchOfferingsAndInfo();
+      }
+    });
+
+    return () => {
+      subscription.remove();
+    };
   }, [subscriptionModalVisible]);
 
   const handleUpgradePremium = () => {
@@ -159,8 +180,8 @@ export default function SettingsScreen() {
       setIsPurchasing(true);
       const { customerInfo } = await Purchases.purchasePackage(currentPackage);
       
-      // Kiểm tra xem user có quyền Premium chưa (Tên entitlement tuỳ bạn set trên RevenueCat, ví dụ 'premium')
-      if (typeof customerInfo.entitlements.active['premium'] !== "undefined") {
+      // Kiểm tra xem user có quyền Premium chưa (Tên entitlement là 'FairBro Pro' theo cấu hình)
+      if (typeof customerInfo.entitlements.active['FairBro Pro'] !== "undefined") {
         Alert.alert(t.common?.info || "Thông báo", "Đăng ký thành công! Bạn đã là thành viên Premium.");
         setSubscriptionModalVisible(false);
       }
@@ -191,6 +212,7 @@ export default function SettingsScreen() {
         onDeleteProfile={user?.email ? handleDeleteAccount : undefined}
         onSignInGoogle={loginWithGoogle}
         onUpgradePremium={handleUpgradePremium}
+        isPro={isPro}
       />
 
       {/* Subscription ActionSheet (Modal) */}
