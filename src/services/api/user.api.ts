@@ -1,4 +1,4 @@
-import { User } from "@/domain/models/User";
+import { User, SubscriptionTier } from "@/domain/models/User";
 import { apiClient } from "./axios.client";
 
 interface UserProfileResponse {
@@ -8,6 +8,11 @@ interface UserProfileResponse {
   is_guest: boolean;
   user_name: string;
   avatar_url: string | null;
+  subscription_tier?: SubscriptionTier | null;
+  pro_active?: boolean | null;
+  pro_expiry_time?: string | null;
+  groups_created_count?: number | null;
+  groups_remaining?: number | null;
 }
 
 export const getMeApi = async (): Promise<User> => {
@@ -20,6 +25,11 @@ export const getMeApi = async (): Promise<User> => {
     email: data.email,
     avatar: data.avatar_url,
     isGuest: data.is_guest,
+    subscription_tier: data.subscription_tier,
+    pro_active: data.pro_active,
+    pro_expiry_time: data.pro_expiry_time,
+    groups_created_count: data.groups_created_count,
+    groups_remaining: data.groups_remaining,
   };
 };
 
@@ -37,6 +47,11 @@ export const updateProfileApi = async (payload: UpdateProfilePayload): Promise<U
     name: data.full_name,
     email: data.email,
     isGuest: data.is_guest,
+    subscription_tier: data.subscription_tier,
+    pro_active: data.pro_active,
+    pro_expiry_time: data.pro_expiry_time,
+    groups_created_count: data.groups_created_count,
+    groups_remaining: data.groups_remaining,
   };
 };
 

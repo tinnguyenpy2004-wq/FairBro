@@ -289,18 +289,14 @@ const styles = StyleSheet.create({
   form: { gap: 12 },
   labelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   label: { fontSize: 16, fontWeight: '700' }, // Increased font size
-  typeGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  typeGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
   typeCard: {
     width: '48%',
+    marginBottom: 12,
     height: 100, // Slightly taller
     borderRadius: 16,
     borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 2,
-    elevation: 2,
   },
 });

@@ -59,6 +59,12 @@ export const useAuthStore = create<AuthState>((set, get) => ({
             name: data.user.full_name,
             email: data.user.email,
             avatar: data.user.avatar_url,
+            isGuest: data.user.is_guest,
+            subscription_tier: data.user.subscription_tier,
+            pro_active: data.user.pro_active,
+            pro_expiry_time: data.user.pro_expiry_time,
+            groups_created_count: data.user.groups_created_count,
+            groups_remaining: data.user.groups_remaining,
           },
         });
       }
@@ -71,6 +77,12 @@ export const useAuthStore = create<AuthState>((set, get) => ({
             name: flatData.full_name,
             email: flatData.email,
             avatar: flatData.avatar_url,
+            isGuest: flatData.is_guest,
+            subscription_tier: flatData.subscription_tier,
+            pro_active: flatData.pro_active,
+            pro_expiry_time: flatData.pro_expiry_time,
+            groups_created_count: flatData.groups_created_count,
+            groups_remaining: flatData.groups_remaining,
           }
         });
       }
@@ -114,6 +126,11 @@ export const useAuthStore = create<AuthState>((set, get) => ({
           name: data.full_name,
           isGuest: true,
           avatar: null,
+          subscription_tier: data.subscription_tier || "standard",
+          pro_active: data.pro_active || false,
+          pro_expiry_time: data.pro_expiry_time || null,
+          groups_created_count: data.groups_created_count || 0,
+          groups_remaining: data.groups_remaining || 0,
         },
         token: data.token,
       });
@@ -159,6 +176,15 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       } else {
         console.warn("Restore failed:", err);
       }
+    }
+  },
+
+  refreshProfile: async () => {
+    try {
+      const user = await getMeApi();
+      set({ user });
+    } catch (err: any) {
+      console.warn("Refresh profile failed:", err);
     }
   },
 }));

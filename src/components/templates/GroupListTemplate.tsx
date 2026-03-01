@@ -32,6 +32,9 @@ interface Props {
   refreshing?: boolean;
   ListFooterComponent?: React.ReactElement | null;
   showSearch?: boolean;
+  // user quota
+  subscriptionTier?: string | null;
+  groupsRemaining?: number | null;
 }
 
 if (Platform.OS === 'android') {
@@ -58,6 +61,8 @@ export const GroupListTemplate: React.FC<Props> = ({
   refreshing,
   ListFooterComponent,
   showSearch,
+  subscriptionTier,
+  groupsRemaining,
 }) => {
   const t = useLanguageStore((s) => s.t);
   const { colorScheme } = useColorScheme();
@@ -109,6 +114,40 @@ export const GroupListTemplate: React.FC<Props> = ({
             <MaterialCommunityIcons name="magnify" size={24} color="#94A3B8" />
           </View>
         </View>
+        {/* QUOTA BANNER */}
+        {subscriptionTier === "standard" && (
+          <View className={`mb-4 flex-row items-center p-3 rounded-xl border ${
+            (groupsRemaining ?? 0) <= 0 
+              ? 'bg-rose-50 dark:bg-rose-900/30 border-rose-200 dark:border-rose-800'
+              : 'bg-blue-50 dark:bg-blue-900/30 border-blue-200 dark:border-blue-800'
+          }`}>
+            <View className={`w-8 h-8 rounded-full items-center justify-center mr-3 ${
+              (groupsRemaining ?? 0) <= 0 ? 'bg-rose-100 dark:bg-rose-800' : 'bg-blue-100 dark:bg-blue-800'
+            }`}>
+              <MaterialCommunityIcons 
+                name={(groupsRemaining ?? 0) <= 0 ? "alert-circle-outline" : "information-outline"} 
+                size={20} 
+                color={
+                  (groupsRemaining ?? 0) <= 0 
+                    ? (isDark ? "#FDA4AF" : "#E11D48") // rose-300 / rose-600
+                    : (isDark ? "#93C5FD" : "#2563EB") // blue-300 / blue-600
+                } 
+              />
+            </View>
+            <View className="flex-1">
+              <Text className={`font-semibold ${
+                (groupsRemaining ?? 0) <= 0 ? 'text-rose-700 dark:text-rose-300' : 'text-blue-700 dark:text-blue-300'
+              }`}>
+                {(groupsRemaining ?? 0) <= 0 ? t.groups.out_of_quota : t.groups.free_groups_remaining.replace("{{count}}", `${groupsRemaining}`)}
+              </Text>
+              <Text className={`text-xs ${
+                (groupsRemaining ?? 0) <= 0 ? 'text-rose-600 dark:text-rose-400' : 'text-blue-600 dark:text-blue-400'
+              }`}>
+                {(groupsRemaining ?? 0) <= 0 ? t.groups.upgrade_to_pro_desc : t.groups.standard_account}
+              </Text>
+            </View>
+          </View>
+        )}
 
         <GroupList
           groups={displayedGroups}

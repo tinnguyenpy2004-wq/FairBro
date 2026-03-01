@@ -205,10 +205,10 @@ export default function SettingsTemplate(props: Props) {
 
             <View>
               <Text className="text-base font-bold text-yellow-700 dark:text-yellow-300">
-                FairBro Pro đang kích hoạt
+                {t.settings.pro_active}
               </Text>
               <Text className="text-sm text-yellow-600 dark:text-yellow-400">
-                Cảm ơn bạn đã đồng hành
+                {t.settings.pro_thanks}
               </Text>
             </View>
           </View>
@@ -238,10 +238,10 @@ export default function SettingsTemplate(props: Props) {
 
             <View>
               <Text className="text-base font-bold text-yellow-700 dark:text-yellow-300">
-                Nâng cấp lên Pro
+                {t.settings.upgrade_to_pro}
               </Text>
               <Text className="text-sm text-yellow-600 dark:text-yellow-400">
-                Mở khóa tất cả các tính năng cao cấp
+                {t.settings.upgrade_to_pro_features}
               </Text>
             </View>
           </View>

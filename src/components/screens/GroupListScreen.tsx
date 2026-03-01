@@ -51,6 +51,7 @@ export function GroupListScreen() {
   /* ================= LOAD GROUPS ================= */
 
   const token = useAuthStore((s) => s.token);
+  const user = useAuthStore((s) => s.user);
 
   const loadGroups = async () => {
     if (!token) {
@@ -104,6 +105,8 @@ export function GroupListScreen() {
         groups={filteredGroups}
         keyword={keyword}
         showSearch={showSearch}
+        subscriptionTier={user?.subscription_tier}
+        groupsRemaining={user?.groups_remaining}
         onChangeKeyword={setKeyword}
         onPressAdd={() => {}} // Placeholder or remove from interface if cleaned up
         showJoinModal={false} // Placeholder

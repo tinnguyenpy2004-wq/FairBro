@@ -455,7 +455,18 @@ export function AddExpenseTemplate({
                 })
               },
             ]}
-            onPress={() => setShowImageModal(true)}
+            onPress={() => {
+              const user = useAuthStore.getState().user;
+              if (user?.subscription_tier === "pro") {
+                setShowImageModal(true);
+              } else {
+                Toast.show({
+                  type: 'error',
+                  text1: 'Tính năng FairBro Pro',
+                  text2: 'Vui lòng nâng cấp Pro để đính kèm hóa đơn/ảnh.',
+                });
+              }
+            }}
           >
             <MaterialCommunityIcons
               name="camera-plus"

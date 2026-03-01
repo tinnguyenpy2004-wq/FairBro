@@ -1,3 +1,5 @@
+import { SubscriptionTier } from "@/domain/models/User";
+
 export interface MagicLoginRequestPayload {
   email: string;
   full_name: string;
@@ -13,9 +15,6 @@ export interface ExchangeTokenPayload {
   expo_push_token: string;
   platform: string;
   device_id?: string;
-  device_uuid: string,
-  expo_push_token: string,
-  platform: string
 }
 
 export interface AuthResponse {
@@ -27,6 +26,12 @@ export interface AuthResponse {
     full_name: string;
     email: string;
     avatar_url: string | null;
+    is_guest?: boolean;
+    subscription_tier?: SubscriptionTier | null;
+    pro_active?: boolean | null;
+    pro_expiry_time?: string | null;
+    groups_created_count?: number | null;
+    groups_remaining?: number | null;
   };
 }
 
@@ -34,6 +39,12 @@ export interface GuestAuthResponse {
   token: string;
   user_id: string;
   full_name: string;
+  is_guest?: boolean;
+  subscription_tier?: SubscriptionTier | null;
+  pro_active?: boolean | null;
+  pro_expiry_time?: string | null;
+  groups_created_count?: number | null;
+  groups_remaining?: number | null;
 }
 
 export type GuestLoginPayload = {

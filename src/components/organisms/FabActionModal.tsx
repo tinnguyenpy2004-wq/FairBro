@@ -2,6 +2,9 @@ import React, { useRef, useEffect } from "react";
 import { View, TouchableOpacity, Text, StyleSheet, Animated, Easing, Dimensions } from "react-native";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { Colors } from "@/constants/Colors";
+import { useAuthStore } from "@/services/store/auth.store";
+import Toast from "react-native-toast-message";
+import { useLanguageStore } from "@/services/store/language.store";
 
 interface FabActionModalProps {
   visible: boolean;
@@ -16,6 +19,8 @@ interface FabActionModalProps {
 export function FabActionModal({ visible, onClose, onNavigate, isDark, insets, bgColor, textColor }: FabActionModalProps) {
   const slideAnim = useRef(new Animated.Value(300)).current; 
   const fadeAnim = useRef(new Animated.Value(0)).current;
+  const user = useAuthStore((state) => state.user);
+  const t = useLanguageStore((state) => state.t);
 
   useEffect(() => {
     if (visible) {
@@ -57,6 +62,11 @@ export function FabActionModal({ visible, onClose, onNavigate, isDark, insets, b
 
   if (!visible) return null;
 
+  // Subscription Details
+  const isPro = user?.subscription_tier === "pro";
+  const quota = user?.groups_remaining ?? 0;
+  const isCapped = (user?.subscription_tier === "standard" || user?.isGuest || user?.subscription_tier === "guest") && quota <= 0;
+
   return (
     <View style={[StyleSheet.absoluteFill, { zIndex: 999 }]} pointerEvents="box-none">
         <TouchableOpacity
@@ -96,14 +106,35 @@ export function FabActionModal({ visible, onClose, onNavigate, isDark, insets, b
 
                 <TouchableOpacity
                   style={styles.actionItem}
-                  onPress={() => onNavigate("CreateGroup")}
+                  onPress={() => {
+                    handleClose();
+                    
+                    if (isCapped) {
+                      setTimeout(() => {
+                        Toast.show({
+                          type: 'error',
+                          text1: t.groups.out_of_quota,
+                          text2: t.groups.upgrade_to_pro_desc
+                        });
+                      }, 400); // Wait for modal to close
+                      return;
+                    }
+                    
+                    onNavigate("CreateGroup");
+                  }}
                 >
                   <View style={[styles.actionIcon, { backgroundColor: isDark ? Colors.dark.input : '#EFF6FF' }]}>
                      <MaterialCommunityIcons name="account-multiple-plus" size={24} color={Colors.light.primary} />
                   </View>
                   <View style={{flex: 1}}>
-                      <Text style={[styles.actionTitle, { color: textColor }]}>Tạo nhóm mới</Text>
-                      <Text style={{fontSize: 13, color: isDark ? Colors.dark.subText : Colors.light.subText}}>Tạo nhóm để chia sẻ chi tiêu</Text>
+                      <Text style={[styles.actionTitle, { color: textColor }]}>{t.groups.create_new}</Text>
+                      {isPro ? (
+                        <Text style={{fontSize: 13, color: Colors.light.settlement, fontWeight: '600'}}>{t.groups.pro_unlimited}</Text>
+                      ) : isCapped ? (
+                        <Text style={{fontSize: 13, color: Colors.light.expense, fontWeight: '600'}}>{t.groups.upgrade_pro_now}</Text>
+                      ) : (
+                        <Text style={{fontSize: 13, color: isDark ? Colors.dark.subText : Colors.light.subText}}>{t.groups.free_groups_remaining.replace("{{count}}", quota.toString())}</Text>
+                      )}
                   </View>
                   <MaterialCommunityIcons name="chevron-right" size={24} color={isDark ? '#475569' : '#CBD5E1'} />
                 </TouchableOpacity>
@@ -118,8 +149,8 @@ export function FabActionModal({ visible, onClose, onNavigate, isDark, insets, b
                      <MaterialCommunityIcons name="link-variant" size={24} color={Colors.light.settlement} />
                   </View>
                   <View style={{flex: 1}}>
-                      <Text style={[styles.actionTitle, { color: textColor }]}>Tham gia nhóm</Text>
-                      <Text style={{fontSize: 13, color: isDark ? Colors.dark.subText : Colors.light.subText}}>Nhập mã hoặc quét QR code</Text>
+                      <Text style={[styles.actionTitle, { color: textColor }]}>{t.groups.join_group}</Text>
+                      <Text style={{fontSize: 13, color: isDark ? Colors.dark.subText : Colors.light.subText}}>{t.groups.join_desc}</Text>
                   </View>
                    <MaterialCommunityIcons name="chevron-right" size={24} color={isDark ? '#475569' : '#CBD5E1'} />
                 </TouchableOpacity>
