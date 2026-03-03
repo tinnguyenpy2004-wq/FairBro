@@ -10,6 +10,8 @@ import * as SplashScreen from "expo-splash-screen";
 
 import { toastConfig } from "@/config/toast";
 import AuthGate from "@/navigation/AuthGate";
+import Purchases, { LOG_LEVEL } from "react-native-purchases";
+import { Platform } from "react-native";
 
 // Cho phép hiển thị notification khi app đang foreground
 Notifications.setNotificationHandler({
@@ -28,6 +30,16 @@ SplashScreen.preventAutoHideAsync().catch(() => {
 });
 
 export default function App() {
+  React.useEffect(() => {
+    // Để xem log chi tiết lúc dev (khi lên production có thể tắt đi)
+    Purchases.setLogLevel(LOG_LEVEL.DEBUG);
+
+    if (Platform.OS === 'android') {
+      // Dùng key Test Store bạn cung cấp
+      Purchases.configure({ apiKey: "test_APDHDqQMKkmmaUhovCFGjAsyRKK" });
+    }
+  }, []);
+
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>

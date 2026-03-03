@@ -306,7 +306,7 @@ export default function AddExpenseScreen() {
 
   /* ================= MAIN UI ================= */
   return (
-    <View style={{ flex: 1, backgroundColor: isDark ? colors.background : "#fff" }}>
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
       {/* Header */}
       <View
         style={{

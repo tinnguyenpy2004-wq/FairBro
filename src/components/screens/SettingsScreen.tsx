@@ -15,23 +15,32 @@ import {
   Platform,
   Alert,
   ActivityIndicator,
+  AppState,
+  AppStateStatus,
 } from "react-native";
 import Toast from "react-native-toast-message";
 import { SubscriptionTemplate } from "../templates/SubscriptionTemplate";
 import { Colors } from "@/constants/Colors";
+import Purchases from "react-native-purchases";
 
 
 export default function SettingsScreen() {
   const user = useUserStore((s) => s.user);
   const fetchUserProfile = useUserStore((s) => s.fetchUserProfile);
   const updateProfile = useUserStore((s) => s.updateProfile);
+  const refreshAuthProfile = useAuthStore((s) => s.refreshProfile);
   const isLoading = useUserStore((s) => s.isLoading);
   const logout = useAuthStore((s) => s.logout);
 
   const [editModalVisible, setEditModalVisible] = useState(false);
   const [newName, setNewName] = useState("");
   const [newAvatar, setNewAvatar] = useState("");
+  
+  // States cho RevenueCat Subscription
   const [subscriptionModalVisible, setSubscriptionModalVisible] = useState(false);
+  const [currentPackage, setCurrentPackage] = useState<any>(null);
+  const [isPurchasing, setIsPurchasing] = useState(false);
+  const [isPro, setIsPro] = useState(false);
 
   const features = [
     { label: 'Upload ảnh chi tiêu' },
@@ -54,6 +63,7 @@ export default function SettingsScreen() {
     try {
       await updateProfile({ full_name: newName });
       await fetchUserProfile(); // Refresh data to ensure all fields like email are present
+      await refreshAuthProfile(); // Sync AuthStore
       setEditModalVisible(false);
       Toast.show({
         type: "success",
@@ -121,13 +131,74 @@ export default function SettingsScreen() {
       routes: [{ name: 'Main' }],
     });
   };
+
+  useEffect(() => {
+    const fetchOfferingsAndInfo = async () => {
+      try {
+        // Fetch Offerings
+        const offerings = await Purchases.getOfferings();
+        if (offerings.current !== null && offerings.current.availablePackages.length !== 0) {
+          setCurrentPackage(offerings.current.availablePackages[0]);
+        }
+        
+        // Fetch current Subscription Status
+        const customerInfo = await Purchases.getCustomerInfo();
+        if (typeof customerInfo.entitlements.active['FairBro Pro'] !== "undefined") {
+          setIsPro(true);
+        } else {
+          setIsPro(false);
+        }
+      } catch (e) {
+        console.error("Error fetching RevenueCat info", e);
+      }
+    };
+
+    // 1. Lần đầu Component Mount hoặc đổi trạng thái Modal
+    fetchOfferingsAndInfo();
+
+    // 2. Lắng nghe trạng thái App để tự chạy lại khi User từ Cài Đặt/Google Play quay lại App
+    const subscription = AppState.addEventListener('change', (nextAppState) => {
+      if (nextAppState === 'active') {
+        fetchOfferingsAndInfo();
+      }
+    });
+
+    return () => {
+      subscription.remove();
+    };
+  }, [subscriptionModalVisible]);
+
   const handleUpgradePremium = () => {
     setSubscriptionModalVisible(true);
   };
 
-  const handleSubscribe = () => {
-    setSubscriptionModalVisible(false);
-    Alert.alert(t.common?.info || "Thông báo", "Đăng ký thành công!");
+  const handleSubscribe = async () => {
+    if (!currentPackage) {
+      Alert.alert("Lỗi", "Đang tải dữ liệu gói, vui lòng thử lại sau.");
+      return;
+    }
+    
+    try {
+      setIsPurchasing(true);
+      const { customerInfo } = await Purchases.purchasePackage(currentPackage);
+      
+      // Kiểm tra xem user có quyền Premium chưa (Tên entitlement là 'FairBro Pro' theo cấu hình)
+      if (typeof customerInfo.entitlements.active['FairBro Pro'] !== "undefined") {
+        Alert.alert(t.common?.info || "Thông báo", "Đăng ký thành công! Bạn đã là thành viên Premium.");
+        setSubscriptionModalVisible(false);
+        // Wait for webhook to hit BE
+        setTimeout(async () => {
+          await fetchUserProfile();
+          await refreshAuthProfile(); // Sync AuthStore
+        }, 3000);
+      }
+    } catch (error: any) {
+      if (!error.userCancelled) {
+         Alert.alert("Lỗi thanh toán", error.message);
+      }
+    } finally {
+      setIsPurchasing(false);
+    }
   };
 
   return (
@@ -148,6 +219,7 @@ export default function SettingsScreen() {
         onDeleteProfile={user?.email ? handleDeleteAccount : undefined}
         onSignInGoogle={loginWithGoogle}
         onUpgradePremium={handleUpgradePremium}
+        isPro={isPro}
       />
 
       {/* Subscription ActionSheet (Modal) */}
@@ -167,6 +239,8 @@ export default function SettingsScreen() {
               <SubscriptionTemplate
                 color={color}
                 features={features}
+                currentPackage={currentPackage}
+                isPurchasing={isPurchasing}
                 onSubscribe={handleSubscribe}
                 onBack={() => setSubscriptionModalVisible(false)}
               />

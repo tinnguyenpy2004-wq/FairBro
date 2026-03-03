@@ -51,6 +51,7 @@ export function GroupListScreen() {
   /* ================= LOAD GROUPS ================= */
 
   const token = useAuthStore((s) => s.token);
+  const user = useAuthStore((s) => s.user);
 
   const loadGroups = async () => {
     if (!token) {
@@ -99,11 +100,13 @@ export function GroupListScreen() {
   );
 
   return (
-    <View className="flex-1 bg-slate-50 dark:bg-slate-900">
+    <View className="flex-1 bg-slate-100 dark:bg-slate-900">
       <GroupListTemplate
         groups={filteredGroups}
         keyword={keyword}
         showSearch={showSearch}
+        subscriptionTier={user?.subscription_tier}
+        groupsRemaining={user?.groups_remaining}
         onChangeKeyword={setKeyword}
         onPressAdd={() => {}} // Placeholder or remove from interface if cleaned up
         showJoinModal={false} // Placeholder

@@ -9,6 +9,7 @@ import { useGroupStore } from "./group.store";
 import { useUserStore } from "./user.store";
 import { Platform } from "react-native";
 import { registerPushToken } from "@/utils/notification";
+import Purchases from "react-native-purchases";
 
 export const useAuthStore = create<AuthState>((set, get) => ({
   user: undefined,
@@ -59,8 +60,19 @@ export const useAuthStore = create<AuthState>((set, get) => ({
             name: data.user.full_name,
             email: data.user.email,
             avatar: data.user.avatar_url,
+            isGuest: data.user.is_guest,
+            subscription_tier: data.user.subscription_tier,
+            pro_active: data.user.pro_active,
+            pro_expiry_time: data.user.pro_expiry_time,
+            groups_created_count: data.user.groups_created_count,
+            groups_remaining: data.user.groups_remaining,
           },
         });
+        
+        // Map RevenueCat User
+        if (data.user.id) {
+          Purchases.logIn(data.user.id).catch(console.error);
+        }
       }
       // CASE 2: Response has user_id at root (Flattened)
       else if ((data as any).user_id) {
@@ -71,8 +83,19 @@ export const useAuthStore = create<AuthState>((set, get) => ({
             name: flatData.full_name,
             email: flatData.email,
             avatar: flatData.avatar_url,
+            isGuest: flatData.is_guest,
+            subscription_tier: flatData.subscription_tier,
+            pro_active: flatData.pro_active,
+            pro_expiry_time: flatData.pro_expiry_time,
+            groups_created_count: flatData.groups_created_count,
+            groups_remaining: flatData.groups_remaining,
           }
         });
+        
+        // Map RevenueCat User
+        if (flatData.user_id) {
+          Purchases.logIn(flatData.user_id).catch(console.error);
+        }
       }
       // CASE 3: Only Token returned -> Decode JWT or fetch Me
       else {
@@ -80,6 +103,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
           // Option A: Just fetch profile immediately
           const userProfile = await getMeApi();
           set({ user: userProfile });
+          
+          if (userProfile.id) {
+             Purchases.logIn(userProfile.id).catch(console.error);
+          }
         } catch (err) {
           console.error("🔥 [AuthStore] Failed to fetch profile after exchange:", err);
         }
@@ -114,9 +141,16 @@ export const useAuthStore = create<AuthState>((set, get) => ({
           name: data.full_name,
           isGuest: true,
           avatar: null,
+          subscription_tier: data.subscription_tier || "standard",
+          pro_active: data.pro_active || false,
+          pro_expiry_time: data.pro_expiry_time || null,
+          groups_created_count: data.groups_created_count || 0,
+          groups_remaining: data.groups_remaining || 0,
         },
         token: data.token,
       });
+      
+      Purchases.logIn(data.user_id).catch(console.error);
     } finally {
       set({ isLoading: false });
     }
@@ -128,6 +162,12 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       await authApi.logout();
     } catch (error) {
       console.log("ℹ️ [AuthStore] Logout API warning:", error);
+    }
+
+    try {
+      await Purchases.logOut();
+    } catch (error) {
+       console.log("ℹ️ [AuthStore] RevenueCat Logout warning:", error);
     }
 
     // 3. Clear memory state & Reset other stores
@@ -150,6 +190,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
       const user = await getMeApi();
       set({ user });
+      
+      if (user.id) {
+        Purchases.logIn(user.id).catch(console.error);
+      }
 
     } catch (err: any) {
       if (err?.response?.status === 401) {
@@ -159,6 +203,15 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       } else {
         console.warn("Restore failed:", err);
       }
+    }
+  },
+
+  refreshProfile: async () => {
+    try {
+      const user = await getMeApi();
+      set({ user });
+    } catch (err: any) {
+      console.warn("Refresh profile failed:", err);
     }
   },
 }));

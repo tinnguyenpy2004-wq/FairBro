@@ -10,6 +10,7 @@ export type AuthState = {
   loginAsGuest: () => Promise<void>;
   logout: () => void;
   restoreSession: () => Promise<void>;
+  refreshProfile: () => Promise<void>;
   isAuthenticated: boolean;
   setAuth: (token: string, user: any) => void;
 };

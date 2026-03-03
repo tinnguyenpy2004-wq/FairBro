@@ -83,7 +83,7 @@ export function GroupItem({ group, onPress, onEdit, onDelete, onShare }: Props) 
   };
 
   const Content = (
-    <View className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 p-4 flex-row items-center">
+    <View className="bg-white dark:bg-slate-800 rounded-2xl border border-white dark:border-slate-700 shadow-sm p-4 flex-row items-center">
         {/* Avatar / Icon */}
         <View
           className="w-14 h-14 rounded-xl mr-4 items-center justify-center border"

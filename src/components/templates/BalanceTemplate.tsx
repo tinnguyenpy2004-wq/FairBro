@@ -12,7 +12,7 @@ export default function BalanceTemplate({ myBalance, groupBalances }: Props) {
     const t = useLanguageStore((s) => s.t);
     
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-gray-50 dark:bg-slate-900">
+    <SafeAreaView edges={['top']} className="flex-1 bg-slate-100 dark:bg-slate-900">
       <ScrollView className="flex-1 px-4" contentContainerStyle={{ paddingBottom: 100 }}>
         {/* Your Balance Card */}
         <View className="bg-white dark:bg-slate-800 rounded-3xl p-5 mb-6 shadow-lg mt-4 border border-gray-100 dark:border-slate-700">

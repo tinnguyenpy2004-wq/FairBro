@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { CreateGroupPayload } from '@/domain/models/Group';
 import { useGroupStore } from '@/services/store/group.store';
 import { getCategoriesApi } from '@/services/api/category';
-import { useEffect } from 'react';
+import { useAuthStore } from '@/services/store/auth.store';
 
 export function useCreateGroupViewModel() {
   const { createGroup } = useGroupStore();
@@ -45,8 +45,11 @@ export function useCreateGroupViewModel() {
       throw new Error('GROUP_NAME_REQUIRED');
     }
 
-    if (!form.selectedCategoryId && !form.customType.trim()) {
-       throw new Error('CATEGORY_REQUIRED'); // Or handle UI validation
+    if (!form.selectedCategoryId) {
+       throw new Error('CATEGORY_REQUIRED');
+    }
+    if (form.selectedCategoryId === 'OTHER' && !form.customType.trim()) {
+       throw new Error('CATEGORY_REQUIRED');
     }
 
     const payload: CreateGroupPayload = {
@@ -62,6 +65,9 @@ export function useCreateGroupViewModel() {
     try {
       setLoading(true);
       await createGroup(payload);
+      
+      // Refresh profile to update remaining group quota
+      useAuthStore.getState().refreshProfile();
     } finally {
       setLoading(false);
     }

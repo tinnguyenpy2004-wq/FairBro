@@ -164,7 +164,7 @@ export function CreateGroupTemplate({
                           styles.typeCard,
                           {
                             borderColor: isActive ? catColor : color.border,
-                            backgroundColor: isActive ? `${catColor}15` : 'transparent', // 15 = ~8% opacity
+                            backgroundColor: isActive ? `${catColor}15` : (color.background === '#F1F5F9' || color.background === '#F8F9FB' ? '#FFFFFF' : 'transparent'), // Use white for light mode inactive
                           },
                         ]}
                       >
@@ -193,7 +193,7 @@ export function CreateGroupTemplate({
                       styles.typeCard,
                       {
                         borderColor: form.selectedCategoryId === 'OTHER' ? color.primary : color.border,
-                        backgroundColor: form.selectedCategoryId === 'OTHER' ? `${color.primary}15` : 'transparent',
+                        backgroundColor: form.selectedCategoryId === 'OTHER' ? `${color.primary}15` : (color.background === '#F1F5F9' || color.background === '#F8F9FB' ? '#FFFFFF' : 'transparent'),
                       },
                     ]}
                   >
@@ -289,9 +289,10 @@ const styles = StyleSheet.create({
   form: { gap: 12 },
   labelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   label: { fontSize: 16, fontWeight: '700' }, // Increased font size
-  typeGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  typeGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
   typeCard: {
     width: '48%',
+    marginBottom: 12,
     height: 100, // Slightly taller
     borderRadius: 16,
     borderWidth: 1.5,
