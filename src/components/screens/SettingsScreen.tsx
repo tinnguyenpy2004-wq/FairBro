@@ -28,6 +28,7 @@ export default function SettingsScreen() {
   const user = useUserStore((s) => s.user);
   const fetchUserProfile = useUserStore((s) => s.fetchUserProfile);
   const updateProfile = useUserStore((s) => s.updateProfile);
+  const refreshAuthProfile = useAuthStore((s) => s.refreshProfile);
   const isLoading = useUserStore((s) => s.isLoading);
   const logout = useAuthStore((s) => s.logout);
 
@@ -62,6 +63,7 @@ export default function SettingsScreen() {
     try {
       await updateProfile({ full_name: newName });
       await fetchUserProfile(); // Refresh data to ensure all fields like email are present
+      await refreshAuthProfile(); // Sync AuthStore
       setEditModalVisible(false);
       Toast.show({
         type: "success",
@@ -184,6 +186,11 @@ export default function SettingsScreen() {
       if (typeof customerInfo.entitlements.active['FairBro Pro'] !== "undefined") {
         Alert.alert(t.common?.info || "Thông báo", "Đăng ký thành công! Bạn đã là thành viên Premium.");
         setSubscriptionModalVisible(false);
+        // Wait for webhook to hit BE
+        setTimeout(async () => {
+          await fetchUserProfile();
+          await refreshAuthProfile(); // Sync AuthStore
+        }, 3000);
       }
     } catch (error: any) {
       if (!error.userCancelled) {

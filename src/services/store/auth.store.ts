@@ -9,6 +9,7 @@ import { useGroupStore } from "./group.store";
 import { useUserStore } from "./user.store";
 import { Platform } from "react-native";
 import { registerPushToken } from "@/utils/notification";
+import Purchases from "react-native-purchases";
 
 export const useAuthStore = create<AuthState>((set, get) => ({
   user: undefined,
@@ -67,6 +68,11 @@ export const useAuthStore = create<AuthState>((set, get) => ({
             groups_remaining: data.user.groups_remaining,
           },
         });
+        
+        // Map RevenueCat User
+        if (data.user.id) {
+          Purchases.logIn(data.user.id).catch(console.error);
+        }
       }
       // CASE 2: Response has user_id at root (Flattened)
       else if ((data as any).user_id) {
@@ -85,6 +91,11 @@ export const useAuthStore = create<AuthState>((set, get) => ({
             groups_remaining: flatData.groups_remaining,
           }
         });
+        
+        // Map RevenueCat User
+        if (flatData.user_id) {
+          Purchases.logIn(flatData.user_id).catch(console.error);
+        }
       }
       // CASE 3: Only Token returned -> Decode JWT or fetch Me
       else {
@@ -92,6 +103,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
           // Option A: Just fetch profile immediately
           const userProfile = await getMeApi();
           set({ user: userProfile });
+          
+          if (userProfile.id) {
+             Purchases.logIn(userProfile.id).catch(console.error);
+          }
         } catch (err) {
           console.error("🔥 [AuthStore] Failed to fetch profile after exchange:", err);
         }
@@ -134,6 +149,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         },
         token: data.token,
       });
+      
+      Purchases.logIn(data.user_id).catch(console.error);
     } finally {
       set({ isLoading: false });
     }
@@ -145,6 +162,12 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       await authApi.logout();
     } catch (error) {
       console.log("ℹ️ [AuthStore] Logout API warning:", error);
+    }
+
+    try {
+      await Purchases.logOut();
+    } catch (error) {
+       console.log("ℹ️ [AuthStore] RevenueCat Logout warning:", error);
     }
 
     // 3. Clear memory state & Reset other stores
@@ -167,6 +190,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
       const user = await getMeApi();
       set({ user });
+      
+      if (user.id) {
+        Purchases.logIn(user.id).catch(console.error);
+      }
 
     } catch (err: any) {
       if (err?.response?.status === 401) {
