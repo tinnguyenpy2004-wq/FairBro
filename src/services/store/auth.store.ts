@@ -117,7 +117,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   loginAsGuest: async () => {
-    if (get().isLoading || get().token) return;
+    if (get().isLoading) return;
 
     set({ isLoading: true });
 
@@ -131,7 +131,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
       const data = await authApi.guestLoginApi(payload);
 
-      await TokenManager.setToken(data.token);
+      // Save both access token and refresh token if available
+      await TokenManager.setToken(data.token, (data as any).refresh_token || null);
 
       console.log("🔥 [AuthStore] Guest Login:", data); // DEBUG
 
@@ -183,7 +184,12 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     try {
       const token = await TokenManager.getToken();
 
-      if (!token) return;
+      if (!token) {
+        // No token at all — try re-login as guest with same device_id  
+        console.log("[AuthStore] No token found, re-authenticating as guest...");
+        await get().loginAsGuest();
+        return;
+      }
 
       set({ token });
 
@@ -195,8 +201,11 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
     } catch (err: any) {
       if (err?.response?.status === 401) {
-        console.log("Token expired → switch guest");
-        await get().logout();
+        console.log("Token expired → re-login as guest with same device_id");
+        // Don't call logout() here — it would clear group store unnecessarily
+        // Just clear the stale tokens and re-auth
+        await TokenManager.clear();
+        set({ token: undefined, user: undefined });
         await get().loginAsGuest();
       } else {
         console.warn("Restore failed:", err);

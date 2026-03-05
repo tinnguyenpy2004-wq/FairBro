@@ -1,6 +1,7 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from "axios";
 import { API_BASE_URL } from "@/config/env";
 import { TokenManager } from "@/services/api/token.manager";
+import { getDeviceId } from "@/utils/device";
 
 // Global state for token refresh
 let isRefreshing = false;
@@ -126,8 +127,28 @@ apiClient.interceptors.response.use(
         const refreshToken = await TokenManager.getRefreshToken();
         
         if (!refreshToken) {
-          console.warn("No refresh token found. Forcing logout.");
-          throw new Error("No refresh token");
+          console.warn("No refresh token found. Trying guest re-auth...");
+          
+          // Try to re-authenticate as guest with the same device_id
+          try {
+            const deviceId = await getDeviceId();
+            const guestResponse = await axios.post(`${API_BASE_URL}/api/v1/auth/guest`, {
+              full_name: "Guest",
+              device_id: deviceId,
+            });
+            
+            const newToken = guestResponse.data.token || guestResponse.data.access_token;
+            if (newToken) {
+              await TokenManager.setToken(newToken, guestResponse.data.refresh_token || null);
+              processQueue(null, newToken);
+              originalRequest.headers.Authorization = `Bearer ${newToken}`;
+              return axios(originalRequest);
+            }
+          } catch (guestErr) {
+            console.error("Guest re-auth also failed:", guestErr);
+          }
+          
+          throw new Error("No refresh token and guest re-auth failed");
         }
 
         // Gọi trực tiếp axios thay vì apiClient/authApi để tránh lặp vô hạn hoặc circular dependency

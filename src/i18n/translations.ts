@@ -203,6 +203,7 @@ export const translations = {
       error_occurred: "Đã có lỗi xảy ra. Vui lòng thử lại.",
       login_required: "Yêu cầu đăng nhập",
       delete: "Xóa",
+      left_group: "Đã rời đi",
     },
     transaction: {
       edit: "Sửa",
@@ -442,6 +443,7 @@ export const translations = {
       error_occurred: "An error occurred. Please try again.",
       login_required: "Login required",
       delete: "Delete",
+      left_group: "Left group",
     },
     transaction: {
       edit: "Edit",

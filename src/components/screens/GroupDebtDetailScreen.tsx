@@ -6,7 +6,7 @@ import { LoadingScreen } from "@/components/atoms/LoadingScreen/LoadingScreen";
 import { useRoute, useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuthStore } from '@/services/store/auth.store';
-import { getGroupDebtsApi, getMyGroupBalanceApi, DebtItem, GroupBalanceSummary } from '@/services/api/group.api';
+import { getGroupDebtsApi, getMyGroupBalanceApi, DebtItem, GroupBalanceSummary, getGroupDetailApi, GroupInfo } from '@/services/api/group.api';
 import { createSettlementApi, confirmSettlementApi, getMySettlementsApi } from '@/services/api/settlement.api';
 import { Settlement } from '@/domain/models/Settlement';
 
@@ -26,19 +26,22 @@ export const GroupDebtDetailScreen = () => {
     const [balanceSummary, setBalanceSummary] = useState<GroupBalanceSummary | null>(null);
     const [allDebts, setAllDebts] = useState<DebtItem[]>([]);
     const [pendingSettlements, setPendingSettlements] = useState<Settlement[]>([]);
+    const [groupInfo, setGroupInfo] = useState<GroupInfo | null>(null);
 
     const fetchData = async () => {
         if (!groupId) return;
         try {
             setLoading(true);
-            const [balanceRes, debtsRes, settlementsRes] = await Promise.all([
+            const [balanceRes, debtsRes, settlementsRes, groupRes] = await Promise.all([
                 getMyGroupBalanceApi(groupId),
                 getGroupDebtsApi(groupId),
-                getMySettlementsApi({ status: 'pending', group_id: groupId, limit: 50 })
+                getMySettlementsApi({ status: 'pending', group_id: groupId, limit: 50 }),
+                getGroupDetailApi(groupId)
             ]);
             setBalanceSummary(balanceRes);
             setAllDebts(debtsRes.debts);
             setPendingSettlements(settlementsRes.items || []);
+            setGroupInfo(groupRes.group);
         } catch (error) {
             console.error("Failed to fetch debt details", error);
         } finally {
@@ -99,6 +102,7 @@ export const GroupDebtDetailScreen = () => {
 
     const isPositive = parseFloat(balanceSummary?.net_balance || "0") >= 0;
     const absNetBalance = Math.abs(parseFloat(balanceSummary?.net_balance || "0"));
+    const displayCurrency = groupInfo?.currency || balanceSummary?.currency || 'VND';
 
     // Function to check if I have already sent a request for this debt
     const getPendingStatus = (debtItem: DebtItem) => {
@@ -193,7 +197,7 @@ export const GroupDebtDetailScreen = () => {
                         {isPositive ? t.debt_detail.total_receive : t.debt_detail.total_pay}
                     </Text>
                     <Text className={`text-4xl font-bold ${isPositive ? 'text-emerald-500 dark:text-emerald-400' : 'text-rose-500 dark:text-rose-400'}`}>
-                        {Math.round(absNetBalance).toLocaleString('en-US')} {balanceSummary?.currency === 'VND' ? 'đ' : balanceSummary?.currency}
+                        {Math.round(absNetBalance).toLocaleString('en-US')} {displayCurrency === 'VND' ? 'đ' : displayCurrency}
                     </Text>
                  </View>
 
