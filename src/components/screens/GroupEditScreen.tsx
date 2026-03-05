@@ -18,7 +18,8 @@ import {
 import { 
   addTempMemberApi, 
   deleteTempMemberApi, 
-  updateTempMemberApi 
+  updateTempMemberApi,
+  kickMemberApi
 } from "@/services/api/group.api";
 
 export default function GroupEditScreen() {
@@ -90,15 +91,30 @@ export default function GroupEditScreen() {
 
   const confirmDeleteMember = async () => {
       if (!memberToDelete) return;
+
+      const member = members.find(m => m.user.id === memberToDelete);
+      if (!member) return;
+
       try {
-          await deleteTempMemberApi(groupId, memberToDelete);
+          if (member.is_guest) {
+            await deleteTempMemberApi(groupId, memberToDelete);
+          } else {
+            await kickMemberApi(groupId, memberToDelete);
+          }
           fetchData(); // Reload
           Toast.show({ type: "success", text1: "Đã xóa thành viên" });
       } catch (err: any) {
+          const errorCode = err?.response?.data?.error_code;
+          let errorMsg = err?.response?.data?.message || t.group_settings?.delete_member_error_debt || "Không thể xóa thành viên";
+          
+          if (errorCode === 'CANNOT_KICK_OWNER') errorMsg = "Không thể xóa owner của nhóm";
+          else if (errorCode === 'NOT_MEMBER') errorMsg = "Thành viên này đã rời nhóm";
+          else if (errorCode === 'NOT_OWNER') errorMsg = "Chỉ owner mới có thể xóa thành viên";
+
           Toast.show({ 
             type: "error", 
             text1: t.group_detail?.delete_error || "Lỗi khi xóa", 
-            text2: err?.response?.data?.message || t.group_settings?.delete_member_error_debt || "Không thể xóa thành viên đang có giao dịch/còn nợ." 
+            text2: errorMsg
           });
       } finally {
           setDeleteModalVisible(false);
@@ -197,7 +213,7 @@ export default function GroupEditScreen() {
 
         <View className="bg-white dark:bg-slate-800 rounded-xl shadow-sm overflow-hidden mb-10">
             {members.map((m, idx) => (
-                <View key={m.user.id} className={`flex-row items-center p-4 ${idx !== 0 ? 'border-t border-slate-100 dark:border-slate-700' : ''}`}>
+                <View key={m.user.id} className={`flex-row items-center p-4 ${idx !== 0 ? 'border-t border-slate-100 dark:border-slate-700' : ''}`} style={{ opacity: !m.is_active ? 0.5 : 1 }}>
                     <View className={`w-10 h-10 rounded-full justify-center items-center mr-3 ${m.role === 'owner' ? 'bg-blue-100' : 'bg-pink-100'}`}>
                          <Text className={`font-bold ${m.role === 'owner' ? 'text-blue-600' : 'text-pink-600'}`}>
                             {m.user.name.charAt(0).toUpperCase()}
@@ -208,11 +224,19 @@ export default function GroupEditScreen() {
                             defaultValue={m.user.name}
                             className="text-slate-900 dark:text-white font-semibold text-base"
                             onEndEditing={(e) => handleUpdateMemberName(m.user.id, e.nativeEvent.text)}
+                            editable={m.is_active}
                         />
-                         <Text className="text-slate-400 text-xs">{m.role === 'owner' ? t.common?.admin || "Admin" : t.common?.member || "Member"}</Text>
+                         <View className="flex-row items-center mt-1">
+                           <Text className="text-slate-400 text-xs mr-2">{m.role === 'owner' ? t.common?.admin || "Admin" : t.common?.member || "Member"}</Text>
+                           {!m.is_active && (
+                             <View className="bg-slate-200 dark:bg-slate-700 px-2 py-0.5 rounded-full">
+                               <Text className="text-xs text-slate-500 dark:text-slate-400">Đã rời đi</Text>
+                             </View>
+                           )}
+                         </View>
                     </View>
                     {/* Only show delete if not owner or me (logic simplification) */}
-                    {m.user.id !== group?.owner_id && (
+                    {m.is_active && m.user.id !== group?.owner_id && (
                         <TouchableOpacity onPress={() => handleDeletePress(m.user.id)}>
                              <MaterialCommunityIcons name="minus-circle-outline" size={24} color="#EF4444" />
                         </TouchableOpacity>
