@@ -135,6 +135,7 @@ export function GroupDetail_SettingsTemplate({
           <View 
             key={member.user.id} 
             className={`flex-row items-center py-3.5 ${index !== 0 ? 'border-t border-slate-100 dark:border-slate-700' : ''}`}
+            style={{ opacity: !member.is_active ? 0.5 : 1 }}
           >
             {/* Avatar */}
             <View className={`w-10 h-10 rounded-full justify-center items-center ${member.role === 'owner' ? 'bg-sky-500' : 'bg-pink-400'}`}>
@@ -149,14 +150,22 @@ export function GroupDetail_SettingsTemplate({
                 onBlur={(e: any) => onUpdateMemberName(member.user.id, e.nativeEvent.text)}
                 placeholder="Tên thành viên..."
                 placeholderTextColor="#94a3b8"
+                editable={member.is_active}
               />
-              <Text className="text-slate-400 text-xs">
-                {member.role === 'owner' ? t.common?.admin || "Admin" : t.common?.member || "Member"}
-              </Text>
+              <View className="flex-row items-center mt-1">
+                <Text className="text-slate-400 text-xs mr-2">
+                  {member.role === 'owner' ? t.common?.admin || "Admin" : t.common?.member || "Member"}
+                </Text>
+                {!member.is_active && (
+                  <View className="bg-slate-200 dark:bg-slate-700 px-2 py-0.5 rounded-full">
+                    <Text className="text-xs text-slate-500 dark:text-slate-400">Đã rời đi</Text>
+                  </View>
+                )}
+              </View>
             </View>
 
             {/* Delete Action - Chỉ hiện nếu can_delete là true hoặc theo logic của bạn */}
-           {canEdit && member.user.id !== currentUser?.id  && (
+           {canEdit && member.is_active && member.user.id !== currentUser?.id  && (
               <TouchableOpacity onPress={() => onDeleteMember(member.user.id)}>
                 <MaterialCommunityIcons name="minus-circle-outline" size={22} color="#ef4444" />
               </TouchableOpacity>

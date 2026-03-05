@@ -91,6 +91,7 @@ export const mapGroupMember = (api: ApiGroupMember): GroupMember => ({
   joined_at: api.joined_at,
   is_guest: api.is_guest,
   can_delete: api.can_delete,
+  is_active: api.is_active ?? true, // Default to true if somehow undefined
 });
 
 export const getGroupMembersApi = async (
@@ -201,7 +202,12 @@ export const deleteGroupApi = async (groupId: string) => {
 };
 
 export const leaveGroupApi = async (groupId: string) => {
-  const res = await apiClient.post(`/api/v1/groups/${groupId}/leave`);
+  const res = await apiClient.delete(`/api/v1/groups/${groupId}/leave`);
+  return res.data;
+};
+
+export const kickMemberApi = async (groupId: string, memberId: string) => {
+  const res = await apiClient.delete(`/api/v1/groups/${groupId}/members/${memberId}`);
   return res.data;
 };
 

@@ -23,7 +23,10 @@ export default {
 
     ios: {
       supportsTablet: true,
-      bundleIdentifier: "com.amazing.fairbro"
+      bundleIdentifier: "com.amazing.fairbro",
+      infoPlist: {
+        LSApplicationQueriesSchemes: ["googlegmail", "message", "mailto"]
+      }
     },
 
     android: {

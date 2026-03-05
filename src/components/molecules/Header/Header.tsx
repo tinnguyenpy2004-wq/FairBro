@@ -42,7 +42,7 @@ export function Header({ title, subTitle, rightText, rightIcon, onRightPress, on
 
 
       {/* Chữ bên phải (Balance) */}
-      <View style={[styles.sideContainer, { alignItems: 'flex-end' }]}>
+      <View style={styles.rightSideContainer}>
         {rightText && (
           <TouchableOpacity onPress={onRightPress} style={styles.rightButton}>
             <Text style={styles.rightText}>{rightText}</Text>
@@ -75,14 +75,27 @@ const styles = StyleSheet.create({
     zIndex: 10,
   },
   sideContainer: {
-    width: 60,     
+    position: 'absolute',
+    left: 4,
+    width: 60,
+    height: '100%',
     alignItems: 'flex-start',
+    justifyContent: 'center',
+    zIndex: 20,
+  },
+  rightSideContainer: {
+    position: 'absolute',
+    right: 4,
+    height: '100%',
+    alignItems: 'flex-end',
+    justifyContent: 'center',
     zIndex: 20,
   },
   centerContainer: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
+    paddingHorizontal: 60, // Prevent overlapping with absolute buttons
   },
   backButton: {
     padding: 4,

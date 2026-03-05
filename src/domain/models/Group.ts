@@ -67,6 +67,7 @@ export interface GroupMember {
   joined_at: string;
   is_guest: boolean;
   can_delete: boolean;
+  is_active: boolean;
 }
 
 export interface GroupDetailResponse {
@@ -84,6 +85,7 @@ export interface ApiGroupMember {
   is_guest: boolean;
   can_delete: boolean;
   joined_at: string;
+  is_active: boolean;
 }
 
 
