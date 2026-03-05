@@ -456,6 +456,7 @@ export function AddExpenseTemplate({
               },
             ]}
             onPress={() => {
+              /*
               const user = useAuthStore.getState().user;
               if (user?.subscription_tier === "pro") {
                 setShowImageModal(true);
@@ -466,6 +467,8 @@ export function AddExpenseTemplate({
                   text2: 'Vui lòng nâng cấp Pro để đính kèm hóa đơn/ảnh.',
                 });
               }
+              */
+              setShowImageModal(true);
             }}
           >
             <MaterialCommunityIcons

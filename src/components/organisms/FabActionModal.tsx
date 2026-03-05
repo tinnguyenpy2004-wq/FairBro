@@ -63,9 +63,11 @@ export function FabActionModal({ visible, onClose, onNavigate, isDark, insets, b
   if (!visible) return null;
 
   // Subscription Details
+  /*
   const isPro = user?.subscription_tier === "pro";
   const quota = user?.groups_remaining ?? 0;
   const isCapped = (user?.subscription_tier === "standard" || user?.isGuest || user?.subscription_tier === "guest") && quota <= 0;
+  */
 
   return (
     <View style={[StyleSheet.absoluteFill, { zIndex: 999 }]} pointerEvents="box-none">
@@ -108,7 +110,7 @@ export function FabActionModal({ visible, onClose, onNavigate, isDark, insets, b
                   style={styles.actionItem}
                   onPress={() => {
                     handleClose();
-                    
+                    /*
                     if (isCapped) {
                       setTimeout(() => {
                         Toast.show({
@@ -119,7 +121,7 @@ export function FabActionModal({ visible, onClose, onNavigate, isDark, insets, b
                       }, 400); // Wait for modal to close
                       return;
                     }
-                    
+                    */
                     onNavigate("CreateGroup");
                   }}
                 >
@@ -128,13 +130,14 @@ export function FabActionModal({ visible, onClose, onNavigate, isDark, insets, b
                   </View>
                   <View style={{flex: 1}}>
                       <Text style={[styles.actionTitle, { color: textColor }]}>{t.groups.create_new}</Text>
-                      {isPro ? (
+                      {/* {isPro ? (
                         <Text style={{fontSize: 13, color: Colors.light.settlement, fontWeight: '600'}}>{t.groups.pro_unlimited}</Text>
                       ) : isCapped ? (
                         <Text style={{fontSize: 13, color: Colors.light.expense, fontWeight: '600'}}>{t.groups.upgrade_pro_now}</Text>
                       ) : (
                         <Text style={{fontSize: 13, color: isDark ? Colors.dark.subText : Colors.light.subText}}>{t.groups.free_groups_remaining.replace("{{count}}", quota.toString())}</Text>
-                      )}
+                      )} */}
+                      <Text style={{fontSize: 13, color: isDark ? Colors.dark.subText : Colors.light.subText}}>{t.groups.create_desc || "Tạo một nhóm chi tiêu mới"}</Text>
                   </View>
                   <MaterialCommunityIcons name="chevron-right" size={24} color={isDark ? '#475569' : '#CBD5E1'} />
                 </TouchableOpacity>

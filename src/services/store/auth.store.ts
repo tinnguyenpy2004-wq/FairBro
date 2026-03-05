@@ -9,8 +9,7 @@ import { useGroupStore } from "./group.store";
 import { useUserStore } from "./user.store";
 import { Platform } from "react-native";
 import { registerPushToken } from "@/utils/notification";
-import Purchases from "react-native-purchases";
-
+// import Purchases from "react-native-purchases";
 export const useAuthStore = create<AuthState>((set, get) => ({
   user: undefined,
   token: undefined,
@@ -46,9 +45,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       const data = await authApi.exchangeToken(payload);
 
       const accessToken = data.access_token;
+      const refreshToken = data.refresh_token;
 
       if (accessToken) {
-        await TokenManager.setToken(accessToken);
+        await TokenManager.setToken(accessToken, refreshToken);
         set({ token: accessToken });
       }
 
@@ -70,9 +70,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         });
         
         // Map RevenueCat User
-        if (data.user.id) {
-          Purchases.logIn(data.user.id).catch(console.error);
-        }
+        // if (data.user.id) {
+        //   Purchases.logIn(data.user.id).catch(console.error);
+        // }
       }
       // CASE 2: Response has user_id at root (Flattened)
       else if ((data as any).user_id) {
@@ -93,9 +93,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         });
         
         // Map RevenueCat User
-        if (flatData.user_id) {
-          Purchases.logIn(flatData.user_id).catch(console.error);
-        }
+        // if (flatData.user_id) {
+        //   Purchases.logIn(flatData.user_id).catch(console.error);
+        // }
       }
       // CASE 3: Only Token returned -> Decode JWT or fetch Me
       else {
@@ -104,9 +104,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
           const userProfile = await getMeApi();
           set({ user: userProfile });
           
-          if (userProfile.id) {
-             Purchases.logIn(userProfile.id).catch(console.error);
-          }
+          // if (userProfile.id) {
+          //    Purchases.logIn(userProfile.id).catch(console.error);
+          // }
         } catch (err) {
           console.error("🔥 [AuthStore] Failed to fetch profile after exchange:", err);
         }
@@ -149,8 +149,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         },
         token: data.token,
       });
-      
-      Purchases.logIn(data.user_id).catch(console.error);
+      // Purchases.logIn(data.user_id).catch(console.error);
     } finally {
       set({ isLoading: false });
     }
@@ -164,11 +163,11 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       console.log("ℹ️ [AuthStore] Logout API warning:", error);
     }
 
-    try {
-      await Purchases.logOut();
-    } catch (error) {
-       console.log("ℹ️ [AuthStore] RevenueCat Logout warning:", error);
-    }
+    // try {
+    //   await Purchases.logOut();
+    // } catch (error) {
+    //    console.log("ℹ️ [AuthStore] RevenueCat Logout warning:", error);
+    // }
 
     // 3. Clear memory state & Reset other stores
     await TokenManager.setToken(null);
@@ -190,10 +189,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
       const user = await getMeApi();
       set({ user });
-      
-      if (user.id) {
-        Purchases.logIn(user.id).catch(console.error);
-      }
+      // if (user.id) {
+      //   Purchases.logIn(user.id).catch(console.error);
+      // }
 
     } catch (err: any) {
       if (err?.response?.status === 401) {
