@@ -198,7 +198,7 @@ export default function GlobalReceiptsScreen() {
                   selectedGroupId === null ? "text-white" : "text-gray-600 dark:text-gray-300"
                 }`}
               >
-                Tất cả
+                {t.gallery?.all_groups || "Tất cả"}
               </Text>
             </TouchableOpacity>
 

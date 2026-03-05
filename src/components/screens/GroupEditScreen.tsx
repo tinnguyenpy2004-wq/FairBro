@@ -43,6 +43,7 @@ export default function GroupEditScreen() {
   // Custom Modal State
   const [deleteModalVisible, setDeleteModalVisible] = useState(false);
   const [memberToDelete, setMemberToDelete] = useState<string | null>(null);
+  const [unsavedModalVisible, setUnsavedModalVisible] = useState(false);
 
   // Fetch Data
   const fetchData = async () => {
@@ -69,8 +70,12 @@ export default function GroupEditScreen() {
     if (!group || !newName.trim()) return;
     try {
       setSaving(true);
-      await updateGroupApi(group.id, { name: newName.trim() });
+      await updateGroupApi(group.id, { 
+        name: newName.trim(),
+        custom_group_type: group.group_type || "other"
+      });
       Toast.show({ type: "success", text1: "Thành công", text2: "Đã cập nhật tên nhóm" });
+      navigation.goBack();
     } catch (err: any) {
       Toast.show({ type: "error", text1: "Lỗi", text2: err?.response?.data?.message || "Lỗi cập nhật" });
     } finally {
@@ -89,12 +94,24 @@ export default function GroupEditScreen() {
           await deleteTempMemberApi(groupId, memberToDelete);
           fetchData(); // Reload
           Toast.show({ type: "success", text1: "Đã xóa thành viên" });
-      } catch (err) {
-          Toast.show({ type: "error", text1: "Lỗi khi xóa" });
+      } catch (err: any) {
+          Toast.show({ 
+            type: "error", 
+            text1: t.group_detail?.delete_error || "Lỗi khi xóa", 
+            text2: err?.response?.data?.message || t.group_settings?.delete_member_error_debt || "Không thể xóa thành viên đang có giao dịch/còn nợ." 
+          });
       } finally {
           setDeleteModalVisible(false);
           setMemberToDelete(null);
       }
+  };
+
+  const handleBack = () => {
+    if (group && newName.trim() !== group.name) {
+      setUnsavedModalVisible(true);
+    } else {
+      navigation.goBack();
+    }
   };
 
   const handleAddMember = async (name: string) => {
@@ -144,7 +161,7 @@ export default function GroupEditScreen() {
       {/* Header Custom */}
       {/* ... keeping header same ... */}
        <View className="flex-row items-center justify-between px-4 py-3 bg-white dark:bg-slate-800 shadow-sm pt-12">
-         <TouchableOpacity onPress={() => navigation.goBack()}>
+         <TouchableOpacity onPress={handleBack}>
             <MaterialCommunityIcons name="close" size={24} color={isDark ? "white" : "black"} />
          </TouchableOpacity>
          <Text className="text-lg font-bold text-slate-800 dark:text-white">Chỉnh sửa nhóm</Text>
@@ -235,22 +252,60 @@ export default function GroupEditScreen() {
       >
         <View style={styles.modalOverlay}>
           <View style={[styles.modalContent, { backgroundColor: isDark ? '#1E293B' : 'white' }]}>
-            <Text style={[styles.modalTitle, { color: isDark ? 'white' : 'black' }]}>Xóa thành viên?</Text>
+            <Text style={[styles.modalTitle, { color: isDark ? 'white' : 'black' }]}>
+              {t.group_settings?.delete_member_title || "Xóa thành viên?"}
+            </Text>
             <Text style={[styles.modalMessage, { color: isDark ? '#CBD5E1' : '#64748B' }]}>
-              Hành động này sẽ xóa thành viên khỏi nhóm tạm thời.
+              {t.group_settings?.delete_member_msg || "Hành động này sẽ xóa thành viên khỏi nhóm tạm thời."}
             </Text>
             <View style={styles.modalButtons}>
               <TouchableOpacity 
-                style={[styles.modalButton, styles.cancelButton]} 
+                style={[styles.modalButton, isDark ? styles.cancelButtonDark : styles.cancelButtonLight]} 
                 onPress={() => setDeleteModalVisible(false)}
               >
-                <Text style={styles.cancelButtonText}>Hủy</Text>
+                <Text style={isDark ? styles.cancelButtonTextDark : styles.cancelButtonTextLight}>{t.common?.cancel || "Hủy"}</Text>
               </TouchableOpacity>
               <TouchableOpacity 
-                style={[styles.modalButton, styles.deleteButton]} 
+                style={[styles.modalButton, isDark ? styles.deleteButtonDark : styles.deleteButtonLight]} 
                 onPress={confirmDeleteMember}
               >
-                <Text style={styles.deleteButtonText}>Xóa</Text>
+                <Text style={isDark ? styles.deleteButtonTextDark : styles.deleteButtonTextLight}>{t.common?.delete || "Xóa"}</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Custom Unsaved Changes Confirmation Modal */}
+      <Modal
+        animationType="fade"
+        transparent={true}
+        visible={unsavedModalVisible}
+        onRequestClose={() => setUnsavedModalVisible(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={[styles.modalContent, { backgroundColor: isDark ? '#1E293B' : 'white' }]}>
+            <Text style={[styles.modalTitle, { color: isDark ? 'white' : 'black' }]}>
+              {t.group_settings?.unsaved_changes_title || "Chưa lưu thay đổi"}
+            </Text>
+            <Text style={[styles.modalMessage, { color: isDark ? '#CBD5E1' : '#64748B' }]}>
+              {t.group_settings?.unsaved_changes_msg || "Bạn có sửa tên nhóm mà chưa lưu. Bạn có chắc chắn muốn thoát?"}
+            </Text>
+            <View style={styles.modalButtons}>
+              <TouchableOpacity 
+                style={[styles.modalButton, isDark ? styles.cancelButtonDark : styles.cancelButtonLight]} 
+                onPress={() => setUnsavedModalVisible(false)}
+              >
+                <Text style={isDark ? styles.cancelButtonTextDark : styles.cancelButtonTextLight}>{t.common?.cancel || "Hủy"}</Text>
+              </TouchableOpacity>
+              <TouchableOpacity 
+                style={[styles.modalButton, isDark ? styles.deleteButtonDark : styles.deleteButtonLight]} 
+                onPress={() => {
+                  setUnsavedModalVisible(false);
+                  navigation.goBack();
+                }}
+              >
+                <Text style={isDark ? styles.deleteButtonTextDark : styles.deleteButtonTextLight}>{t.group_settings?.discard || "Thoát"}</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -300,19 +355,35 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  cancelButton: {
-    backgroundColor: '#F1F5F9', // light slate
+  cancelButtonLight: {
+    backgroundColor: '#F1F5F9', // slate-100
   },
-  deleteButton: {
-    backgroundColor: '#FEE2E2', // light red
+  cancelButtonDark: {
+    backgroundColor: '#334155', // slate-700
   },
-  cancelButtonText: {
+  deleteButtonLight: {
+    backgroundColor: '#FEE2E2', // red-100
+  },
+  deleteButtonDark: {
+    backgroundColor: '#451a1a', // custom dark red
+  },
+  cancelButtonTextLight: {
     color: '#334155', // slate-700
     fontWeight: '600',
     fontSize: 16,
   },
-  deleteButtonText: {
+  cancelButtonTextDark: {
+    color: '#F8FAFC', // slate-50
+    fontWeight: '600',
+    fontSize: 16,
+  },
+  deleteButtonTextLight: {
     color: '#DC2626', // red-600
+    fontWeight: '600',
+    fontSize: 16,
+  },
+  deleteButtonTextDark: {
+    color: '#FCA5A5', // red-300
     fontWeight: '600',
     fontSize: 16,
   },

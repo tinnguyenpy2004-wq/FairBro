@@ -171,7 +171,7 @@ export function MagicLoginTemplate(props: Props) {
                       : "Gửi link Đăng Kí "
                 }
                 onPress={
-                  props.isReviewAccount ? props.onVerifyCode : props.onSubmit
+                  props.isReviewAccount ? () => props.onVerifyCode?.() : props.onSubmit
                 }
                 disabled={props.loading}
                 className="shadow-lg shadow-blue-500/30"
@@ -186,9 +186,9 @@ export function MagicLoginTemplate(props: Props) {
               />
             </View>
 
-            <View className="h-[1px] bg-gray-200 dark:bg-slate-700 my-8 w-full" />
-
             {/* Google Button */}
+            {/*
+            <View className="h-[1px] bg-gray-200 dark:bg-slate-700 my-8 w-full" />
             <TouchableOpacity className="bg-white dark:bg-slate-800 flex-row items-center w-full p-4 rounded-2xl border border-gray-200 dark:border-slate-700 shadow-sm active:bg-gray-50 dark:active:bg-slate-700">
               <View className="mr-3">
                 <GoogleIcon width={24} height={24} />
@@ -197,6 +197,7 @@ export function MagicLoginTemplate(props: Props) {
                 {t?.auth?.sign_in_google || "Đăng nhập bằng Google"}
               </Text>
             </TouchableOpacity>
+            */}
           </View>
         </ScrollView>
       </KeyboardAvoidingView>

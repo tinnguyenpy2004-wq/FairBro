@@ -115,6 +115,7 @@ export const GroupListTemplate: React.FC<Props> = ({
           </View>
         </View>
         {/* QUOTA BANNER */}
+        {/*
         {subscriptionTier === "standard" && (
           <View className={`mb-4 flex-row items-center p-3 rounded-xl border ${
             (groupsRemaining ?? 0) <= 0 
@@ -148,6 +149,7 @@ export const GroupListTemplate: React.FC<Props> = ({
             </View>
           </View>
         )}
+        */}
 
         <GroupList
           groups={displayedGroups}

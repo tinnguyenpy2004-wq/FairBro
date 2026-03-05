@@ -73,6 +73,19 @@ export const authApi = {
     ).then(() => { }),
 
   /**
+   * Refresh Token
+   */
+  refreshTokenApi: (
+    payload: { refresh_token: string }
+  ): Promise<AuthResponse> =>
+    unwrap(
+      apiClient.post<AuthResponse>(
+        "/api/v1/auth/refresh",
+        payload
+      )
+    ),
+
+  /**
    * Logout
    */
   logout: (): Promise<void> =>

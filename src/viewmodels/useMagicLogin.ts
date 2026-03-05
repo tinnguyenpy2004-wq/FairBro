@@ -79,10 +79,24 @@ export function useMagicLogin() {
       });
       navigation.navigate("CheckEmail", { email: email });
     } catch (error: any) {
+      const errorData = error?.response?.data;
+      const errorCode = errorData?.detail?.error || errorData?.error;
+      const errorMessage = errorData?.detail?.message || errorData?.message;
+
+      if (errorCode === "SIGN_UP_MISSING_FULL_NAME") {
+        setMode("signup");
+        Toast.show({
+          type: "info",
+          text1: "Tài khoản chưa đăng ký",
+          text2: "Vui lòng nhập họ tên để tạo tài khoản mới",
+        });
+        return;
+      }
+
       Toast.show({
         type: "error",
         text1: "Lỗi",
-        text2: error?.response?.data?.message || "Không thể gửi link",
+        text2: errorMessage || "Không thể gửi link",
       });
     } finally {
       setLoading(false);

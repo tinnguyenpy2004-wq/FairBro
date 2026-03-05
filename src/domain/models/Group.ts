@@ -106,4 +106,6 @@ export interface InviteLinkResponse {
 export interface UpdateGroupPayload {
   name?: string;
   status?: 'active' | 'closed';
+  category_id?: string;
+  custom_group_type?: string;
 }

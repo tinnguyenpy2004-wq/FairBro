@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect, useLayoutEffect } from "react";
-import { View, ActivityIndicator, Alert, TouchableOpacity } from "react-native";
+import { View, ActivityIndicator, Alert, TouchableOpacity, Modal, StyleSheet, Text } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useColorScheme } from "nativewind";
 import { Colors } from "@/constants/Colors";
@@ -15,15 +15,19 @@ import { LoadingScreen } from "@/components/atoms/LoadingScreen/LoadingScreen";
 import { GroupListTemplate } from "@/components/templates/GroupListTemplate";
 import { Group } from "@/domain/models/Group";
 import { useAuthStore } from "@/services/store/auth.store";
+import { useLanguageStore } from "@/services/store/language.store";
 import { deleteGroupApi, getGroups } from "@/services/api/group.api";
 
 export function GroupListScreen() {
   const route = useRoute<any>();
   const navigation = useNavigation<any>();
+  const t = useLanguageStore((s) => s.t);
 
   const [groups, setGroups] = useState<Group[]>([]);
   const [loading, setLoading] = useState(false);
   const [showSearch, setShowSearch] = useState(false);
+  const [deleteModalVisible, setDeleteModalVisible] = useState(false);
+  const [groupToDelete, setGroupToDelete] = useState<Group | null>(null);
   
   const { colorScheme } = useColorScheme();
   const isDark = colorScheme === "dark";
@@ -88,6 +92,30 @@ export function GroupListScreen() {
 
   /* ================= JOIN GROUP ================= */
 
+  const confirmDeleteGroup = async () => {
+    if (!groupToDelete) return;
+    try {
+      setLoading(true);
+      await deleteGroupApi(groupToDelete.id);
+      Toast.show({
+        type: "success",
+        text1: "Thành công",
+        text2: "Đã xóa nhóm",
+      });
+      loadGroups();
+    } catch (error) {
+      Toast.show({
+        type: "error",
+        text1: "Lỗi",
+        text2: "Không thể xóa nhóm",
+      });
+    } finally {
+      setLoading(false);
+      setDeleteModalVisible(false);
+      setGroupToDelete(null);
+    }
+  };
+
   /* ================= UI ================= */
 
   if (loading) {
@@ -121,40 +149,117 @@ export function GroupListScreen() {
           navigation.navigate("GroupShare", { groupId: group.id });
         }}
         onDeleteGroup={(group) => {
-          // Confirm delete
-          Alert.alert(
-            "Xóa nhóm",
-            `Bạn có chắc chắn muốn xóa nhóm "${group.name}"?`,
-            [
-              { text: "Hủy", style: "cancel" },
-              {
-                text: "Xóa",
-                style: "destructive",
-                onPress: async () => {
-                  try {
-                    setLoading(true);
-                    await deleteGroupApi(group.id);
-                    Toast.show({
-                      type: "success",
-                      text1: "Thành công",
-                      text2: "Đã xóa nhóm",
-                    });
-                    loadGroups();
-                  } catch (error) {
-                    Toast.show({
-                      type: "error",
-                      text1: "Lỗi",
-                      text2: "Không thể xóa nhóm",
-                    });
-                  } finally {
-                    setLoading(false);
-                  }
-                },
-              },
-            ],
-          );
+          setGroupToDelete(group);
+          setDeleteModalVisible(true);
         }}
       />
+
+      {/* Custom Delete Confirmation Modal */}
+      <Modal
+        animationType="fade"
+        transparent={true}
+        visible={deleteModalVisible}
+        onRequestClose={() => setDeleteModalVisible(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={[styles.modalContent, { backgroundColor: isDark ? '#1E293B' : 'white' }]}>
+            <Text style={[styles.modalTitle, { color: isDark ? 'white' : 'black' }]}>
+              {t.group_detail?.delete_confirm_title || "Xóa nhóm?"}
+            </Text>
+            <Text style={[styles.modalMessage, { color: isDark ? '#CBD5E1' : '#64748B' }]}>
+              {t.groups?.delete_confirm_msg?.replace("{{name}}", groupToDelete?.name || "") || `Bạn có chắc chắn muốn xóa nhóm "${groupToDelete?.name}"?`}
+            </Text>
+            <View style={styles.modalButtons}>
+              <TouchableOpacity 
+                style={[styles.modalButton, isDark ? styles.cancelButtonDark : styles.cancelButtonLight]} 
+                onPress={() => setDeleteModalVisible(false)}
+              >
+                <Text style={isDark ? styles.cancelButtonTextDark : styles.cancelButtonTextLight}>{t.common?.cancel || "Hủy"}</Text>
+              </TouchableOpacity>
+              <TouchableOpacity 
+                style={[styles.modalButton, isDark ? styles.deleteButtonDark : styles.deleteButtonLight]} 
+                onPress={confirmDeleteGroup}
+              >
+                <Text style={isDark ? styles.deleteButtonTextDark : styles.deleteButtonTextLight}>{t.common?.delete || "Xóa"}</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  modalContent: {
+    width: '85%',
+    borderRadius: 20,
+    padding: 24,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+  },
+  modalTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    marginBottom: 8,
+    textAlign: 'center',
+  },
+  modalMessage: {
+    fontSize: 16,
+    textAlign: 'center',
+    marginBottom: 24,
+  },
+  modalButtons: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    gap: 12,
+  },
+  modalButton: {
+    flex: 1,
+    paddingVertical: 12,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  cancelButtonLight: {
+    backgroundColor: '#F1F5F9', // slate-100
+  },
+  cancelButtonDark: {
+    backgroundColor: '#334155', // slate-700
+  },
+  deleteButtonLight: {
+    backgroundColor: '#FEE2E2', // red-100
+  },
+  deleteButtonDark: {
+    backgroundColor: '#451a1a', // custom dark red
+  },
+  cancelButtonTextLight: {
+    color: '#334155', // slate-700
+    fontWeight: '600',
+    fontSize: 16,
+  },
+  cancelButtonTextDark: {
+    color: '#F8FAFC', // slate-50
+    fontWeight: '600',
+    fontSize: 16,
+  },
+  deleteButtonTextLight: {
+    color: '#DC2626', // red-600
+    fontWeight: '600',
+    fontSize: 16,
+  },
+  deleteButtonTextDark: {
+    color: '#FCA5A5', // red-300
+    fontWeight: '600',
+    fontSize: 16,
+  },
+});

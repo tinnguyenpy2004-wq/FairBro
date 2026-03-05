@@ -61,11 +61,13 @@ export default function SettingsTemplate(props: Props) {
               {props.name || t.common.guest}
             </Text>
             {/* Show PRO badge next to name if user is Pro */}
+            {/*
             {props.isPro && (
               <View className="bg-yellow-400 px-2 py-0.5 rounded-full">
                 <Text className="text-yellow-900 text-xs font-bold">PRO</Text>
               </View>
             )}
+            */}
           </View>
           <Text
             numberOfLines={1}
@@ -100,6 +102,7 @@ export default function SettingsTemplate(props: Props) {
             </Text>
           </TouchableOpacity>
 
+          {/*
           <TouchableOpacity
             className="bg-white dark:bg-slate-800 flex-row items-center w-full p-6 rounded-3xl mb-3 border border-slate-200 shadow-sm dark:border-slate-700"
             onPress={props.onSignInGoogle}
@@ -111,6 +114,7 @@ export default function SettingsTemplate(props: Props) {
               {t.settings.sign_in_google}
             </Text>
           </TouchableOpacity>
+          */}
         </View>
       )}
 
@@ -188,6 +192,7 @@ export default function SettingsTemplate(props: Props) {
       </View>
 
       {/* ⭐ Subscription Banner */}
+      {/*
       {props.isPro ? (
         <View
           className="mb-4 flex-row items-center justify-between p-5 rounded-3xl
@@ -253,6 +258,7 @@ export default function SettingsTemplate(props: Props) {
           />
         </TouchableOpacity>
       ) : null}
+      */}
 
       {/* Logout */}
       {props.email && (
@@ -303,7 +309,7 @@ export default function SettingsTemplate(props: Props) {
                   setModalVisible(false);
                 }}
               >
-                <Text className="text-center text-base font-medium text-blue-500">
+                <Text className={`text-center text-base font-medium ${props.language === "vi" ? "text-blue-500" : "text-slate-700 dark:text-gray-200"}`}>
                   Tiếng Việt
                 </Text>
               </TouchableOpacity>
@@ -315,7 +321,7 @@ export default function SettingsTemplate(props: Props) {
                   setModalVisible(false);
                 }}
               >
-                <Text className="text-center text-base font-medium text-slate-700 dark:text-gray-200">
+                <Text className={`text-center text-base font-medium ${props.language === "en" ? "text-blue-500" : "text-slate-700 dark:text-gray-200"}`}>
                   English
                 </Text>
               </TouchableOpacity>
