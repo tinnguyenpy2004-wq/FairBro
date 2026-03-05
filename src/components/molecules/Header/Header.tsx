@@ -49,7 +49,7 @@ export function Header({ title, subTitle, rightText, rightIcon, onRightPress, on
           </TouchableOpacity>
         )}
         {rightIcon && (
-          <TouchableOpacity onPress={onRightPress} style={styles.rightButton}>
+          <TouchableOpacity onPress={onRightPress} style={styles.rightButton} hitSlop={{top: 15, bottom: 15, left: 15, right: 15}}>
              <MaterialCommunityIcons name={rightIcon as any} size={26} color={iconColor} />
           </TouchableOpacity>
         )}
@@ -60,8 +60,8 @@ export function Header({ title, subTitle, rightText, rightIcon, onRightPress, on
 
 const styles = StyleSheet.create({
   container: {
-    height: 56, // Standard height
-    paddingTop: 0, 
+    minHeight: 56, // Standard height but allows expansion
+    paddingVertical: 8, 
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 4,
@@ -113,6 +113,7 @@ const styles = StyleSheet.create({
   },
   rightButton: {
     alignItems: 'flex-end',
+    padding: 8,
   },
   rightText: {
     color: '#3b82f6',  

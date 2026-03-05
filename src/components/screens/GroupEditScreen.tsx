@@ -180,9 +180,9 @@ export default function GroupEditScreen() {
          <TouchableOpacity onPress={handleBack}>
             <MaterialCommunityIcons name="close" size={24} color={isDark ? "white" : "black"} />
          </TouchableOpacity>
-         <Text className="text-lg font-bold text-slate-800 dark:text-white">Chỉnh sửa nhóm</Text>
-         <TouchableOpacity onPress={handleSaveName} disabled={saving}>
-            {saving ? <ActivityIndicator color="#3B82F6" /> : <Text className="text-blue-500 font-bold">Lưu</Text>}
+         <Text className="text-xl font-bold text-slate-800 dark:text-white">{t.group_settings?.edit_group || "Chỉnh sửa nhóm"}</Text>
+         <TouchableOpacity onPress={handleSaveName} disabled={saving} hitSlop={{top: 15, bottom: 15, left: 15, right: 15}} style={{ padding: 4 }}>
+            {saving ? <ActivityIndicator color="#3B82F6" /> : <Text className="text-blue-500 font-bold text-lg">Lưu</Text>}
          </TouchableOpacity>
       </View>
 
@@ -194,7 +194,7 @@ export default function GroupEditScreen() {
       <ScrollView className="flex-1 px-4 py-6" contentContainerStyle={{ paddingBottom: 100 }}>
         {/* Name Input */}
         <View className="mb-6">
-             <Text className="text-slate-900 dark:text-white font-bold text-base mb-2">Tên nhóm</Text>
+             <Text className="text-slate-900 dark:text-white font-bold text-base mb-2">{t.create_group?.group_name_label?.replace(' *', '') || "Tên nhóm"}</Text>
              <TextInput 
                 value={newName}
                 onChangeText={setNewName}
@@ -205,9 +205,9 @@ export default function GroupEditScreen() {
 
         {/* Members */}
         <View className="flex-row justify-between items-center mb-2">
-            <Text className="text-slate-900 dark:text-white font-bold text-base">Thành viên ({members.length})</Text>
+            <Text className="text-slate-900 dark:text-white font-bold text-base">{t.group_detail?.members || "Thành viên"} ({members.length})</Text>
             <TouchableOpacity onPress={() => setIsAdding(true)}>
-                <Text className="text-blue-500 font-bold">+ Thêm</Text>
+                <Text className="text-blue-500 font-bold">+ {t.group_detail?.add_member || "Thêm"}</Text>
             </TouchableOpacity>
         </View>
 
@@ -230,7 +230,7 @@ export default function GroupEditScreen() {
                            <Text className="text-slate-400 text-xs mr-2">{m.role === 'owner' ? t.common?.admin || "Admin" : t.common?.member || "Member"}</Text>
                            {!m.is_active && (
                              <View className="bg-slate-200 dark:bg-slate-700 px-2 py-0.5 rounded-full">
-                               <Text className="text-xs text-slate-500 dark:text-slate-400">Đã rời đi</Text>
+                               <Text className="text-xs text-slate-500 dark:text-slate-400">{t.common?.left_group || "Đã rời đi"}</Text>
                              </View>
                            )}
                          </View>
@@ -251,7 +251,7 @@ export default function GroupEditScreen() {
                      </View>
                      <TextInput 
                         autoFocus
-                        placeholder="Tên thành viên mới..."
+                        placeholder={t.create_group?.member_name_placeholder || "Tên thành viên mới..."}
                         className="flex-1 text-base text-slate-900 dark:text-white"
                         value={newMemberName}
                         onChangeText={setNewMemberName}

@@ -360,6 +360,7 @@ export function AddExpenseTemplate({
       <ScrollView
         contentContainerStyle={{ flexGrow: 1, padding: 16, paddingBottom: 100 }}
         keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
       >
         {/* INPUT FORM WITHOUT CARD */}
         <Input
@@ -671,7 +672,7 @@ export function AddExpenseTemplate({
                   {/* EQUAL MODE */}
                   {splitType === "equal" && (
                     <Text
-                      style={{ color: isSelected ? textColor : subTextColor }}
+                      style={{ color: isSelected ? textColor : subTextColor, paddingVertical: 4 }}
                     >
                       {isSelected
                         ? `${Math.round(share).toLocaleString("en-US")} ${currency === "VND" ? "₫" : currency}`
@@ -690,11 +691,12 @@ export function AddExpenseTemplate({
                             fontSize: 16,
                             fontWeight: "bold",
                             color: textColor,
+                            paddingVertical: 4,
                           }}
                         >
                           {splitData.value}x
                         </Text>
-                        <Text style={{ fontSize: 10, color: subTextColor }}>
+                        <Text style={{ fontSize: 10, color: subTextColor, paddingVertical: 2 }}>
                           {Math.round(share)
                             .toLocaleString("en-US")}{" "}
                           {currency === "VND" ? "₫" : currency}
@@ -898,7 +900,7 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     marginRight: 10,
   },
-  amountInput: { fontSize: 32, fontWeight: "bold", flex: 1 },
+  amountInput: { fontSize: 32, fontWeight: "bold", flex: 1, paddingVertical: 10, lineHeight: 40 },
   categoryRow: {
     marginBottom: 16,
   },

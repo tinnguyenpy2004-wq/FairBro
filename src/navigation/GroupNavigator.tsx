@@ -64,11 +64,12 @@ export default function GroupNavigator() {
           }
         }}
         screenOptions={{
+          headerTitleAlign: 'left', // Ensure left alignment on Android & iOS
           headerTitle: (props) => (
-             <View style={{flexDirection: 'row', alignItems: 'center', gap: 12}}>
+             <View style={{flexDirection: 'row', alignItems: 'center', gap: 12, paddingBottom: 4}}>
                 <Image 
                     source={isDark ? require('assets/splash_icon_dark.png') : require('assets/logo_hd.png')} 
-                    style={{width: 45, height: 45, borderRadius: 12}} 
+                    style={{width: 40, height: 40, borderRadius: 10}} 
                 />
                 <Text style={{fontSize: 22, fontWeight: '800', color: textColor}}>
                   {props.children}
@@ -83,6 +84,8 @@ export default function GroupNavigator() {
           headerTitleStyle: {
             color: textColor,
             fontWeight: "bold",
+            alignItems: 'center',
+            justifyContent: 'center',
           },
           tabBarStyle: {
             backgroundColor: finalBgColor,

@@ -17,7 +17,7 @@ export default function BalanceTemplate({ myBalance, groupBalances }: Props) {
         {/* Your Balance Card */}
         <View className="bg-white dark:bg-slate-800 rounded-3xl p-5 mb-6 shadow-lg mt-4 border border-gray-100 dark:border-slate-700">
           <View className="flex-row justify-between mb-2">
-            <Text className="text-slate-500 dark:text-slate-400 text-xs font-semibold uppercase">{t.balance.total_balance}</Text>
+            <Text className="text-slate-800 dark:text-slate-200 text-lg font-bold">{t.balance.total_balance}</Text>
             <View className="w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-500/20 items-center justify-center">
               <Ionicons name="wallet" size={20} color="#3B82F6" />
             </View>
