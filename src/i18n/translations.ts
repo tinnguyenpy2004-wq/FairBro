@@ -171,6 +171,10 @@ export const translations = {
       no_debt: "Không có khoản nợ nào.",
       owes: "nợ",
       you: "Bạn",
+      confirm_payment_title: "Xác nhận thanh toán",
+      confirm_payment_msg: "Bạn có chắc chắn muốn xác nhận thanh toán khoản nợ này?",
+      confirm: "Xác nhận",
+      cancel: "Hủy",
     },
     gallery: {
       title: "Kho ảnh",
@@ -424,6 +428,10 @@ export const translations = {
       no_debt: "No debts.",
       owes: "owes",
       you: "You",
+      confirm_payment_title: "Confirm payment",
+      confirm_payment_msg: "Are you sure you want to mark this debt as settled?",
+      confirm: "Confirm",
+      cancel: "Cancel",
     },
     gallery: {
       title: "Gallery",
