@@ -36,7 +36,12 @@ export const translations = {
       utilities: "Hóa đơn",
       travel: "Du lịch",
       health: "Sức khỏe",
-      other: "Khác"
+      other: "Khác",
+      trip: "Chuyến đi",
+      home_sharing: "Nhà chung",
+      couple: "Cặp đôi",
+      event: "Sự kiện",
+      project: "Dự án"
     },
     settings: {
       title: "Cài đặt",
@@ -225,6 +230,9 @@ export const translations = {
       display_name_placeholder: "Nhập tên hiển thị",
       email_placeholder: "name@example.com",
       send_link: "Gửi Link Đăng Nhập",
+      send_signup_link: "Gửi Link Đăng Ký",
+      login: "Đăng nhập",
+      signup: "Đăng ký",
       continue_guest: "Tiếp tục với tư cách khách",
       sign_in_google: "Đăng nhập bằng Google",
     },
@@ -276,7 +284,12 @@ export const translations = {
       utilities: "Utilities",
       travel: "Travel",
       health: "Health",
-      other: "Other"
+      other: "Other",
+      trip: "Trip",
+      home_sharing: "Home Sharing",
+      couple: "Couple",
+      event: "Event",
+      project: "Project"
     },
     settings: {
       title: "Settings",
@@ -465,6 +478,9 @@ export const translations = {
       display_name_placeholder: "Enter display name",
       email_placeholder: "name@example.com",
       send_link: "Send Login Link",
+      send_signup_link: "Send Sign Up Link",
+      login: "Login",
+      signup: "Sign up",
       continue_guest: "Continue as Guest",
       sign_in_google: "Sign in with Google",
     },

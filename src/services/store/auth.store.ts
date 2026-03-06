@@ -171,7 +171,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     // }
 
     // 3. Clear memory state & Reset other stores
-    await TokenManager.setToken(null);
+    await TokenManager.clear();
 
     // Clear Group Store data to prevent stale data
     useGroupStore.getState().clearGroups();

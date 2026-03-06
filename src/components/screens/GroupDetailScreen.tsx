@@ -136,6 +136,11 @@ export default function GroupDetailScreen() {
           setShowNewMemberBanner(true);
           const latestMember = newMembers.sort((a, b) => new Date(b.joined_at).getTime() - new Date(a.joined_at).getTime())[0];
           setNewMemberNames([latestMember.user.name]);
+          
+          // Auto hide after 4 seconds
+          setTimeout(() => {
+            setShowNewMemberBanner(false);
+          }, 4000);
         }
       }
       setPreviousMembers(data.members);

@@ -249,7 +249,7 @@ export default function GlobalReceiptsScreen() {
                       style={StyleSheet.absoluteFill}
                     />
 
-                    <Text className="absolute bottom-3 left-3 text-white font-bold">
+                    <Text className="absolute bottom-3 left-3 text-white font-bold" numberOfLines={1}>
                       {item.groupName}
                     </Text>
                   </View>
@@ -258,6 +258,14 @@ export default function GlobalReceiptsScreen() {
             </View>
           </View>
         ))}
+        {grouped.length === 0 && !loading && (
+          <View className="items-center justify-center pt-20">
+            <Ionicons name="images-outline" size={64} color={isDark ? "#475569" : "#CBD5E1"} />
+            <Text className="text-gray-500 dark:text-gray-400 mt-4 text-center">
+              {t.group_detail?.no_expenses || "Chưa có ảnh nào"}
+            </Text>
+          </View>
+        )}
       </ScrollView>
 
       {/* FULLSCREEN VIEWER */}
