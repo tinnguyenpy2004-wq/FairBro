@@ -61,7 +61,7 @@ const parseNumber = (formatted: string) => {
 // ... (helpers)
 
 export function AddExpenseTemplate({
-  members,
+  members: allMembers,
   currency,
   categories,
   onAddTransaction,
@@ -82,6 +82,20 @@ export function AddExpenseTemplate({
   const subTextColor = color.subText;
 
   const t = useLanguageStore((s) => s.t);
+
+  const isEditMode = !!initialData;
+  const members = useMemo(() => {
+    return allMembers.filter(
+      (m) =>
+        m.is_active !== false ||
+        (isEditMode &&
+          (initialData?.payer_id === m.user.id ||
+            initialData?.payer?.id === m.user.id ||
+            initialData?.splits?.some(
+              (s: any) => (s.user_id || s.id) === m.user.id
+            )))
+    );
+  }, [allMembers, initialData, isEditMode]);
 
   // STATE
   const [title, setTitle] = useState("");
