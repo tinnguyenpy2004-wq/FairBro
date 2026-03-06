@@ -8,7 +8,7 @@ export default {
     orientation: "portrait",
     icon: "./assets/icon.png",
     scheme: "namapp",
-    userInterfaceStyle: "automatic",
+    userInterfaceStyle: "light",
     jsEngine: "hermes",
 
     splash: {
@@ -36,7 +36,7 @@ export default {
         foregroundImage: "./assets/adaptive_icon.png",
         backgroundColor: "#ffffff",
       },
-      edgeToEdgeEnabled: true,
+      edgeToEdgeEnabled: false,
       predictiveBackGestureEnabled: false,
       googleServicesFile: "./google-services.json",
     },
@@ -55,7 +55,8 @@ export default {
           color: "#ffffff",
         },
       ],
-      "./plugins/withGradleProperties.js"
+      "./plugins/withGradleProperties.js",
+      "./plugins/withAndroidCropTheme.js"
     ],
 
     extra: {

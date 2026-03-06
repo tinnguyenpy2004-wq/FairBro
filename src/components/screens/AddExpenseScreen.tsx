@@ -257,6 +257,7 @@ export default function AddExpenseScreen() {
       const result = await ImagePicker.launchCameraAsync({
         mediaTypes: ['images'],
         allowsEditing: true,
+        aspect: [3, 4], // Helps hint the system camera (e.g., Samsung) & the cropper
         quality: 0.7,
       });
       if (!result.canceled) {
