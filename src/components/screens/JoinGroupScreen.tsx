@@ -97,15 +97,42 @@ export default function JoinGroupScreen() {
           },
         });
       } else {
-        navigation.navigate("Main", { screen: "GroupsTab" });
+        navigation.navigate("Main", { 
+          screen: "GroupsTab",
+          params: {
+            screen: "GroupDetail",
+            params: { groupId }
+          }
+        });
       }
     } catch (err: any) {
       console.error("[JOIN] Error:", err);
       let msg = "Không thể tham gia nhóm";
       if (err?.response?.status === 409) {
-        // Already a member, clear notification and navigate to GroupsTab
+        // Already a member, try to extract group ID from code or fetch groups to find it
         setLoading(false);
-        navigation.navigate("Main", { screen: "GroupsTab" });
+        try {
+          await fetchGroups();
+          // Extract group ID if code is in format groupId_xxxx
+          let targetGroupId = null;
+          if (cleanCode.includes("_")) {
+            targetGroupId = cleanCode.split("_")[0];
+          }
+          
+          if (targetGroupId) {
+            navigation.navigate("Main", { 
+              screen: "GroupsTab",
+              params: {
+                screen: "GroupDetail",
+                params: { groupId: targetGroupId }
+              }
+            });
+          } else {
+             navigation.navigate("Main", { screen: "GroupsTab" });
+          }
+        } catch {
+             navigation.navigate("Main", { screen: "GroupsTab" });
+        }
         return;
       }
       if (err?.response?.status === 400 || err?.response?.status === 404)

@@ -406,7 +406,7 @@ export default function AddExpenseScreen() {
       />
 
       {/* Preview Image Modal */}
-      <Modal visible={!!previewUri} transparent animationType="fade">
+      <Modal visible={!!previewUri} transparent animationType="fade" onRequestClose={() => setPreviewUri(null)}>
         <TouchableOpacity
           style={{
             flex: 1,
