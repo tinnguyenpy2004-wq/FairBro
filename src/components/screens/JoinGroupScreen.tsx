@@ -102,10 +102,15 @@ export default function JoinGroupScreen() {
     } catch (err: any) {
       console.error("[JOIN] Error:", err);
       let msg = "Không thể tham gia nhóm";
-      if (err?.response?.status === 409) msg = "Bạn đã là thành viên";
+      if (err?.response?.status === 409) {
+        // Already a member, clear notification and navigate to GroupsTab
+        setLoading(false);
+        navigation.navigate("Main", { screen: "GroupsTab" });
+        return;
+      }
       if (err?.response?.status === 400 || err?.response?.status === 404)
         msg = "Mã mời không hợp lệ";
-      Toast.show({ type: "error", text1: msg });
+      Toast.show({ type: "error", text1: msg, visibilityTime: 3000 });
     } finally {
       setLoading(false);
     }

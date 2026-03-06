@@ -97,7 +97,7 @@ export function MagicLoginTemplate(props: Props) {
                       : "text-slate-600 dark:text-slate-400"
                   }`}
                 >
-                  Đăng nhập
+                  {t.auth?.login || "Đăng nhập"}
                 </Text>
               </TouchableOpacity>
 
@@ -116,7 +116,7 @@ export function MagicLoginTemplate(props: Props) {
                       : "text-slate-600 dark:text-slate-400"
                   }`}
                 >
-                  Đăng kí
+                  {t.auth?.signup || "Đăng ký"}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -168,7 +168,7 @@ export function MagicLoginTemplate(props: Props) {
                     ? "Submit Code"
                     : props.mode === "login"
                       ? t?.auth?.send_link || "Gửi Link Đăng Nhập"
-                      : "Gửi link Đăng Kí "
+                      : t?.auth?.send_signup_link || "Gửi Link Đăng Ký"
                 }
                 onPress={
                   props.isReviewAccount ? () => props.onVerifyCode?.() : props.onSubmit

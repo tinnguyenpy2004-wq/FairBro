@@ -42,7 +42,7 @@ export function CreateGroupTemplate({
 }: Props & { categories: any[]; loadingCategories: boolean }) {
 
   const getCategoryColor = (name: string) => {
-    const n = name.toLowerCase();
+    const n = name.trim().toLowerCase();
     if (n.includes('chuyến đi') || n.includes('trip')) return '#3B82F6'; // Blue
     if (n.includes('nhà chung') || n.includes('home')) return '#F97316'; // Orange
     if (n.includes('cặp đôi') || n.includes('couple')) return '#EC4899'; // Pink
@@ -52,13 +52,29 @@ export function CreateGroupTemplate({
   };
 
   const getCategoryIcon = (name: string): string => {
-    const n = name.toLowerCase();
+    const n = name.trim().toLowerCase();
     if (n.includes('chuyến đi') || n.includes('trip')) return 'airplane';
     if (n.includes('nhà chung') || n.includes('home')) return 'home';
     if (n.includes('cặp đôi') || n.includes('couple')) return 'heart';
     if (n.includes('sự kiện') || n.includes('event')) return 'calendar-star';
     if (n.includes('dự án') || n.includes('project')) return 'briefcase';
     return 'dots-horizontal';
+  };
+
+  const t = useLanguageStore((s) => s.t);
+
+  const getTranslatedCategoryName = (name: string) => {
+    const n = name.trim().toLowerCase();
+    switch (n) {
+      case 'chuyến đi': return t.category?.trip || "Chuyến đi";
+      case 'nhà chung': return t.category?.home_sharing || "Nhà chung";
+      case 'cặp đôi': return t.category?.couple || "Cặp đôi";
+      case 'sự kiện': return t.category?.event || "Sự kiện";
+      case 'dự án': return t.category?.project || "Dự án";
+      case 'other':
+      case 'khác': return t.category?.other || "Khác";
+      default: return name;
+    }
   };
 
   const handleSelectCategory = (id: string) => {
@@ -68,8 +84,6 @@ export function CreateGroupTemplate({
   const handleSelectOther = () => {
     setForm({ ...form, selectedCategoryId: 'OTHER' });
   };
-
-  const t = useLanguageStore((s) => s.t);
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: color.background }]}>
@@ -154,7 +168,7 @@ export function CreateGroupTemplate({
                             fontWeight: isActive ? '700' : '400',
                           }}
                         >
-                          {cat.name}
+                          {getTranslatedCategoryName(cat.name)}
                         </Text>
                       </TouchableOpacity>
                     );
