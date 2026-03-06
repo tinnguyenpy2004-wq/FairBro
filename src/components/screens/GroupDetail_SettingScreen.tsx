@@ -1,6 +1,7 @@
 import React, { useState } from "react";
-import { Alert, Modal, View, Text, TouchableOpacity } from "react-native";
+import { Alert, View, Text, TouchableOpacity } from "react-native";
 import Toast from "react-native-toast-message";
+import { CustomModal } from "@/components/molecules/CustomModal/CustomModal";
 import { GroupDetail_SettingsTemplate } from "../templates/GroupDetail_SettingsTemplate";
 import {
   GroupInfo,
@@ -18,6 +19,7 @@ import {
   kickMemberApi,
 } from "@/services/api/group.api";
 import { useAuthStore } from "@/services/store/auth.store";
+import { useLanguageStore } from "@/services/store/language.store";
 import * as Clipboard from "expo-clipboard";
 import { useNavigation, useRoute } from "@react-navigation/native";
 
@@ -33,6 +35,7 @@ export function GroupDetail_SettingScreen({
   onRefresh,
 }: Props) {
   const currentUser = useAuthStore((s) => s.user);
+  const t = useLanguageStore((s) => s.t);
   const isOwner = React.useMemo(() => {
     if (!groupData || !currentUser) return false;
     
@@ -190,7 +193,6 @@ export function GroupDetail_SettingScreen({
 
 // Trong function GroupDetail_SettingScreen:
 
-  // 1. Handler Xóa thành viên
   const handleDeleteMember = async (memberId: string) => {
     if (!groupId) return;
 
@@ -198,41 +200,37 @@ export function GroupDetail_SettingScreen({
     const member = members?.find(m => m.user.id === memberId);
     if (!member) return;
 
-    Alert.alert(
-      "Xóa thành viên",
-      "Bạn có chắc chắn muốn xóa thành viên này khỏi nhóm?",
-      [
-        { text: "Hủy", style: "cancel" },
-        {
-          text: "Xóa",
-          style: "destructive",
-          onPress: async () => {
-            try {
-              if (member.is_guest) {
-                await deleteTempMemberApi(groupId, memberId);
-              } else {
-                await kickMemberApi(groupId, memberId);
-              }
-              Toast.show({ type: "success", text1: "Đã xóa thành viên" });
-              onRefresh?.(); // Gọi lại để load lại danh sách mới
-            } catch (err: any) {
-              const errorCode = err?.response?.data?.error_code;
-              let errorMsg = err?.response?.data?.message || "Không thể xóa thành viên";
-              
-              if (errorCode === 'CANNOT_KICK_OWNER') errorMsg = "Không thể xóa owner của nhóm";
-              else if (errorCode === 'NOT_MEMBER') errorMsg = "Thành viên này đã rời nhóm";
-              else if (errorCode === 'NOT_OWNER') errorMsg = "Chỉ owner mới có thể xóa thành viên";
-
-              Toast.show({
-                type: "error",
-                text1: "Lỗi",
-                text2: errorMsg,
-              });
+    setConfirmModalConfig({
+        title: t.group_settings?.delete_member_title || "Xóa thành viên?",
+        message: t.group_settings?.delete_member_msg || "Hành động này sẽ xóa thành viên khỏi nhóm tạm thời.",
+        confirmText: t.common?.delete || "Xóa",
+        onConfirm: async () => {
+          try {
+            setConfirmModalVisible(false);
+            if (member.is_guest) {
+              await deleteTempMemberApi(groupId, memberId);
+            } else {
+              await kickMemberApi(groupId, memberId);
             }
-          },
-        },
-      ]
-    );
+            Toast.show({ type: "success", text1: "Đã xóa thành viên" });
+            onRefresh?.(); // Gọi lại để load lại danh sách mới
+          } catch (err: any) {
+            const errorCode = err?.response?.data?.error_code;
+            let errorMsg = err?.response?.data?.message || "Không thể xóa thành viên";
+            
+            if (errorCode === 'CANNOT_KICK_OWNER') errorMsg = "Không thể xóa owner của nhóm";
+            else if (errorCode === 'NOT_MEMBER') errorMsg = "Thành viên này đã rời nhóm";
+            else if (errorCode === 'NOT_OWNER') errorMsg = "Chỉ owner mới có thể xóa thành viên";
+
+            Toast.show({
+              type: "error",
+              text1: "Lỗi",
+              text2: errorMsg,
+            });
+          }
+        }
+    });
+    setConfirmModalVisible(true);
   };
 
   // 2. Handler Cập nhật tên thành viên (Sửa trực tiếp)
@@ -300,41 +298,16 @@ export function GroupDetail_SettingScreen({
       onConfirmAdd={handleInlineAdd}
     />
     {/* Custom Confirmation Modal */}
-    <Modal
-      animationType="fade"
-      transparent={true}
+    <CustomModal
       visible={confirmModalVisible}
-      onRequestClose={() => setConfirmModalVisible(false)}
-    >
-      <View className="flex-1 justify-center items-center bg-black/50">
-        <View className="w-[85%] bg-white dark:bg-slate-800 rounded-3xl p-6 shadow-xl">
-          <Text className="text-xl font-bold text-slate-900 dark:text-white mb-2 text-center">
-            {confirmModalConfig.title}
-          </Text>
-          <Text className="text-base text-slate-600 dark:text-slate-300 mb-6 text-center">
-            {confirmModalConfig.message}
-          </Text>
-          <View className="flex-row justify-between gap-3">
-            <TouchableOpacity 
-              className="flex-1 py-3 rounded-xl items-center justify-center bg-slate-100 dark:bg-slate-700"
-              onPress={() => setConfirmModalVisible(false)}
-            >
-              <Text className="text-slate-700 dark:text-slate-50 font-semibold text-base">
-                Hủy
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity 
-              className="flex-1 py-3 rounded-xl items-center justify-center bg-red-100 dark:bg-[#451a1a]"
-              onPress={confirmModalConfig.onConfirm}
-            >
-              <Text className="text-red-600 dark:text-red-300 font-semibold text-base">
-                {confirmModalConfig.confirmText}
-              </Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </View>
-    </Modal>
+      title={confirmModalConfig.title}
+      message={confirmModalConfig.message}
+      confirmText={confirmModalConfig.confirmText}
+      cancelText={t.common?.cancel || "Hủy"}
+      onConfirm={confirmModalConfig.onConfirm}
+      onCancel={() => setConfirmModalVisible(false)}
+      isDestructive={true}
+    />
     </>
   );
 }

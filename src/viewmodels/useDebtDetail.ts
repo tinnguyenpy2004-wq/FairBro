@@ -7,6 +7,8 @@ import { getDebts, remindDebt, settleDebt } from "@/services/api/debt.api";
 export const useDebtDetail = () => {
   const [debts, setDebts] = useState<Debt[]>([]);
   const [loading, setLoading] = useState(false);
+  const [settleModalVisible, setSettleModalVisible] = useState(false);
+  const [debtToSettle, setDebtToSettle] = useState<string | null>(null);
 
   useEffect(() => {
     fetchDebts();
@@ -50,15 +52,22 @@ export const useDebtDetail = () => {
     }
   };
 
-  const handleSettle = async (id: string) => {
+  const requestSettle = (id: string) => {
+    setDebtToSettle(id);
+    setSettleModalVisible(true);
+  };
+
+  const confirmSettle = async () => {
+    if (!debtToSettle) return;
+    setSettleModalVisible(false);
     try {
-      await settleDebt(id);
-      Alert.alert("Thành công", "Đã xác nhận thanh toán.", [
-        {
-          text: "OK",
-          onPress: () => setDebts((prev) => prev.filter((d) => d.id !== id)),
-        },
-      ]);
+      await settleDebt(debtToSettle);
+      setDebts((prev) => prev.filter((d) => d.id !== debtToSettle));
+      Toast.show({
+        type: "success",
+        text1: "Thành công",
+        text2: "Đã xác nhận thanh toán.",
+      });
     } catch (error) {
       Toast.show({
         type: "error",
@@ -73,6 +82,11 @@ export const useDebtDetail = () => {
     totalAmount,
     loading,
     handleRemind,
-    handleSettle,
+    requestSettle,
+    confirmSettle,
+    settleModalVisible,
+    setSettleModalVisible,
+    debtToSettle,
+    setDebtToSettle,
   };
 };

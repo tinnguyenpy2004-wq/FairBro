@@ -21,6 +21,7 @@ import {
 import Toast from "react-native-toast-message";
 import { SubscriptionTemplate } from "../templates/SubscriptionTemplate";
 import { Colors } from "@/constants/Colors";
+import { CustomModal } from "@/components/molecules/CustomModal/CustomModal";
 // import Purchases from "react-native-purchases";
 
 
@@ -105,28 +106,21 @@ export default function SettingsScreen() {
 
   const loginAsGuest = useAuthStore((s) => s.loginAsGuest);
 
+  const [deleteModalVisible, setDeleteModalVisible] = useState(false);
+
   const handleDeleteAccount = () => {
-    Alert.alert(
-      t.settings.delete_confirmation_title,
-      t.settings.delete_confirmation_message,
-      [
-        { text: t.settings.cancel, style: "cancel" },
-        {
-          text: t.settings.delete_account,
-          style: "destructive",
-          onPress: async () => {
-            try {
-              await deleteAccount();
-              await logout();
-              await loginAsGuest(); // Auto-login as guest
-              // AppNavigator will handle the transition to MainStack based on the new token
-            } catch (error) {
-              Alert.alert("Error", "Failed to delete account");
-            }
-          },
-        },
-      ],
-    );
+    setDeleteModalVisible(true);
+  };
+
+  const confirmDeleteAccount = async () => {
+    setDeleteModalVisible(false);
+    try {
+      await deleteAccount();
+      await logout();
+      await loginAsGuest();
+    } catch (error) {
+      Toast.show({ type: "error", text1: "Lỗi", text2: "Failed to delete account" });
+    }
   };
 
   const loginWithGoogle = () =>
@@ -235,6 +229,17 @@ export default function SettingsScreen() {
         // isPro={isPro}
       />
 
+      <CustomModal 
+        visible={deleteModalVisible}
+        title={t.settings.delete_confirmation_title}
+        message={t.settings.delete_confirmation_message}
+        confirmText={t.settings.delete_account}
+        cancelText={t.settings.cancel}
+        onConfirm={confirmDeleteAccount}
+        onCancel={() => setDeleteModalVisible(false)}
+        isDestructive={true}
+      />
+
       {/* Subscription ActionSheet (Modal) */}
       {/*
       <Modal
@@ -329,46 +334,20 @@ export default function SettingsScreen() {
         </KeyboardAvoidingView>
       </Modal>
 
-      {/* Custom Unsaved Changes Confirmation Modal */}
-      <Modal
-        animationType="fade"
-        transparent={true}
+      <CustomModal
         visible={unsavedModalVisible}
-        onRequestClose={() => setUnsavedModalVisible(false)}
-      >
-        <View className="flex-1 justify-center items-center bg-black/50">
-          <View className="w-[85%] bg-white dark:bg-slate-800 rounded-3xl p-6 shadow-xl">
-            <Text className="text-xl font-bold text-slate-900 dark:text-white mb-2 text-center">
-              {t.settings.unsaved_changes_title || "Chưa lưu thay đổi"}
-            </Text>
-            <Text className="text-base text-slate-600 dark:text-slate-300 mb-6 text-center">
-              {t.settings.unsaved_changes_msg || "Bạn có sửa tên mà chưa lưu. Bạn có chắc chắn muốn thoát?"}
-            </Text>
-            <View className="flex-row justify-between gap-3">
-              <TouchableOpacity 
-                className="flex-1 py-3 rounded-xl items-center justify-center bg-slate-100 dark:bg-slate-700"
-                onPress={() => setUnsavedModalVisible(false)}
-              >
-                <Text className="text-slate-700 dark:text-slate-50 font-semibold text-base">
-                  {t.common?.cancel || "Hủy"}
-                </Text>
-              </TouchableOpacity>
-              <TouchableOpacity 
-                className="flex-1 py-3 rounded-xl items-center justify-center bg-red-100 dark:bg-[#451a1a]"
-                onPress={() => {
-                  setUnsavedModalVisible(false);
-                  setNewName(user?.name || "");
-                  setEditModalVisible(false);
-                }}
-              >
-                <Text className="text-red-600 dark:text-red-300 font-semibold text-base">
-                  {t.group_settings?.discard || "Thoát"}
-                </Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        </View>
-      </Modal>
+        title={t.settings.unsaved_changes_title || "Chưa lưu thay đổi"}
+        message={t.settings.unsaved_changes_msg || "Bạn có sửa tên mà chưa lưu. Bạn có chắc chắn muốn thoát?"}
+        confirmText={t.group_settings?.discard || "Thoát"}
+        cancelText={t.common?.cancel || "Hủy"}
+        onConfirm={() => {
+          setUnsavedModalVisible(false);
+          setNewName(user?.name || "");
+          setEditModalVisible(false);
+        }}
+        onCancel={() => setUnsavedModalVisible(false)}
+        isDestructive={true}
+      />
     </>
   );
 }

@@ -18,6 +18,7 @@ import Toast from "react-native-toast-message";
 import { Colors } from "@/constants/Colors";
 import { useLanguageStore } from "@/services/store/language.store";
 import { formatCurrency } from "@/utils/formatCurrency";
+import { CustomModal } from "@/components/molecules/CustomModal/CustomModal";
 
 const { width } = Dimensions.get('window');
 
@@ -34,6 +35,7 @@ export default function TransactionDetailScreen() {
   const [detail, setDetail] = useState<any>(null); 
   const [loading, setLoading] = useState(true);
   const [showMenu, setShowMenu] = useState(false);
+  const [deleteModalVisible, setDeleteModalVisible] = useState(false);
 
   // Use Focus Effect to refresh
   useFocusEffect(
@@ -70,26 +72,18 @@ export default function TransactionDetailScreen() {
 
   const handleDelete = () => {
     setShowMenu(false);
-    Alert.alert(
-      t.transaction?.delete_confirm || "Delete Expense?",
-      t.transaction?.delete_message || "Are you sure?",
-      [
-        { text: t.settings.cancel, style: "cancel" },
-        { 
-          text: t.transaction?.delete || "Delete", 
-          style: "destructive", 
-          onPress: async () => {
-            try {
-              await deleteTransactionApi(transactionId);
-              Toast.show({ type: "success", text1: t.transaction?.delete_success || "Deleted" });
-              navigation.goBack();
-            } catch (err) {
-              Toast.show({ type: "error", text1: t.common.error });
-            }
-          } 
-        }
-      ]
-    );
+    setDeleteModalVisible(true);
+  };
+
+  const confirmDelete = async () => {
+    setDeleteModalVisible(false);
+    try {
+      await deleteTransactionApi(transactionId);
+      Toast.show({ type: "success", text1: t.transaction?.delete_success || "Deleted" });
+      navigation.goBack();
+    } catch (err) {
+      Toast.show({ type: "error", text1: t.common.error });
+    }
   };
 
   // Merge preview data with detail data
@@ -258,6 +252,17 @@ export default function TransactionDetailScreen() {
             )}
 
         </ScrollView>
+
+        <CustomModal
+            visible={deleteModalVisible}
+            title={t.transaction?.delete_confirm || "Xóa chi tiêu?"}
+            message={t.transaction?.delete_message || "Bạn có chắc chắn muốn xóa?"}
+            confirmText={t.transaction?.delete || "Xóa"}
+            cancelText={t.settings.cancel || "Hủy"}
+            onConfirm={confirmDelete}
+            onCancel={() => setDeleteModalVisible(false)}
+            isDestructive={true}
+        />
     </View>
   );
 }

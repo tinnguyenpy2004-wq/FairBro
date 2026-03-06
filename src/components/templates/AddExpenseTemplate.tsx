@@ -17,9 +17,10 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Toast from "react-native-toast-message";
 import { Text } from "../atoms/Text/Text";
 import { Button } from "../atoms/Button/Button";
-import { Input } from "../atoms/Input/Input"; // Restore Input if available, or usage of simple TextInput
+import { Input } from "../atoms/Input/Input";
 import { PickerRow } from "../molecules/PickerRow/PickerRow";
 import { Colors } from "../../constants/Colors";
+import { CustomModal } from "@/components/molecules/CustomModal/CustomModal";
 import { GroupMember } from "@/domain/models/Group";
 import { useLanguageStore } from "@/services/store/language.store";
 import { useAuthStore } from "@/services/store/auth.store";
@@ -89,6 +90,7 @@ export function AddExpenseTemplate({
   const [categoryId, setCategoryId] = useState<string | undefined>(undefined);
   const [isAdding, setIsAdding] = useState(false);
   const [showImageModal, setShowImageModal] = useState(false);
+  const [imageToDelete, setImageToDelete] = useState<string | null>(null);
 
   // SPLIT LOGIC STATE
   const [splitType, setSplitType] = useState<SplitType>("equal");
@@ -489,19 +491,7 @@ export function AddExpenseTemplate({
               </TouchableOpacity>
               <TouchableOpacity
                 style={[styles.removeBtn, { backgroundColor: cardColor }]}
-                onPress={() =>
-                  Alert.alert(
-                    t.upload?.delete_confirm || "Delete?",
-                    t.upload?.delete_desc || "Sure?",
-                    [
-                      { text: "Cancel" },
-                      {
-                        text: t.upload?.delete || "Delete",
-                        onPress: () => onRemoveImage(img.uri),
-                      },
-                    ],
-                  )
-                }
+                onPress={() => setImageToDelete(img.uri)}
               >
                 <MaterialCommunityIcons
                   name="close-circle"
@@ -884,6 +874,22 @@ export function AddExpenseTemplate({
           </View>
         </TouchableOpacity>
       </Modal>
+
+      <CustomModal
+        visible={!!imageToDelete}
+        title={t.upload?.delete_confirm || "Xóa ảnh?"}
+        message={t.upload?.delete_desc || "Bạn có chắc muốn xóa ảnh này?"}
+        confirmText={t.upload?.delete || "Xóa"}
+        cancelText={t.upload?.cancel || "Hủy"}
+        onCancel={() => setImageToDelete(null)}
+        onConfirm={() => {
+          if (imageToDelete) {
+            onRemoveImage(imageToDelete);
+            setImageToDelete(null);
+          }
+        }}
+        isDestructive={true}
+      />
     </KeyboardAvoidingView>
   );
 }
