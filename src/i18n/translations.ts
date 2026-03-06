@@ -236,6 +236,10 @@ export const translations = {
       signup: "Đăng ký",
       continue_guest: "Tiếp tục với tư cách khách",
       sign_in_google: "Đăng nhập bằng Google",
+      check_email_title: "Kiểm tra email của bạn",
+      check_email_desc: "Chúng tôi đã gửi link đăng nhập đến \"{email}\".\nVui lòng kiểm tra hộp thư đến và nhấn vào link trong email để đăng nhập.",
+      open_mail_app: "Mở ứng dụng Mail",
+      resend_email: "Gửi lại email xác nhận",
     },
     payment: {
       paid_you: "đã chuyển cho bạn",
@@ -485,6 +489,10 @@ export const translations = {
       signup: "Sign up",
       continue_guest: "Continue as Guest",
       sign_in_google: "Sign in with Google",
+      check_email_title: "Check your email",
+      check_email_desc: "We have sent a login link to \"{email}\".\nPlease check your inbox and click the link to log in.",
+      open_mail_app: "Open Mail App",
+      resend_email: "Resend confirmation email",
     },
     payment: {
       paid_you: "paid you",
