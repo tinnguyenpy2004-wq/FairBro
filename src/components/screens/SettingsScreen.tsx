@@ -118,8 +118,11 @@ export default function SettingsScreen() {
             try {
               await deleteAccount();
               await logout();
-              await loginAsGuest(); // Auto-login as guest
-              // AppNavigator will handle the transition to MainStack based on the new token
+              // Disable Auto-login as guest because user wants to see logout state
+              navigation.getParent()?.reset({
+                index: 0,
+                routes: [{ name: 'Auth' }],
+              });
             } catch (error) {
               Alert.alert("Error", "Failed to delete account");
             }
@@ -134,12 +137,10 @@ export default function SettingsScreen() {
 
   const handleLogout = async () => {
     await logout();
-    await loginAsGuest(); // Auto-login as guest -> Goes to "My Groups"
-
-    // Force reset navigation to Main stack (Home) to refresh all screens and remove Settings from back stack
+    // Do not auto-login as guest -> allow user to truly logout
     navigation.getParent()?.reset({
       index: 0,
-      routes: [{ name: 'Main' }],
+      routes: [{ name: 'Auth' }],
     });
   };
 

@@ -11,7 +11,7 @@ import {
   RefreshControl,
   StatusBar,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { useSafeAreaInsets, SafeAreaView } from "react-native-safe-area-context";
 import { useColorScheme } from "nativewind";
 import { LoadingScreen } from "@/components/atoms/LoadingScreen/LoadingScreen";
 import { Text } from "@/components/atoms/Text/Text";
@@ -82,6 +82,7 @@ export default function GlobalReceiptsScreen() {
   const user = useAuthStore((s) => s.user);
   const { colorScheme } = useColorScheme();
   const isDark = colorScheme === "dark";
+  const insets = useSafeAreaInsets();
 
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -262,14 +263,14 @@ export default function GlobalReceiptsScreen() {
           <View className="items-center justify-center pt-20">
             <Ionicons name="images-outline" size={64} color={isDark ? "#475569" : "#CBD5E1"} />
             <Text className="text-gray-500 dark:text-gray-400 mt-4 text-center">
-              {t.group_detail?.no_expenses || "Chưa có ảnh nào"}
+              {t.group_detail?.no_photos || "Chưa có ảnh nào"}
             </Text>
           </View>
         )}
       </ScrollView>
 
       {/* FULLSCREEN VIEWER */}
-      <Modal visible={!!selectedImage} transparent animationType="fade">
+      <Modal visible={!!selectedImage} transparent animationType="fade" onRequestClose={() => setSelectedImage(null)}>
         <View style={styles.modalContainer}>
           <StatusBar hidden />
 
@@ -289,7 +290,7 @@ export default function GlobalReceiptsScreen() {
               />
 
               {/* INFO FOOTER */}
-              <View style={styles.footer}>
+              <View style={[styles.footer, { paddingBottom: insets.bottom + 20 }]}>
                 <Text style={styles.footerText}>
                   {t.gallery.uploaded_by}: {getUploaderName(selectedImage)}
                 </Text>

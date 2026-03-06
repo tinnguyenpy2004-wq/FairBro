@@ -390,7 +390,7 @@ export default function GroupDetailScreen() {
       {renderContent()}
 
       {/* Header Menu Modal */}
-      <Modal visible={showMenu} transparent animationType="fade">
+      <Modal visible={showMenu} transparent animationType="fade" onRequestClose={() => setShowMenu(false)}>
         <TouchableOpacity
           style={styles.menuOverlay}
           activeOpacity={1}
