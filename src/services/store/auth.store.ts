@@ -9,6 +9,7 @@ import { useGroupStore } from "./group.store";
 import { useUserStore } from "./user.store";
 import { Platform } from "react-native";
 import { registerPushToken } from "@/utils/notification";
+import { resetDeviceId } from "@/utils/device";
 // import Purchases from "react-native-purchases";
 export const useAuthStore = create<AuthState>((set, get) => ({
   user: undefined,
@@ -172,6 +173,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
     // 3. Clear memory state & Reset other stores
     await TokenManager.clear();
+    await resetDeviceId();
 
     // Clear Group Store data to prevent stale data
     useGroupStore.getState().clearGroups();

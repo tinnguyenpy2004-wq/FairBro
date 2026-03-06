@@ -109,13 +109,20 @@ export default function JoinGroupScreen() {
       console.error("[JOIN] Error:", err);
       let msg = "Không thể tham gia nhóm";
       if (err?.response?.status === 409) {
-        // Already a member, try to extract group ID from code or fetch groups to find it
         setLoading(false);
+        Toast.show({ 
+          type: "info", 
+          text1: "Thông báo", 
+          text2: "Bạn đã là thành viên của nhóm này",
+          visibilityTime: 4000
+        });
+        
+        // Navigation priority: Try to find group_id if backend attached it, else fallback to GroupsTab
         try {
           await fetchGroups();
-          // Extract group ID if code is in format groupId_xxxx
-          let targetGroupId = null;
-          if (cleanCode.includes("_")) {
+          let targetGroupId = err?.response?.data?.group_id;
+          
+          if (!targetGroupId && cleanCode.includes("_")) {
             targetGroupId = cleanCode.split("_")[0];
           }
           
