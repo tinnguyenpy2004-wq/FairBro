@@ -97,15 +97,54 @@ export default function JoinGroupScreen() {
           },
         });
       } else {
-        navigation.navigate("Main", { screen: "GroupsTab" });
+        navigation.navigate("Main", { 
+          screen: "GroupsTab",
+          params: {
+            screen: "GroupDetail",
+            params: { groupId }
+          }
+        });
       }
     } catch (err: any) {
       console.error("[JOIN] Error:", err);
       let msg = "Không thể tham gia nhóm";
-      if (err?.response?.status === 409) msg = "Bạn đã là thành viên";
+      if (err?.response?.status === 409) {
+        setLoading(false);
+        Toast.show({ 
+          type: "info", 
+          text1: "Thông báo", 
+          text2: "Bạn đã là thành viên của nhóm này",
+          visibilityTime: 4000
+        });
+        
+        // Navigation priority: Try to find group_id if backend attached it, else fallback to GroupsTab
+        try {
+          await fetchGroups();
+          let targetGroupId = err?.response?.data?.group_id;
+          
+          if (!targetGroupId && cleanCode.includes("_")) {
+            targetGroupId = cleanCode.split("_")[0];
+          }
+          
+          if (targetGroupId) {
+            navigation.navigate("Main", { 
+              screen: "GroupsTab",
+              params: {
+                screen: "GroupDetail",
+                params: { groupId: targetGroupId }
+              }
+            });
+          } else {
+             navigation.navigate("Main", { screen: "GroupsTab" });
+          }
+        } catch {
+             navigation.navigate("Main", { screen: "GroupsTab" });
+        }
+        return;
+      }
       if (err?.response?.status === 400 || err?.response?.status === 404)
         msg = "Mã mời không hợp lệ";
-      Toast.show({ type: "error", text1: msg });
+      Toast.show({ type: "error", text1: msg, visibilityTime: 3000 });
     } finally {
       setLoading(false);
     }

@@ -66,10 +66,37 @@ export default function GroupDetailScreen() {
   const [pendingSettlements, setPendingSettlements] = useState<Settlement[]>([]); // Added state
   const [showAllNotifications, setShowAllNotifications] = useState(false); // Collapsible state
 
+  // Custom Modal State
+  const [confirmModalVisible, setConfirmModalVisible] = useState(false);
+  const [confirmModalConfig, setConfirmModalConfig] = useState({
+    title: "",
+    message: "",
+    confirmText: "",
+    onConfirm: () => {},
+  });
+
   // Calculate My Expenses
   const myExpenses = React.useMemo(() => {
-    return transactions.reduce((sum, t) => sum + (t.your_share || 0), 0);
-  }, [transactions]);
+    return transactions.reduce((sum, t) => {
+      // Logic:
+      // 1. If 'your_share' exists (I am a debtor in this transaction), use it.
+      // 2. If 'your_share' is missing AND I am the payer:
+      //    - This usually means the API didn't calculate my split.
+      //    - Fallback: Assume EQUAL SPLIT -> Amount / Total Members.
+      // 3. Otherwise 0.
+
+      if (t.your_share !== undefined) {
+        return sum + t.your_share;
+      }
+
+      // Fallback for Payer if API returns null/undefined for your_share
+      if (t.payer_id === currentUser?.id && data?.members?.length) {
+        return sum + (t.amount / data.members.length);
+      }
+
+      return sum;
+    }, 0);
+  }, [transactions, currentUser, data]);
 
   const fetchAllData = async () => {
     try {
@@ -77,14 +104,13 @@ export default function GroupDetailScreen() {
       const [groupRes, transRes, settlementsRes] = await Promise.all([
         getGroupDetailApi(groupId),
         getTransactionsApi(groupId, 1, 50),
-        getMySettlementsApi({ status: 'pending', group_id: groupId }) // Added fetch
+        getMySettlementsApi({ status: 'pending', group_id: groupId })
       ]);
       setData(groupRes);
-      // setData(groupRes); // Removed duplicate line
-      // getTransactionsApi now returns Transaction[] directly
-      const transList = Array.isArray(transRes) ? transRes : [];
-      setTransactions(transList);
-      setPendingSettlements(settlementsRes.items || []); // Set settlements state
+      
+      // transRes is now guaranteed to be Transaction[] thanks to the API update
+      setTransactions(transRes); 
+      setPendingSettlements(settlementsRes.items || []); 
     } catch (err) {
       Toast.show({
         type: "error",
@@ -110,6 +136,11 @@ export default function GroupDetailScreen() {
           setShowNewMemberBanner(true);
           const latestMember = newMembers.sort((a, b) => new Date(b.joined_at).getTime() - new Date(a.joined_at).getTime())[0];
           setNewMemberNames([latestMember.user.name]);
+          
+          // Auto hide after 4 seconds
+          setTimeout(() => {
+            setShowNewMemberBanner(false);
+          }, 4000);
         }
       }
       setPreviousMembers(data.members);
@@ -117,7 +148,7 @@ export default function GroupDetailScreen() {
     }
   }, [data, currentUser]);
 
-  const handleMenuAction = (action: 'share' | 'edit' | 'delete') => {
+  const handleMenuAction = (action: 'share' | 'edit' | 'delete' | 'leave') => {
     setShowMenu(false);
     switch (action) {
       case 'share':
@@ -128,18 +159,41 @@ export default function GroupDetailScreen() {
         navigation.navigate("GroupEdit", { groupId });
         break;
       case 'delete':
-        Alert.alert(t.group_detail.delete_confirm_title, t.group_detail.delete_confirm_message, [
-          { text: t.common.cancel, style: 'cancel' },
-          {
-            text: 'Xóa', style: 'destructive', onPress: async () => {
-              try {
-                await deleteGroupApi(groupId);
-                navigation.navigate("GroupList");
-                Toast.show({ type: 'success', text1: t.group_detail.delete_success });
-              } catch (e) { Toast.show({ type: 'error', text1: t.group_detail.delete_error }); }
-            }
+        setConfirmModalConfig({
+          title: t.group_detail.delete_confirm_title,
+          message: t.group_detail.delete_confirm_message,
+          confirmText: "Xóa",
+          onConfirm: async () => {
+            try {
+              setConfirmModalVisible(false);
+              await deleteGroupApi(groupId);
+              navigation.navigate("GroupList");
+              Toast.show({ type: 'success', text1: t.group_detail.delete_success });
+            } catch (e) { Toast.show({ type: 'error', text1: t.group_detail.delete_error }); }
           }
-        ]);
+        });
+        setConfirmModalVisible(true);
+        break;
+      case 'leave':
+         setConfirmModalConfig({
+          title: "Rời nhóm",
+          message: "Bạn có chắc chắn muốn rời khỏi nhóm?",
+          confirmText: "Rời nhóm",
+          onConfirm: async () => {
+               try {
+                   setConfirmModalVisible(false);
+                   await leaveGroupApi(groupId);
+                   Toast.show({ type: "success", text1: "Đã rời nhóm" });
+                   navigation.navigate("GroupList");
+               } catch (err: any) {
+                   const errorCode = err?.response?.data?.error_code;
+                   let errorMsg = err?.response?.data?.message || "Không thể rời nhóm";
+                   if (errorCode === 'ALREADY_LEFT_GROUP') errorMsg = "Bạn đã rời nhóm này rồi";
+                   Toast.show({ type: "error", text1: "Lỗi", text2: errorMsg });
+               }
+          }
+        });
+        setConfirmModalVisible(true);
         break;
     }
   };
@@ -330,13 +384,13 @@ export default function GroupDetailScreen() {
       tab={tab}
       onTabChange={setTab}
       onBack={() => navigation.goBack()}
-      rightIcon={data?.group.owner_id === currentUser?.id ? "dots-vertical" : undefined}
+      rightIcon={"dots-vertical"}
       onRightPress={() => setShowMenu(true)}
     >
       {renderContent()}
 
       {/* Header Menu Modal */}
-      <Modal visible={showMenu} transparent animationType="fade">
+      <Modal visible={showMenu} transparent animationType="fade" onRequestClose={() => setShowMenu(false)}>
         <TouchableOpacity
           style={styles.menuOverlay}
           activeOpacity={1}
@@ -344,10 +398,12 @@ export default function GroupDetailScreen() {
         >
           <View style={[styles.menuContainer, { backgroundColor: isDark ? '#1E293B' : 'white' }]}>
             {/* Share */}
-            <TouchableOpacity onPress={() => handleMenuAction('share')} style={styles.menuItem}>
-              <Ionicons name="share-social-outline" size={20} color={color.text} />
-              <AppText style={[styles.menuText, { color: color.text }]}>{t.common?.share || "Share"}</AppText>
-            </TouchableOpacity>
+            {data?.group.owner_id === currentUser?.id && (
+              <TouchableOpacity onPress={() => handleMenuAction('share')} style={styles.menuItem}>
+                <Ionicons name="share-social-outline" size={20} color={color.text} />
+                <AppText style={[styles.menuText, { color: color.text }]}>{t.common?.share || "Share"}</AppText>
+              </TouchableOpacity>
+            )}
 
             {/* Edit */}
             {data?.group.owner_id === currentUser?.id && (
@@ -357,15 +413,57 @@ export default function GroupDetailScreen() {
               </TouchableOpacity>
             )}
 
-            {/* Delete */}
-            {data?.group.owner_id === currentUser?.id && (
+            {/* Leave / Delete Group */}
+            {data?.group.owner_id === currentUser?.id ? (
               <TouchableOpacity onPress={() => handleMenuAction('delete')} style={styles.menuItem}>
                 <Ionicons name="trash-outline" size={20} color="#EF4444" />
                 <AppText style={[styles.menuText, { color: "#EF4444" }]}>{t.group_settings?.delete_group || "Delete Group"}</AppText>
               </TouchableOpacity>
+            ) : (
+              <TouchableOpacity onPress={() => handleMenuAction('leave')} style={styles.menuItem}>
+                <Ionicons name="exit-outline" size={20} color="#EF4444" />
+                <AppText style={[styles.menuText, { color: "#EF4444" }]}>{t.group_settings?.leave_group || "Rời Nhóm"}</AppText>
+              </TouchableOpacity>
             )}
           </View>
         </TouchableOpacity>
+      </Modal>
+
+      {/* Custom Confirmation Modal */}
+      <Modal
+        animationType="fade"
+        transparent={true}
+        visible={confirmModalVisible}
+        onRequestClose={() => setConfirmModalVisible(false)}
+      >
+        <View className="flex-1 justify-center items-center bg-black/50">
+          <View className="w-[85%] bg-white dark:bg-slate-800 rounded-3xl p-6 shadow-xl">
+            <AppText className="text-xl font-bold text-slate-900 dark:text-white mb-2 text-center">
+              {confirmModalConfig.title}
+            </AppText>
+            <AppText className="text-base text-slate-600 dark:text-slate-300 mb-6 text-center">
+              {confirmModalConfig.message}
+            </AppText>
+            <View className="flex-row justify-between gap-3">
+              <TouchableOpacity 
+                className="flex-1 py-3 rounded-xl items-center justify-center bg-slate-100 dark:bg-slate-700"
+                onPress={() => setConfirmModalVisible(false)}
+              >
+                <AppText className="text-slate-700 dark:text-slate-50 font-semibold text-base">
+                  {t.common.cancel}
+                </AppText>
+              </TouchableOpacity>
+              <TouchableOpacity 
+                className="flex-1 py-3 rounded-xl items-center justify-center bg-red-100 dark:bg-[#451a1a]"
+                onPress={confirmModalConfig.onConfirm}
+              >
+                <AppText className="text-red-600 dark:text-red-300 font-semibold text-base">
+                  {confirmModalConfig.confirmText}
+                </AppText>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
       </Modal>
     </GroupDetailTemplate>
   );

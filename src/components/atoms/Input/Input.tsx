@@ -9,7 +9,7 @@ interface Props extends TextInputProps {
 export function Input({ iconName, style, containerStyle, ...props }: Props) {
   return (
     <View
-      className={`flex-row items-center bg-[#F2F2F2] dark:bg-slate-800 rounded-2xl px-4 py-3 h-14 ${containerStyle}`}
+      className={`flex-row items-center bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm rounded-2xl px-4 py-3 h-14 ${containerStyle}`}
     >
       {iconName && (
         <MaterialCommunityIcons

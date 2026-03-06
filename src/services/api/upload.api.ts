@@ -52,7 +52,7 @@ export const uploadTransactionAttachmentsApi = async (
   files: any[],
 ) => {
   const results = [];
-  const token = TokenManager.getToken();
+  const token = await TokenManager.getToken();
 
   // Upload sequentially to avoid network congestion/issues on Android
   for (const file of files) {

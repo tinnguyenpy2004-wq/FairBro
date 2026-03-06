@@ -12,25 +12,28 @@ export default {
     jsEngine: "hermes",
 
     splash: {
-      image: "./assets/splash-icon.png",
+      image: "./assets/splash_icon.png",
       resizeMode: "contain",
       backgroundColor: "#ffffff",
       dark: {
-        image: "./assets/splash-icon-dark.png",
+        image: "./assets/splash_icon_dark.png",
         backgroundColor: "#1D2A3D",
       },
     },
 
     ios: {
       supportsTablet: true,
-      bundleIdentifier: "com.amazing.fairbro"
+      bundleIdentifier: "com.amazing.fairbro",
+      infoPlist: {
+        LSApplicationQueriesSchemes: ["googlegmail", "message", "mailto"]
+      }
     },
 
     android: {
       package: "com.amazing.fairbro",
       usesCleartextTraffic: true,
       adaptiveIcon: {
-        foregroundImage: "./assets/adaptive-icon.png",
+        foregroundImage: "./assets/adaptive_icon.png",
         backgroundColor: "#ffffff",
       },
       edgeToEdgeEnabled: true,
@@ -42,7 +45,18 @@ export default {
       favicon: "./assets/favicon.png",
     },
 
-    plugins: ["expo-font", "expo-web-browser", "expo-notifications", "./plugins/withGradleProperties.js"],
+    plugins: [
+      "expo-font",
+      "expo-web-browser",
+      [
+        "expo-notifications",
+        {
+          icon: "./assets/icon.png",
+          color: "#ffffff",
+        },
+      ],
+      "./plugins/withGradleProperties.js"
+    ],
 
     extra: {
       apiBaseUrl: process.env.EXPO_PUBLIC_API_BASE_URL,

@@ -1,6 +1,6 @@
 import { Image } from "react-native";
 import React, { useState } from "react";
-import { View, StyleSheet, Text } from "react-native";
+import { View, StyleSheet, Text, TouchableOpacity } from "react-native";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation, getFocusedRouteNameFromRoute } from "@react-navigation/native";
@@ -64,11 +64,12 @@ export default function GroupNavigator() {
           }
         }}
         screenOptions={{
+          headerTitleAlign: 'left', // Ensure left alignment on Android & iOS
           headerTitle: (props) => (
-             <View style={{flexDirection: 'row', alignItems: 'center', gap: 12}}>
+             <View style={{flexDirection: 'row', alignItems: 'center', gap: 12, paddingBottom: 4}}>
                 <Image 
-                    source={isDark ? require('assets/splash-icon-dark.png') : require('assets/logo_hd.png')} 
-                    style={{width: 45, height: 45, borderRadius: 12}} 
+                    source={isDark ? require('assets/splash_icon_dark.png') : require('assets/logo_hd.png')} 
+                    style={{width: 40, height: 40, borderRadius: 10}} 
                 />
                 <Text style={{fontSize: 22, fontWeight: '800', color: textColor}}>
                   {props.children}
@@ -83,6 +84,8 @@ export default function GroupNavigator() {
           headerTitleStyle: {
             color: textColor,
             fontWeight: "bold",
+            alignItems: 'center',
+            justifyContent: 'center',
           },
           tabBarStyle: {
             backgroundColor: finalBgColor,
@@ -151,10 +154,16 @@ export default function GroupNavigator() {
           component={EmptyComponent}
           options={{
             tabBarLabel: "",
-            tabBarButton: () => (
-               <View style={{width: 56, height: 56, top: -25, alignItems: 'center', justifyContent: 'center'}}>
-                  {!showAction && <MaterialFabButton onPress={() => setShowAction(true)} />}
-               </View>
+            tabBarButton: (props) => (
+               <TouchableOpacity
+                  style={[props.style, { alignItems: 'center', justifyContent: 'center', zIndex: 10 }]}
+                  onPress={() => setShowAction(true)}
+                  activeOpacity={0.9}
+               >
+                  <View style={{ width: 56, height: 56, top: -25 }}>
+                      {!showAction && <MaterialFabButton onPress={() => setShowAction(true)} />}
+                  </View>
+               </TouchableOpacity>
             ),
           }}
         />

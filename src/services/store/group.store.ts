@@ -6,6 +6,7 @@ interface GroupStore {
   groups: Group[];
   createGroup: (payload: CreateGroupPayload) => Promise<void>;
   fetchGroups: () => Promise<void>;
+  clearGroups: () => void;
 }
 
 export const useGroupStore = create<GroupStore>((set) => ({

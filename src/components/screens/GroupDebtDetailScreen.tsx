@@ -6,7 +6,7 @@ import { LoadingScreen } from "@/components/atoms/LoadingScreen/LoadingScreen";
 import { useRoute, useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuthStore } from '@/services/store/auth.store';
-import { getGroupDebtsApi, getMyGroupBalanceApi, DebtItem, GroupBalanceSummary } from '@/services/api/group.api';
+import { getGroupDebtsApi, getMyGroupBalanceApi, DebtItem, GroupBalanceSummary, getGroupDetailApi, GroupInfo } from '@/services/api/group.api';
 import { createSettlementApi, confirmSettlementApi, getMySettlementsApi } from '@/services/api/settlement.api';
 import { Settlement } from '@/domain/models/Settlement';
 
@@ -26,19 +26,22 @@ export const GroupDebtDetailScreen = () => {
     const [balanceSummary, setBalanceSummary] = useState<GroupBalanceSummary | null>(null);
     const [allDebts, setAllDebts] = useState<DebtItem[]>([]);
     const [pendingSettlements, setPendingSettlements] = useState<Settlement[]>([]);
+    const [groupInfo, setGroupInfo] = useState<GroupInfo | null>(null);
 
     const fetchData = async () => {
         if (!groupId) return;
         try {
             setLoading(true);
-            const [balanceRes, debtsRes, settlementsRes] = await Promise.all([
+            const [balanceRes, debtsRes, settlementsRes, groupRes] = await Promise.all([
                 getMyGroupBalanceApi(groupId),
                 getGroupDebtsApi(groupId),
-                getMySettlementsApi({ status: 'pending', group_id: groupId, limit: 50 })
+                getMySettlementsApi({ status: 'pending', group_id: groupId, limit: 50 }),
+                getGroupDetailApi(groupId)
             ]);
             setBalanceSummary(balanceRes);
             setAllDebts(debtsRes.debts);
             setPendingSettlements(settlementsRes.items || []);
+            setGroupInfo(groupRes.group);
         } catch (error) {
             console.error("Failed to fetch debt details", error);
         } finally {
@@ -99,6 +102,7 @@ export const GroupDebtDetailScreen = () => {
 
     const isPositive = parseFloat(balanceSummary?.net_balance || "0") >= 0;
     const absNetBalance = Math.abs(parseFloat(balanceSummary?.net_balance || "0"));
+    const displayCurrency = groupInfo?.currency || balanceSummary?.currency || 'VND';
 
     // Function to check if I have already sent a request for this debt
     const getPendingStatus = (debtItem: DebtItem) => {
@@ -122,7 +126,7 @@ export const GroupDebtDetailScreen = () => {
         const toName = item.to_user_id === user?.id ? t.debt_detail.you : item.to_user_name;
         
         return (
-            <View key={`${item.from_user_id}-${item.to_user_id}-${item.amount}`} className="bg-white dark:bg-slate-800 p-4 rounded-xl mb-3 border border-slate-200 dark:border-slate-700 shadow-sm">
+            <View key={`${item.from_user_id}-${item.to_user_id}-${item.amount}`} className="bg-white dark:bg-slate-800 p-4 rounded-xl mb-3 border border-white dark:border-slate-700 shadow-sm">
                  <View className="flex-row items-center mb-2">
                     <Text className="text-slate-800 dark:text-white text-lg font-medium">
                         <Text className="font-bold">{fromName}</Text> <Text className="font-extrabold mx-1">{t.debt_detail.owes}</Text> <Text className="font-bold">{toName}</Text>
@@ -157,7 +161,7 @@ export const GroupDebtDetailScreen = () => {
 
 
     return (
-        <SafeAreaView edges={['top']} className="flex-1 bg-slate-50 dark:bg-slate-900">
+        <SafeAreaView edges={['top']} className="flex-1 bg-slate-100 dark:bg-slate-900">
             {/* Header / Navigation Bar Placeholder */}
             <View style={{
                 paddingHorizontal: 4,
@@ -188,12 +192,12 @@ export const GroupDebtDetailScreen = () => {
 
 
                 {/* 2. Summary Card */}
-                 <View className="bg-white dark:bg-slate-800 rounded-2xl p-6 mb-6 items-center border border-slate-200 dark:border-slate-700 shadow-sm">
+                 <View className="bg-white dark:bg-slate-800 rounded-2xl p-6 mb-6 items-center border border-white dark:border-slate-700 shadow-sm">
                     <Text className="text-slate-500 dark:text-slate-400 text-sm font-uppercase mb-2">
                         {isPositive ? t.debt_detail.total_receive : t.debt_detail.total_pay}
                     </Text>
                     <Text className={`text-4xl font-bold ${isPositive ? 'text-emerald-500 dark:text-emerald-400' : 'text-rose-500 dark:text-rose-400'}`}>
-                        {Math.round(absNetBalance).toLocaleString('en-US')} {balanceSummary?.currency === 'VND' ? 'đ' : balanceSummary?.currency}
+                        {Math.round(absNetBalance).toLocaleString('en-US')} {displayCurrency === 'VND' ? 'đ' : displayCurrency}
                     </Text>
                  </View>
 

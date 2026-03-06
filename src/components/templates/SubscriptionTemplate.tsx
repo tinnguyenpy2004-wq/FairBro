@@ -1,12 +1,12 @@
 import React from 'react';
 import {
-    View, StyleSheet, TouchableOpacity, ScrollView,
+    View, StyleSheet, TouchableOpacity, ScrollView, ActivityIndicator
 } from 'react-native';
 import { Text } from '../atoms/Text/Text';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Colors } from '@/constants/Colors';
 
-export function SubscriptionTemplate({ color, features, onSubscribe, onBack }: any) {
+export function SubscriptionTemplate({ color, features, currentPackage, isPurchasing, onSubscribe, onBack }: any) {
     return (
         <View style={[styles.container, { backgroundColor: color.background }]}>
             {/* Handle for ActionSheet feel */}
@@ -70,9 +70,16 @@ export function SubscriptionTemplate({ color, features, onSubscribe, onBack }: a
 
                         <TouchableOpacity
                             onPress={onSubscribe}
-                            style={[styles.primaryBtn, { backgroundColor: '#E67E22' }]}
+                            disabled={isPurchasing}
+                            style={[styles.primaryBtn, { backgroundColor: isPurchasing ? '#F39C12' : '#E67E22' }]}
                         >
-                            <Text style={styles.primaryBtnText}>Đăng ký chỉ với 59.000 đ/tháng</Text>
+                            {isPurchasing ? (
+                                <ActivityIndicator color="#FFF" />
+                            ) : (
+                                <Text style={styles.primaryBtnText}>
+                                    {currentPackage ? `Đăng ký chỉ với ${currentPackage.product.priceString}` : 'Đang tải giá...'}
+                                </Text>
+                            )}
                         </TouchableOpacity>
                     </View>
 

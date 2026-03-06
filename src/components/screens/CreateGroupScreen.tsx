@@ -5,11 +5,16 @@ import { useNavigation } from '@react-navigation/native';
 import { useCreateGroupViewModel } from '@/viewmodels/useCreateGroup';
 import { Colors } from '@/constants/Colors';
 import { useColorScheme } from "nativewind";
+import { useAuthStore } from '@/services/store/auth.store';
+import { useLanguageStore } from '@/services/store/language.store';
+
 export default function CreateGroupScreen() {
   const { colorScheme } = useColorScheme();
   const theme = colorScheme || 'light';
   const color = Colors[theme];
   const navigation = useNavigation();
+  const user = useAuthStore((state) => state.user);
+  const t = useLanguageStore((state) => state.t);
 
   const vm = useCreateGroupViewModel();
 
@@ -18,15 +23,33 @@ export default function CreateGroupScreen() {
       await vm.submit();
       Toast.show({
         type: 'success',
-        text1: 'Thành công',
-        text2: 'Tạo nhóm thành công 🎉'
+        text1: t.common.success,
+        text2: t.create_group.create_success
       });
       navigation.goBack();
-    } catch (e: any) {
+    } catch (err: any) {
+      if (err.message === 'GROUP_NAME_REQUIRED') {
+        Toast.show({
+          type: 'error',
+          text1: t.common.error,
+          text2: t.create_group.error_name_required,
+        });
+        return;
+      }
+      if (err.message === 'CATEGORY_REQUIRED') {
+        Toast.show({
+          type: 'error',
+          text1: t.common.error,
+          text2: t.create_group.error_category_required,
+        });
+        return;
+      }
+      
+      const beError = err?.response?.data?.message || err?.response?.data?.detail;
       Toast.show({
         type: 'error',
-        text1: 'Lỗi',
-        text2: 'Không thể tạo nhóm'
+        text1: t.create_group.error_create_failed,
+        text2: typeof beError === 'string' ? beError : t.common.error_occurred,
       });
     }
   };

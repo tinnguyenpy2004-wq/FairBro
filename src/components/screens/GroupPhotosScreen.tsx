@@ -23,6 +23,7 @@ import Toast from "react-native-toast-message";
 import { Colors } from "@/constants/Colors";
 import { useLanguageStore } from "@/services/store/language.store";
 import { useFocusEffect } from "@react-navigation/native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 interface Props {
   groupId: string;
@@ -37,6 +38,7 @@ export function GroupPhotosScreen({ groupId }: Props) {
   const { colorScheme } = useColorScheme();
   const colors = Colors[colorScheme || "light"];
   const t = useLanguageStore((s) => s.t);
+  const insets = useSafeAreaInsets();
 
   const [images, setImages] = useState<AttachmentItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -124,7 +126,7 @@ export function GroupPhotosScreen({ groupId }: Props) {
                 color={colors.subText}
               />
               <Text style={{ color: colors.subText, marginTop: 10 }}>
-                Chưa có ảnh nào
+                {t.group_detail?.no_photos || "Chưa có ảnh nào"}
               </Text>
             </View>
           }
@@ -132,7 +134,7 @@ export function GroupPhotosScreen({ groupId }: Props) {
       )}
 
       {/* FULLSCREEN VIEWER */}
-      <Modal visible={!!selectedImage} transparent>
+      <Modal visible={!!selectedImage} transparent onRequestClose={() => setSelectedImage(null)}>
         <View style={styles.modalContainer}>
           <StatusBar hidden />
           <TouchableOpacity
@@ -149,7 +151,7 @@ export function GroupPhotosScreen({ groupId }: Props) {
                 style={styles.fullImage}
                 resizeMode="contain"
               />
-              <View style={styles.footer}>
+              <View style={[styles.footer, { paddingBottom: insets.bottom + 20 }]}>
                 <Text style={styles.footerText}>
                   {t.gallery.uploaded_by}:{" "}
                   {selectedImage.uploaded_by?.full_name || "Guest"}

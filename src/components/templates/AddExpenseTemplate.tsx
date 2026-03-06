@@ -17,9 +17,10 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Toast from "react-native-toast-message";
 import { Text } from "../atoms/Text/Text";
 import { Button } from "../atoms/Button/Button";
-import { Input } from "../atoms/Input/Input"; // Restore Input if available, or usage of simple TextInput
+import { Input } from "../atoms/Input/Input";
 import { PickerRow } from "../molecules/PickerRow/PickerRow";
 import { Colors } from "../../constants/Colors";
+import { CustomModal } from "@/components/molecules/CustomModal/CustomModal";
 import { GroupMember } from "@/domain/models/Group";
 import { useLanguageStore } from "@/services/store/language.store";
 import { useAuthStore } from "@/services/store/auth.store";
@@ -89,6 +90,7 @@ export function AddExpenseTemplate({
   const [categoryId, setCategoryId] = useState<string | undefined>(undefined);
   const [isAdding, setIsAdding] = useState(false);
   const [showImageModal, setShowImageModal] = useState(false);
+  const [imageToDelete, setImageToDelete] = useState<string | null>(null);
 
   // SPLIT LOGIC STATE
   const [splitType, setSplitType] = useState<SplitType>("equal");
@@ -360,6 +362,7 @@ export function AddExpenseTemplate({
       <ScrollView
         contentContainerStyle={{ flexGrow: 1, padding: 16, paddingBottom: 100 }}
         keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
       >
         {/* INPUT FORM WITHOUT CARD */}
         <Input
@@ -401,7 +404,16 @@ export function AddExpenseTemplate({
                   onPress={() => setCategoryId(item.id)}
                   style={[
                     styles.categoryItem,
-                    { backgroundColor: selected ? color.primary : color.input },
+                    { 
+                      backgroundColor: selected ? color.primary : (isDark ? color.input : cardColor),
+                      ...(selected || isDark ? {} : {
+                         shadowColor: "#000",
+                         shadowOffset: { width: 0, height: 1 },
+                         shadowOpacity: 0.05,
+                         shadowRadius: 2,
+                         elevation: 2,
+                      })
+                    },
                   ]}
                 >
                   <Text style={styles.categoryIcon}>{item.icon}</Text>
@@ -434,9 +446,33 @@ export function AddExpenseTemplate({
           <TouchableOpacity
             style={[
               styles.imagePicker,
-              { backgroundColor: color.input, borderColor: color.border },
+              { 
+                backgroundColor: isDark ? color.input : cardColor, 
+                borderColor: color.border,
+                ...(isDark ? {} : {
+                  shadowColor: "#000",
+                  shadowOffset: { width: 0, height: 1 },
+                  shadowOpacity: 0.05,
+                  shadowRadius: 2,
+                  elevation: 2,
+                })
+              },
             ]}
-            onPress={() => setShowImageModal(true)}
+            onPress={() => {
+              /*
+              const user = useAuthStore.getState().user;
+              if (user?.subscription_tier === "pro") {
+                setShowImageModal(true);
+              } else {
+                Toast.show({
+                  type: 'error',
+                  text1: 'Tính năng FairBro Pro',
+                  text2: 'Vui lòng nâng cấp Pro để đính kèm hóa đơn/ảnh.',
+                });
+              }
+              */
+              setShowImageModal(true);
+            }}
           >
             <MaterialCommunityIcons
               name="camera-plus"
@@ -455,19 +491,7 @@ export function AddExpenseTemplate({
               </TouchableOpacity>
               <TouchableOpacity
                 style={[styles.removeBtn, { backgroundColor: cardColor }]}
-                onPress={() =>
-                  Alert.alert(
-                    t.upload?.delete_confirm || "Delete?",
-                    t.upload?.delete_desc || "Sure?",
-                    [
-                      { text: "Cancel" },
-                      {
-                        text: t.upload?.delete || "Delete",
-                        onPress: () => onRemoveImage(img.uri),
-                      },
-                    ],
-                  )
-                }
+                onPress={() => setImageToDelete(img.uri)}
               >
                 <MaterialCommunityIcons
                   name="close-circle"
@@ -554,6 +578,13 @@ export function AddExpenseTemplate({
                         borderRadius: 6,
                         backgroundColor:
                           splitType === type ? color.card : "transparent",
+                        ...(splitType === type && !isDark ? {
+                          shadowColor: "#000",
+                          shadowOffset: { width: 0, height: 1 },
+                          shadowOpacity: 0.1,
+                          shadowRadius: 1,
+                          elevation: 1,
+                        } : {})
                       }}
                     >
                       <Text
@@ -574,13 +605,19 @@ export function AddExpenseTemplate({
           </View>
         </View>
 
-        {/* === SPLIT LIST SECTION === */}
         <View
           style={{
             backgroundColor: cardColor,
             borderRadius: 16,
             overflow: "hidden",
             flex: 1,
+            shadowColor: isDark ? "transparent" : "#000",
+            shadowOffset: { width: 0, height: 1 },
+            shadowOpacity: isDark ? 0 : 0.05,
+            shadowRadius: 2,
+            elevation: isDark ? 0 : 2,
+            borderWidth: isDark ? 1 : 0,
+            borderColor: color.border,
           }}
         >
           {members.map((member, index) => {
@@ -625,7 +662,7 @@ export function AddExpenseTemplate({
                   {/* EQUAL MODE */}
                   {splitType === "equal" && (
                     <Text
-                      style={{ color: isSelected ? textColor : subTextColor }}
+                      style={{ color: isSelected ? textColor : subTextColor, paddingVertical: 4 }}
                     >
                       {isSelected
                         ? `${Math.round(share).toLocaleString("en-US")} ${currency === "VND" ? "₫" : currency}`
@@ -644,11 +681,12 @@ export function AddExpenseTemplate({
                             fontSize: 16,
                             fontWeight: "bold",
                             color: textColor,
+                            paddingVertical: 4,
                           }}
                         >
                           {splitData.value}x
                         </Text>
-                        <Text style={{ fontSize: 10, color: subTextColor }}>
+                        <Text style={{ fontSize: 10, color: subTextColor, paddingVertical: 2 }}>
                           {Math.round(share)
                             .toLocaleString("en-US")}{" "}
                           {currency === "VND" ? "₫" : currency}
@@ -836,6 +874,22 @@ export function AddExpenseTemplate({
           </View>
         </TouchableOpacity>
       </Modal>
+
+      <CustomModal
+        visible={!!imageToDelete}
+        title={t.upload?.delete_confirm || "Xóa ảnh?"}
+        message={t.upload?.delete_desc || "Bạn có chắc muốn xóa ảnh này?"}
+        confirmText={t.upload?.delete || "Xóa"}
+        cancelText={t.upload?.cancel || "Hủy"}
+        onCancel={() => setImageToDelete(null)}
+        onConfirm={() => {
+          if (imageToDelete) {
+            onRemoveImage(imageToDelete);
+            setImageToDelete(null);
+          }
+        }}
+        isDestructive={true}
+      />
     </KeyboardAvoidingView>
   );
 }
@@ -852,7 +906,7 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     marginRight: 10,
   },
-  amountInput: { fontSize: 32, fontWeight: "bold", flex: 1 },
+  amountInput: { fontSize: 32, fontWeight: "bold", flex: 1, paddingVertical: 10, lineHeight: 40 },
   categoryRow: {
     marginBottom: 16,
   },

@@ -36,7 +36,7 @@ export function GroupDetailTemplate({
   const t = useLanguageStore((s) => s.t);
 
   return (
-    <View style={[styles.container, { paddingBottom: insets.bottom, backgroundColor: isDark ? "#020617" : "#F8FAFC" }]}>
+    <View style={[styles.container, { paddingBottom: insets.bottom, backgroundColor: isDark ? "#020617" : "#F1F5F9" }]}>
       <View style={{ paddingTop: insets.top, backgroundColor: isDark ? "#1D2A3A" : "#FFFFFF" }}>
         <Header 
           title={title} 

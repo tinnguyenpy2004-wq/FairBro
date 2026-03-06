@@ -15,34 +15,47 @@ import {
   Platform,
   Alert,
   ActivityIndicator,
+  AppState,
+  AppStateStatus,
 } from "react-native";
 import Toast from "react-native-toast-message";
 import { SubscriptionTemplate } from "../templates/SubscriptionTemplate";
 import { Colors } from "@/constants/Colors";
+import { CustomModal } from "@/components/molecules/CustomModal/CustomModal";
+// import Purchases from "react-native-purchases";
 
+
+import { useThemeStore } from "@/services/store/theme.store";
 
 export default function SettingsScreen() {
   const user = useUserStore((s) => s.user);
   const fetchUserProfile = useUserStore((s) => s.fetchUserProfile);
   const updateProfile = useUserStore((s) => s.updateProfile);
+  const refreshAuthProfile = useAuthStore((s) => s.refreshProfile);
   const isLoading = useUserStore((s) => s.isLoading);
   const logout = useAuthStore((s) => s.logout);
 
   const [editModalVisible, setEditModalVisible] = useState(false);
+  const [unsavedModalVisible, setUnsavedModalVisible] = useState(false);
   const [newName, setNewName] = useState("");
   const [newAvatar, setNewAvatar] = useState("");
-  const [subscriptionModalVisible, setSubscriptionModalVisible] = useState(false);
-
-  const features = [
-    { label: 'Upload ảnh chi tiêu' },
-    { label: 'Tạo nhóm không giới hạn' },
-    { label: 'Thông báo của app' },
-    { label: 'Không quảng cáo' },
-  ];
-
-  const { colorScheme, toggleColorScheme } = useColorScheme();
+  
+  const { colorScheme, toggleColorScheme, setColorScheme } = useColorScheme();
   const theme = colorScheme === "dark" ? "dark" : "light";
   const color = Colors[theme];
+  
+  const setThemeStore = useThemeStore((s) => s.setTheme);
+
+  const handleToggleTheme = () => {
+    // NativeWind toggle
+    toggleColorScheme();
+    // Also save new preference to AsyncStorage
+    const newTheme = colorScheme === 'dark' ? 'light' : 'dark';
+    setThemeStore(newTheme);
+    if (setColorScheme) {
+        setColorScheme(newTheme); // Force sync if nativewind is lagging
+    }
+  };
 
   const handleOpenEdit = () => {
     setNewName(user?.name || "");
@@ -50,10 +63,19 @@ export default function SettingsScreen() {
     setEditModalVisible(true);
   };
 
+  const handleCloseEdit = () => {
+    if (newName.trim() !== (user?.name || "")) {
+      setUnsavedModalVisible(true);
+    } else {
+      setEditModalVisible(false);
+    }
+  };
+
   const handleSaveProfile = async () => {
     try {
       await updateProfile({ full_name: newName });
       await fetchUserProfile(); // Refresh data to ensure all fields like email are present
+      await refreshAuthProfile(); // Sync AuthStore
       setEditModalVisible(false);
       Toast.show({
         type: "success",
@@ -84,28 +106,21 @@ export default function SettingsScreen() {
 
   const loginAsGuest = useAuthStore((s) => s.loginAsGuest);
 
+  const [deleteModalVisible, setDeleteModalVisible] = useState(false);
+
   const handleDeleteAccount = () => {
-    Alert.alert(
-      t.settings.delete_confirmation_title,
-      t.settings.delete_confirmation_message,
-      [
-        { text: t.settings.cancel, style: "cancel" },
-        {
-          text: t.settings.delete_account,
-          style: "destructive",
-          onPress: async () => {
-            try {
-              await deleteAccount();
-              await logout();
-              await loginAsGuest(); // Auto-login as guest
-              // AppNavigator will handle the transition to MainStack based on the new token
-            } catch (error) {
-              Alert.alert("Error", "Failed to delete account");
-            }
-          },
-        },
-      ],
-    );
+    setDeleteModalVisible(true);
+  };
+
+  const confirmDeleteAccount = async () => {
+    setDeleteModalVisible(false);
+    try {
+      await deleteAccount();
+      await logout();
+      await loginAsGuest();
+    } catch (error) {
+      Toast.show({ type: "error", text1: "Lỗi", text2: "Failed to delete account" });
+    }
   };
 
   const loginWithGoogle = () =>
@@ -121,14 +136,77 @@ export default function SettingsScreen() {
       routes: [{ name: 'Main' }],
     });
   };
+
+  /*
+  useEffect(() => {
+    const fetchOfferingsAndInfo = async () => {
+      try {
+        // Fetch Offerings
+        const offerings = await Purchases.getOfferings();
+        if (offerings.current !== null && offerings.current.availablePackages.length !== 0) {
+          setCurrentPackage(offerings.current.availablePackages[0]);
+        }
+        
+        // Fetch current Subscription Status
+        const customerInfo = await Purchases.getCustomerInfo();
+        if (typeof customerInfo.entitlements.active['FairBro Pro'] !== "undefined") {
+          setIsPro(true);
+        } else {
+          setIsPro(false);
+        }
+      } catch (e) {
+        console.error("Error fetching RevenueCat info", e);
+      }
+    };
+
+    // 1. Lần đầu Component Mount hoặc đổi trạng thái Modal
+    fetchOfferingsAndInfo();
+
+    // 2. Lắng nghe trạng thái App để tự chạy lại khi User từ Cài Đặt/Google Play quay lại App
+    const subscription = AppState.addEventListener('change', (nextAppState) => {
+      if (nextAppState === 'active') {
+        fetchOfferingsAndInfo();
+      }
+    });
+
+    return () => {
+      subscription.remove();
+    };
+  }, [subscriptionModalVisible]);
+
   const handleUpgradePremium = () => {
     setSubscriptionModalVisible(true);
   };
 
-  const handleSubscribe = () => {
-    setSubscriptionModalVisible(false);
-    Alert.alert(t.common?.info || "Thông báo", "Đăng ký thành công!");
+  const handleSubscribe = async () => {
+    if (!currentPackage) {
+      Alert.alert("Lỗi", "Đang tải dữ liệu gói, vui lòng thử lại sau.");
+      return;
+    }
+    
+    try {
+      setIsPurchasing(true);
+      const { customerInfo } = await Purchases.purchasePackage(currentPackage);
+      
+      // Kiểm tra xem user có quyền Premium chưa (Tên entitlement là 'FairBro Pro' theo cấu hình)
+      if (typeof customerInfo.entitlements.active['FairBro Pro'] !== "undefined") {
+        Alert.alert(t.common?.info || "Thông báo", "Đăng ký thành công! Bạn đã là thành viên Premium.");
+        setSubscriptionModalVisible(false);
+        // Wait for webhook to hit BE
+        setTimeout(async () => {
+          await fetchUserProfile();
+          await refreshAuthProfile(); // Sync AuthStore
+        }, 3000);
+      }
+    } catch (error: any) {
+      if (!error.userCancelled) {
+         Alert.alert("Lỗi thanh toán", error.message);
+      }
+    } finally {
+      setIsPurchasing(false);
+    }
   };
+  */
 
   return (
     <>
@@ -140,17 +218,30 @@ export default function SettingsScreen() {
         notificationsEnabled={notifications}
         onLogout={handleLogout}
         colorScheme={colorScheme}
-        onToggleTheme={toggleColorScheme}
+        onToggleTheme={handleToggleTheme}
         language={language}
         onSelectLanguage={setLanguage}
         t={t}
         onEditProfile={handleOpenEdit}
         onDeleteProfile={user?.email ? handleDeleteAccount : undefined}
         onSignInGoogle={loginWithGoogle}
-        onUpgradePremium={handleUpgradePremium}
+        // onUpgradePremium={handleUpgradePremium}
+        // isPro={isPro}
+      />
+
+      <CustomModal 
+        visible={deleteModalVisible}
+        title={t.settings.delete_confirmation_title}
+        message={t.settings.delete_confirmation_message}
+        confirmText={t.settings.delete_account}
+        cancelText={t.settings.cancel}
+        onConfirm={confirmDeleteAccount}
+        onCancel={() => setDeleteModalVisible(false)}
+        isDestructive={true}
       />
 
       {/* Subscription ActionSheet (Modal) */}
+      {/*
       <Modal
         animationType="slide"
         transparent={true}
@@ -167,6 +258,8 @@ export default function SettingsScreen() {
               <SubscriptionTemplate
                 color={color}
                 features={features}
+                currentPackage={currentPackage}
+                isPurchasing={isPurchasing}
                 onSubscribe={handleSubscribe}
                 onBack={() => setSubscriptionModalVisible(false)}
               />
@@ -174,6 +267,7 @@ export default function SettingsScreen() {
           </View>
         </TouchableOpacity>
       </Modal>
+      */}
 
 
       {/* Simple Edit Modal */}
@@ -181,19 +275,24 @@ export default function SettingsScreen() {
         animationType="slide"
         transparent={true}
         visible={editModalVisible}
-        onRequestClose={() => setEditModalVisible(false)}
+        onRequestClose={handleCloseEdit}
       >
         <KeyboardAvoidingView
-          behavior={Platform.OS === "ios" ? "padding" : "height"}
-          className="flex-1 justify-end bg-black/50"
+          behavior={Platform.OS === "ios" ? "padding" : "padding"}
+          className="flex-1"
         >
-          <View className="bg-white dark:bg-slate-800 rounded-t-3xl p-6 shadow-xl">
+          <TouchableOpacity 
+             style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.5)' }} 
+             activeOpacity={1} 
+             onPress={handleCloseEdit} 
+          />
+          <View className="bg-white dark:bg-slate-800 rounded-t-3xl p-6 shadow-xl pb-10">
             <View className="flex-row justify-between items-center mb-6">
               <Text className="text-xl font-bold text-slate-900 dark:text-white">
                 {t.settings.edit_profile}
               </Text>
               <TouchableOpacity
-                onPress={() => setEditModalVisible(false)}
+                onPress={handleCloseEdit}
                 activeOpacity={0.7}
               >
                 <Text className="text-slate-500 dark:text-slate-400 text-base">
@@ -234,6 +333,21 @@ export default function SettingsScreen() {
           </View>
         </KeyboardAvoidingView>
       </Modal>
+
+      <CustomModal
+        visible={unsavedModalVisible}
+        title={t.settings.unsaved_changes_title || "Chưa lưu thay đổi"}
+        message={t.settings.unsaved_changes_msg || "Bạn có sửa tên mà chưa lưu. Bạn có chắc chắn muốn thoát?"}
+        confirmText={t.group_settings?.discard || "Thoát"}
+        cancelText={t.common?.cancel || "Hủy"}
+        onConfirm={() => {
+          setUnsavedModalVisible(false);
+          setNewName(user?.name || "");
+          setEditModalVisible(false);
+        }}
+        onCancel={() => setUnsavedModalVisible(false)}
+        isDestructive={true}
+      />
     </>
   );
 }

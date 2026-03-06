@@ -13,3 +13,9 @@ export async function getDeviceId() {
 
   return deviceId;
 }
+
+export async function resetDeviceId() {
+  const newId = uuid.v4().toString();
+  await AsyncStorage.setItem(DEVICE_ID_KEY, newId);
+  return newId;
+}

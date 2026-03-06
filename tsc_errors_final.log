@@ -1,0 +1,9 @@
+src/components/screens/ExpenseDetailScreen.tsx(2,10): error TS2614: Module '"@/components/atoms/Text/AppText"' has no exported member 'Text'. Did you mean to use 'import Text from "@/components/atoms/Text/AppText"' instead?
+src/components/screens/LoginScreen.tsx(11,7): error TS2322: Type 'string | null' is not assignable to type 'string | undefined'.
+  Type 'null' is not assignable to type 'string | undefined'.
+src/components/templates/LoginTemplate.tsx(3,25): error TS2307: Cannot find module '@/components/molecules/BrandHeader' or its corresponding type declarations.
+src/viewmodels/useAuthExpo.ts(10,41): error TS2339: Property 'setAuth' does not exist on type 'AuthState'.
+src/viewmodels/useAuthExpo.ts(48,39): error TS2339: Property 'googleLogin' does not exist on type '{ requestMagicLink: (payload: MagicLoginRequestPayload) => Promise<MagicLoginResponse>; exchangeToken: (payload: ExchangeTokenPayload) => Promise<...>; logout: () => Promise<...>; }'.
+src/viewmodels/useAuthExpo.ts(60,31): error TS2339: Property 'login' does not exist on type '{ requestMagicLink: (payload: MagicLoginRequestPayload) => Promise<MagicLoginResponse>; exchangeToken: (payload: ExchangeTokenPayload) => Promise<...>; logout: () => Promise<...>; }'.
+src/viewmodels/useForgotPassword.ts(30,21): error TS2339: Property 'forgotPassword' does not exist on type '{ requestMagicLink: (payload: MagicLoginRequestPayload) => Promise<MagicLoginResponse>; exchangeToken: (payload: ExchangeTokenPayload) => Promise<...>; logout: () => Promise<...>; }'.
+src/viewmodels/useInlineUploadVM.ts(3,10): error TS2305: Module '"@/services/api/upload.api"' has no exported member 'uploadAttachment'.

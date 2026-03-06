@@ -13,18 +13,18 @@ export const useCheckEmail = () => {
       }
 
       if (Platform.OS === "ios") {
-        const gmailUrl = "googlegmail://";
-        const canOpen = await Linking.canOpenURL(gmailUrl);
-        if (canOpen) {
-          await Linking.openURL(gmailUrl);
+        try {
+          await Linking.openURL("googlegmail://");
           return;
+        } catch {
+          try {
+            await Linking.openURL("message://");
+            return;
+          } catch {
+            await Linking.openURL("mailto:");
+            return;
+          }
         }
-      }
-
-      const appleMailUrl = "message://";
-      if (await Linking.canOpenURL(appleMailUrl)) {
-        await Linking.openURL(appleMailUrl);
-        return;
       }
     } catch (error) {
       Toast.show({

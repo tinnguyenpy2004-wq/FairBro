@@ -1,6 +1,6 @@
 export const Colors = {
   light: {
-    background: '#F8F9FB',
+    background: '#F1F5F9', // darker background to contrast with white cards
     card: '#FFFFFF',
     text: '#1E293B',
     subText: '#94A3B8',

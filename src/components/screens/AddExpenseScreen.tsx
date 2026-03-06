@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect } from "react";
+import React, { useState, useCallback, useEffect, useRef } from "react";
 import {
   ActivityIndicator,
   View,
@@ -7,6 +7,8 @@ import {
   TouchableOpacity,
   Image,
   Text as RNText,
+  Keyboard,
+  TouchableWithoutFeedback,
 } from "react-native";
 import { LoadingScreen } from "@/components/atoms/LoadingScreen/LoadingScreen";
 import { Ionicons } from "@expo/vector-icons";
@@ -203,27 +205,66 @@ export default function AddExpenseScreen() {
   }, []);
 
   /* ================= IMAGE HANDLERS ================= */
-  const pickImageLibrary = async () => {
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
-      allowsMultipleSelection: true,
-      quality: 0.7,
-    });
+  const pendingPickerRef = useRef<'camera' | 'library' | null>(null);
 
-    if (!result.canceled) {
-      setImages((prev) => [...prev, ...result.assets]);
+  // This effect fires AFTER showImageModal from the template has been set to false
+  // and gives iOS time to fully dismiss the modal before presenting the system picker.
+  useEffect(() => {
+    if (pendingPickerRef.current) {
+      const action = pendingPickerRef.current;
+      pendingPickerRef.current = null;
+      const timer = setTimeout(async () => {
+        if (action === 'camera') {
+          await doPickCamera();
+        } else {
+          await doPickLibrary();
+        }
+      }, 600);
+      return () => clearTimeout(timer);
     }
+  }, [images]); // We use `images` as a stable dependency; the real trigger is the ref
+
+  const pickImageLibrary = async () => {
+    // Called from the modal button. We defer the actual picker launch.
+    pendingPickerRef.current = 'library';
+    // Force a re-render so the useEffect above runs after modal closes
+    setImages(prev => [...prev]);
   };
 
   const pickImageCamera = async () => {
-    const result = await ImagePicker.launchCameraAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
-      allowsEditing: true,
-      quality: 0.7,
-    });
+    pendingPickerRef.current = 'camera';
+    setImages(prev => [...prev]);
+  };
 
-    if (!result.canceled) {
-      setImages((prev) => [...prev, ...result.assets]);
+  const doPickLibrary = async () => {
+    try {
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images'],
+        allowsMultipleSelection: true,
+        quality: 0.7,
+      });
+      if (!result.canceled) {
+        setImages((prev) => [...prev, ...result.assets]);
+      }
+    } catch (err) {
+      console.error('Library picker error:', err);
+      Toast.show({ type: 'error', text1: 'Lỗi', text2: 'Không thể mở thư viện ảnh' });
+    }
+  };
+
+  const doPickCamera = async () => {
+    try {
+      const result = await ImagePicker.launchCameraAsync({
+        mediaTypes: ['images'],
+        allowsEditing: true,
+        quality: 0.7,
+      });
+      if (!result.canceled) {
+        setImages((prev) => [...prev, ...result.assets]);
+      }
+    } catch (err) {
+      console.error('Camera picker error:', err);
+      Toast.show({ type: 'error', text1: 'Lỗi', text2: 'Không thể mở camera' });
     }
   };
 
@@ -306,14 +347,15 @@ export default function AddExpenseScreen() {
 
   /* ================= MAIN UI ================= */
   return (
-    <View style={{ flex: 1, backgroundColor: isDark ? colors.background : "#fff" }}>
+    <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
       {/* Header */}
       <View
         style={{
           paddingTop: 40,
           paddingHorizontal: 4, 
-          paddingBottom: 0,
-          height: 56 + 40, // height + paddingTop
+          paddingBottom: 8,
+          minHeight: 56 + 40, // minHeight + paddingTop
           flexDirection: "row",
           alignItems: "center",
           backgroundColor: isDark ? "#1D2A3A" : "#FFFFFF",
@@ -328,7 +370,7 @@ export default function AddExpenseScreen() {
            </TouchableOpacity>
         </View>
         
-        <View style={{ alignItems: "center", justifyContent: 'center', height: 56, marginTop: 40 }}>
+        <View style={{ alignItems: "center", justifyContent: 'center' }}>
           <RNText
             style={{
               fontSize: 20,
@@ -364,7 +406,7 @@ export default function AddExpenseScreen() {
       />
 
       {/* Preview Image Modal */}
-      <Modal visible={!!previewUri} transparent animationType="fade">
+      <Modal visible={!!previewUri} transparent animationType="fade" onRequestClose={() => setPreviewUri(null)}>
         <TouchableOpacity
           style={{
             flex: 1,
@@ -385,6 +427,7 @@ export default function AddExpenseScreen() {
         </TouchableOpacity>
       </Modal>
     </View>
+    </TouchableWithoutFeedback>
   );
 }
 

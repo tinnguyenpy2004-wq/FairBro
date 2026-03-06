@@ -42,14 +42,14 @@ export function Header({ title, subTitle, rightText, rightIcon, onRightPress, on
 
 
       {/* Chữ bên phải (Balance) */}
-      <View style={[styles.sideContainer, { alignItems: 'flex-end' }]}>
+      <View style={styles.rightSideContainer}>
         {rightText && (
           <TouchableOpacity onPress={onRightPress} style={styles.rightButton}>
             <Text style={styles.rightText}>{rightText}</Text>
           </TouchableOpacity>
         )}
         {rightIcon && (
-          <TouchableOpacity onPress={onRightPress} style={styles.rightButton}>
+          <TouchableOpacity onPress={onRightPress} style={styles.rightButton} hitSlop={{top: 15, bottom: 15, left: 15, right: 15}}>
              <MaterialCommunityIcons name={rightIcon as any} size={26} color={iconColor} />
           </TouchableOpacity>
         )}
@@ -60,8 +60,8 @@ export function Header({ title, subTitle, rightText, rightIcon, onRightPress, on
 
 const styles = StyleSheet.create({
   container: {
-    height: 56, // Standard height
-    paddingTop: 0, 
+    minHeight: 56, // Standard height but allows expansion
+    paddingVertical: 8, 
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 4,
@@ -75,14 +75,27 @@ const styles = StyleSheet.create({
     zIndex: 10,
   },
   sideContainer: {
-    width: 60,     
+    position: 'absolute',
+    left: 4,
+    width: 60,
+    height: '100%',
     alignItems: 'flex-start',
+    justifyContent: 'center',
+    zIndex: 20,
+  },
+  rightSideContainer: {
+    position: 'absolute',
+    right: 4,
+    height: '100%',
+    alignItems: 'flex-end',
+    justifyContent: 'center',
     zIndex: 20,
   },
   centerContainer: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
+    paddingHorizontal: 60, // Prevent overlapping with absolute buttons
   },
   backButton: {
     padding: 4,
@@ -100,6 +113,7 @@ const styles = StyleSheet.create({
   },
   rightButton: {
     alignItems: 'flex-end',
+    padding: 8,
   },
   rightText: {
     color: '#3b82f6',  

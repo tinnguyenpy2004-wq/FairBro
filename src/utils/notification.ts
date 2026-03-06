@@ -1,63 +1,58 @@
 import * as Notifications from "expo-notifications";
-import Constants from "expo-constants"; // Thêm import này
-import { apiClient } from "@/services/api/axios.client";
-import { getDeviceId } from "@/utils/device";
+import Constants from "expo-constants";
 import { Platform } from "react-native";
 
 export async function setupNotificationChannels() {
   if (Platform.OS === "android") {
-    await Notifications.setNotificationChannelAsync("important-events", {
-      name: "Sự kiện quan trọng",
+    await Notifications.setNotificationChannelAsync("default", {
+      name: "default",
       importance: Notifications.AndroidImportance.MAX,
-      vibrationPattern: [0, 250, 250, 250],
-      lightColor: "#FF231F7C",
-      lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC,
-      sound: "default",
     });
-    console.log("Notification channel 'important-events' created");
+    console.log("Notification channel 'default' created");
   }
 }
 
 export async function registerPushToken() {
   try {
-    const { status } = await Notifications.getPermissionsAsync();
-    let finalStatus = status;
+    if (Platform.OS === "android") {
+      await Notifications.setNotificationChannelAsync("default", {
+        name: "default",
+        importance: Notifications.AndroidImportance.MAX,
+        vibrationPattern: [0, 250, 250, 250],
+        lightColor: "#FF231F7C",
+      });
+    }
 
-    if (status !== "granted") {
-      const { status: requestStatus } = await Notifications.requestPermissionsAsync();
-      finalStatus = requestStatus;
+    const { status: existingStatus } = await Notifications.getPermissionsAsync();
+    let finalStatus = existingStatus;
+
+    if (existingStatus !== "granted") {
+      const { status } = await Notifications.requestPermissionsAsync();
+      finalStatus = status;
     }
 
     if (finalStatus !== "granted") {
-      console.warn("Notification permissions not granted");
+      console.log("Failed to get push token for push notification!");
       return null;
     }
 
-    // Lấy projectId từ EAS config (bắt buộc cho dev build)
-    const projectId = Constants?.expoConfig?.extra?.eas?.projectId;
-    console.log("Using EAS projectId for token:", projectId);
+    console.log("🔥 [NOTIF] Registering push token...");
+    const projectId = Constants?.expoConfig?.extra?.eas?.projectId ?? Constants?.easConfig?.projectId;
     if (!projectId) {
-      console.error("EAS projectId not found in app.json/app.config.js");
+      console.error("❌ [NOTIF] Project ID not found in Constants");
       return null;
     }
+    console.log("ℹ️ [NOTIF] Using Project ID:", projectId);
 
-    const tokenData = await Notifications.getExpoPushTokenAsync({ projectId });
-    const token = tokenData.data;
-    
-
-    console.log("Expo Push Token registered:", token); // Copy cái này để test
-
-    const deviceId = await getDeviceId();
-
-    await apiClient.patch("/api/v1/users/me/push-token", {
-      expo_push_token: token,
-      device_id: deviceId,
+    const tokenData = await Notifications.getExpoPushTokenAsync({
+      projectId,
     });
+    const token = tokenData.data;
+    console.log("✅ [NOTIF] Expo Push Token obtained:", token);
 
-    console.log("Token sent to server successfully");
     return token;
   } catch (error) {
-    console.error("Push token registration failed:", error);
+    console.error("Error registering push token:", error);
     return null;
   }
 }

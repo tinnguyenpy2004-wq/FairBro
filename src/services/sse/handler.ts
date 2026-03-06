@@ -6,7 +6,12 @@ export function handleEvent(event: any) {
   const { event_type, data = {}, message = "", actor_name = "Ai đó" } = event;
   const isForeground = AppState.currentState === "active";
 
-  if (!isForeground) return; // 👈 background để push xử lý
+  console.log("🔍 [SSE Handler] Received event:", event_type, "State:", AppState.currentState);
+
+  if (!isForeground) {
+    console.log("ℹ️ [SSE Handler] Ignored (App in background, Push should handle)");
+    return;
+  }
 
   switch (event_type) {
     case "member_joined": {
@@ -18,6 +23,10 @@ export function handleEvent(event: any) {
           title: "Thành viên mới! 🎉",
           body: `${memberName} vừa vào ${groupName}`,
           sound: true,
+          // @ts-ignore
+          android: {
+            channelId: "default",
+          },
         },
         trigger: null,
       });
@@ -39,6 +48,10 @@ export function handleEvent(event: any) {
           title: "Chi tiêu mới 💰",
           body: `${creator}: ${message || `Thêm ${amount}đ`}`,
           sound: true,
+          // @ts-ignore
+          android: {
+            channelId: "default",
+          },
         },
         trigger: null,
       });
@@ -47,6 +60,51 @@ export function handleEvent(event: any) {
         type: "info",
         text1: "Chi tiêu mới",
         text2: `${amount}đ • ${creator}`,
+      });
+      break;
+    }
+
+    case "payment_request": {
+      const amount = data.amount?.toLocaleString("vi-VN") || "?";
+      const creator = actor_name || "Server";
+
+      Notifications.scheduleNotificationAsync({
+        content: {
+          title: "Yêu cầu thanh toán 💳",
+          body: `${creator} yêu cầu trả ${amount}đ`,
+          sound: true,
+          // @ts-ignore
+          android: { channelId: "default" },
+        },
+        trigger: null,
+      });
+
+      Toast.show({
+        type: "info",
+        text1: "Yêu cầu thanh toán",
+        text2: `${amount}đ từ ${creator}`,
+      });
+      break;
+    }
+
+    case "settlement_confirmed": {
+      const creator = actor_name || "Server";
+
+      Notifications.scheduleNotificationAsync({
+        content: {
+          title: "Thanh toán hoàn tất ✅",
+          body: `${creator} đã xác nhận thanh toán`,
+          sound: true,
+          // @ts-ignore
+          android: { channelId: "default" },
+        },
+        trigger: null,
+      });
+
+      Toast.show({
+        type: "success",
+        text1: "Xác nhận thanh toán",
+        text2: `Đã xong bởi ${creator}`,
       });
       break;
     }
