@@ -34,6 +34,7 @@ import { PaymentStatusCard } from "@/components/molecules/PaymentStatusCard"; //
 import Toast from "react-native-toast-message";
 import { useLanguageStore } from "@/services/store/language.store";
 import { useAuthStore } from "@/services/store/auth.store";
+import { useBlockStore } from "@/services/store/block.store";
 
 export default function GroupDetailScreen() {
   const navigation = useNavigation<any>();
@@ -51,6 +52,7 @@ export default function GroupDetailScreen() {
 
   // Get Current User
   const currentUser = useAuthStore(s => s.user);
+  const blockedUserIds = useBlockStore(s => s.blockedUserIds);
 
   const [tab, setTab] = useState<TabType>("expense");
   const [data, setData] = useState<GroupDetailResponse | null>(null);
@@ -106,10 +108,26 @@ export default function GroupDetailScreen() {
         getTransactionsApi(groupId, 1, 50),
         getMySettlementsApi({ status: 'pending', group_id: groupId })
       ]);
+      // Build blocked user names from the FULL member list (before filtering)
+      const blockedUserNames = new Set<string>();
+      if (groupRes && groupRes.members) {
+        groupRes.members.forEach(m => {
+          if (blockedUserIds.includes(m.user.id)) {
+            blockedUserNames.add(m.user.name);
+          }
+        });
+        // Filter out blocked users from member list
+        groupRes.members = groupRes.members.filter(m => !blockedUserIds.includes(m.user.id));
+      }
       setData(groupRes);
       
-      // transRes is now guaranteed to be Transaction[] thanks to the API update
-      setTransactions(transRes); 
+      // Filter out transactions created by blocked users (match by payer_id OR payer_name)
+      const visibleTrans = transRes.filter(t => {
+        if (t.payer_id && blockedUserIds.includes(t.payer_id)) return false;
+        if (t.payer_name && blockedUserNames.has(t.payer_name)) return false;
+        return true;
+      });
+      setTransactions(visibleTrans); 
       setPendingSettlements(settlementsRes.items || []); 
     } catch (err) {
       Toast.show({
@@ -125,7 +143,7 @@ export default function GroupDetailScreen() {
   useFocusEffect(
     useCallback(() => {
       fetchAllData();
-    }, [groupId])
+    }, [groupId, blockedUserIds])
   );
 
   React.useEffect(() => {
@@ -405,13 +423,13 @@ export default function GroupDetailScreen() {
               </TouchableOpacity>
             )}
 
-            {/* Edit */}
-            {data?.group.owner_id === currentUser?.id && (
-              <TouchableOpacity onPress={() => handleMenuAction('edit')} style={styles.menuItem}>
-                <Ionicons name="create-outline" size={20} color={color.text} />
-                <AppText style={[styles.menuText, { color: color.text }]}>{t.common?.edit || "Edit"}</AppText>
-              </TouchableOpacity>
-            )}
+            {/* Info/Edit for Everyone */}
+            <TouchableOpacity onPress={() => handleMenuAction('edit')} style={styles.menuItem}>
+              <Ionicons name={data?.group.owner_id === currentUser?.id ? "create-outline" : "information-circle-outline"} size={20} color={color.text} />
+              <AppText style={[styles.menuText, { color: color.text }]}>
+                {data?.group.owner_id === currentUser?.id ? (t.common?.edit || "Edit") : (t.group_settings?.title || "Thông tin nhóm")}
+              </AppText>
+            </TouchableOpacity>
 
             {/* Leave / Delete Group */}
             {data?.group.owner_id === currentUser?.id ? (

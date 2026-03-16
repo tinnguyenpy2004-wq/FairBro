@@ -21,6 +21,8 @@ import {
   updateTempMemberApi,
   kickMemberApi
 } from "@/services/api/group.api";
+import { useBlockStore } from "@/services/store/block.store";
+import { reportUserApi, blockUserApi } from "@/services/api/user.api";
 
 export default function GroupEditScreen() {
   const navigation = useNavigation<any>();
@@ -45,6 +47,13 @@ export default function GroupEditScreen() {
   const [deleteModalVisible, setDeleteModalVisible] = useState(false);
   const [memberToDelete, setMemberToDelete] = useState<string | null>(null);
   const [unsavedModalVisible, setUnsavedModalVisible] = useState(false);
+
+  // UGC State
+  const blockUser = useBlockStore((s) => s.blockUser);
+  const unblockUser = useBlockStore((s) => s.unblockUser);
+  const blockedUserIds = useBlockStore((s) => s.blockedUserIds);
+  const [confirmModalVisible, setConfirmModalVisible] = useState(false);
+  const [confirmModalConfig, setConfirmModalConfig] = useState<any>({});
 
   // Fetch Data
   const fetchData = async () => {
@@ -75,7 +84,7 @@ export default function GroupEditScreen() {
         name: newName.trim(),
         custom_group_type: group.group_type || "other"
       });
-      Toast.show({ type: "success", text1: "Thành công", text2: "Đã cập nhật tên nhóm" });
+      Toast.show({ type: "success", text1: t.common?.success || "Thành công", text2: t.group_settings?.update_name_success || "Đã cập nhật tên nhóm" });
       navigation.goBack();
     } catch (err: any) {
       Toast.show({ type: "error", text1: "Lỗi", text2: err?.response?.data?.message || "Lỗi cập nhật" });
@@ -102,7 +111,7 @@ export default function GroupEditScreen() {
             await kickMemberApi(groupId, memberToDelete);
           }
           fetchData(); // Reload
-          Toast.show({ type: "success", text1: "Đã xóa thành viên" });
+          Toast.show({ type: "success", text1: t.group_settings?.delete_member_success || "Đã xóa thành viên" });
       } catch (err: any) {
           const errorCode = err?.response?.data?.error_code;
           let errorMsg = err?.response?.data?.message || t.group_settings?.delete_member_error_debt || "Không thể xóa thành viên";
@@ -123,11 +132,68 @@ export default function GroupEditScreen() {
   };
 
   const handleBack = () => {
-    if (group && newName.trim() !== group.name) {
+    if (group && group.owner_id === currentUser?.id && newName.trim() !== group.name) {
       setUnsavedModalVisible(true);
     } else {
       navigation.goBack();
     }
+  };
+
+  const handleReportMember = (memberId: string) => {
+    setConfirmModalConfig({
+      title: t.group_settings?.report_user || "Báo cáo người dùng",
+      message: t.group_settings?.report_user_msg || "Người dùng này đã đăng nội dung không phù hợp hoặc lăng mạ? Báo cáo sẽ được xử lý trong 24 giờ.",
+      confirmText: t.group_settings?.report || "Báo cáo",
+      onConfirm: async () => {
+        try {
+          setConfirmModalVisible(false);
+          await reportUserApi(memberId);
+          Toast.show({ type: "success", text1: t.group_settings?.report_success || "Thành công", text2: t.group_settings?.report_success_msg || "Chúng tôi sẽ xem xét trong 24h tới." });
+        } catch (e: any) {
+          Toast.show({ type: "error", text1: t.common?.error || "Lỗi", text2: t.group_settings?.report_error || "Lỗi báo cáo" });
+        }
+      }
+    });
+    setConfirmModalVisible(true);
+  };
+
+  const handleBlockMember = (memberId: string) => {
+    const member = members.find(m => m.user.id === memberId);
+    const memberName = member?.user.name || memberId;
+    setConfirmModalConfig({
+      title: t.group_settings?.block_user || "Chặn người dùng",
+      message: t.group_settings?.block_user_msg || "Bạn sẽ không thấy bất kỳ lịch sử chi tiêu nào do người này tạo nữa. Tiếp tục?",
+      confirmText: t.group_settings?.block || "Chặn",
+      onConfirm: async () => {
+        setConfirmModalVisible(false);
+        // Save to local store FIRST - this works without BE
+        blockUser(memberId);
+        Toast.show({ type: "success", text1: t.group_settings?.block_success || "Đã chặn người dùng 🎉" });
+        navigation.goBack();
+        // Try API call silently (best-effort, no error shown if BE unavailable)
+        try {
+          await blockUserApi(memberId);
+        } catch (e) {
+          // BE unavailable - block still saved locally
+          console.log("[Block] API unavailable, saved locally only");
+        }
+      }
+    });
+    setConfirmModalVisible(true);
+  };
+
+  const handleUnblockMember = (memberId: string) => {
+    setConfirmModalConfig({
+      title: t.group_settings?.unblock_user || "Bỏ chặn người dùng",
+      message: t.group_settings?.unblock_user_msg || "Bạn sẽ thấy lại các khoản chi tiêu của người này. Tiếp tục?",
+      confirmText: t.group_settings?.unblock || "Bỏ chặn",
+      onConfirm: () => {
+        setConfirmModalVisible(false);
+        unblockUser(memberId);
+        Toast.show({ type: "success", text1: t.group_settings?.unblock_success || "Đã bỏ chặn người dùng ✅" });
+      }
+    });
+    setConfirmModalVisible(true);
   };
 
   const handleAddMember = async (name: string) => {
@@ -138,9 +204,9 @@ export default function GroupEditScreen() {
     try {
       await addTempMemberApi(groupId, name.trim());
       fetchData();
-      Toast.show({ type: "success", text1: "Đã thêm thành viên" });
+      Toast.show({ type: "success", text1: t.group_settings?.add_member_success || "Đã thêm thành viên" });
     } catch (err) {
-      Toast.show({ type: "error", text1: "Lỗi thêm thành viên" });
+      Toast.show({ type: "error", text1: t.group_settings?.add_member_error || "Lỗi thêm thành viên" });
     } finally {
       setIsAdding(false);
     }
@@ -181,9 +247,11 @@ export default function GroupEditScreen() {
             <MaterialCommunityIcons name="close" size={24} color={isDark ? "white" : "black"} />
          </TouchableOpacity>
          <Text className="text-xl font-bold text-slate-800 dark:text-white">{t.group_settings?.edit_group || "Chỉnh sửa nhóm"}</Text>
-         <TouchableOpacity onPress={handleSaveName} disabled={saving} hitSlop={{top: 15, bottom: 15, left: 15, right: 15}} style={{ padding: 4 }}>
-            {saving ? <ActivityIndicator color="#3B82F6" /> : <Text className="text-blue-500 font-bold text-lg">Lưu</Text>}
-         </TouchableOpacity>
+         {group?.owner_id === currentUser?.id ? (
+           <TouchableOpacity onPress={handleSaveName} disabled={saving} hitSlop={{top: 15, bottom: 15, left: 15, right: 15}} style={{ padding: 4 }}>
+              {saving ? <ActivityIndicator color="#3B82F6" /> : <Text className="text-blue-500 font-bold text-lg">{t.group_settings?.save || "Lưu"}</Text>}
+           </TouchableOpacity>
+         ) : <View style={{ width: 40 }} />}
       </View>
 
       <KeyboardAvoidingView 
@@ -198,6 +266,7 @@ export default function GroupEditScreen() {
              <TextInput 
                 value={newName}
                 onChangeText={setNewName}
+                editable={group?.owner_id === currentUser?.id}
                 style={{ fontSize: 18 }}
                 className="bg-white dark:bg-slate-800 text-slate-900 dark:text-white p-4 rounded-xl shadow-sm"
              />
@@ -206,9 +275,11 @@ export default function GroupEditScreen() {
         {/* Members */}
         <View className="flex-row justify-between items-center mb-2">
             <Text className="text-slate-900 dark:text-white font-bold text-base">{t.group_detail?.members || "Thành viên"} ({members.length})</Text>
-            <TouchableOpacity onPress={() => setIsAdding(true)}>
-                <Text className="text-blue-500 font-bold">+ {t.group_detail?.add_member || "Thêm"}</Text>
-            </TouchableOpacity>
+            {group?.owner_id === currentUser?.id && (
+              <TouchableOpacity onPress={() => setIsAdding(true)}>
+                  <Text className="text-blue-500 font-bold">+ {t.group_detail?.add_member || "Thêm"}</Text>
+              </TouchableOpacity>
+            )}
         </View>
 
         <View className="bg-white dark:bg-slate-800 rounded-xl shadow-sm overflow-hidden mb-10">
@@ -224,7 +295,7 @@ export default function GroupEditScreen() {
                             defaultValue={m.user.name}
                             className="text-slate-900 dark:text-white font-semibold text-base"
                             onEndEditing={(e) => handleUpdateMemberName(m.user.id, e.nativeEvent.text)}
-                            editable={m.is_active}
+                            editable={m.is_active && group?.owner_id === currentUser?.id}
                         />
                          <View className="flex-row items-center mt-1">
                            <Text className="text-slate-400 text-xs mr-2">{m.role === 'owner' ? t.common?.admin || "Admin" : t.common?.member || "Member"}</Text>
@@ -235,12 +306,32 @@ export default function GroupEditScreen() {
                            )}
                          </View>
                     </View>
-                    {/* Only show delete if not owner or me (logic simplification) */}
-                    {m.is_active && m.user.id !== group?.owner_id && (
-                        <TouchableOpacity onPress={() => handleDeletePress(m.user.id)}>
-                             <MaterialCommunityIcons name="minus-circle-outline" size={24} color="#EF4444" />
+                    <View className="flex-row items-center gap-2">
+                      {/* Report User */}
+                      {m.user.id !== currentUser?.id && (
+                        <TouchableOpacity onPress={() => handleReportMember(m.user.id)}>
+                          <MaterialCommunityIcons name="alert-octagon-outline" size={24} color="#f59e0b" />
                         </TouchableOpacity>
-                    )}
+                      )}
+                      {/* Block / Unblock User */}
+                       {m.user.id !== currentUser?.id && (
+                         blockedUserIds.includes(m.user.id) ? (
+                           <TouchableOpacity onPress={() => handleUnblockMember(m.user.id)}>
+                             <MaterialCommunityIcons name="account-check" size={24} color="#22c55e" />
+                           </TouchableOpacity>
+                         ) : (
+                           <TouchableOpacity onPress={() => handleBlockMember(m.user.id)}>
+                             <MaterialCommunityIcons name="cancel" size={24} color="#94a3b8" />
+                           </TouchableOpacity>
+                         )
+                       )}
+                      {/* Delete Member - ONLY OWNER CAN DELETE OTHERS */}
+                      {m.is_active && group?.owner_id === currentUser?.id && m.user.id !== currentUser?.id && (
+                          <TouchableOpacity onPress={() => handleDeletePress(m.user.id)}>
+                               <MaterialCommunityIcons name="minus-circle-outline" size={24} color="#EF4444" />
+                          </TouchableOpacity>
+                      )}
+                    </View>
                 </View>
             ))}
 
@@ -330,6 +421,39 @@ export default function GroupEditScreen() {
                 }}
               >
                 <Text style={isDark ? styles.deleteButtonTextDark : styles.deleteButtonTextLight}>{t.group_settings?.discard || "Thoát"}</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Custom Confirmation Modal for Report/Block */}
+      <Modal
+        animationType="fade"
+        transparent={true}
+        visible={confirmModalVisible}
+        onRequestClose={() => setConfirmModalVisible(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={[styles.modalContent, { backgroundColor: isDark ? '#1E293B' : 'white' }]}>
+            <Text style={[styles.modalTitle, { color: isDark ? 'white' : 'black' }]}>
+              {confirmModalConfig.title}
+            </Text>
+            <Text style={[styles.modalMessage, { color: isDark ? '#CBD5E1' : '#64748B' }]}>
+              {confirmModalConfig.message}
+            </Text>
+            <View style={styles.modalButtons}>
+              <TouchableOpacity 
+                style={[styles.modalButton, isDark ? styles.cancelButtonDark : styles.cancelButtonLight]} 
+                onPress={() => setConfirmModalVisible(false)}
+              >
+                <Text style={isDark ? styles.cancelButtonTextDark : styles.cancelButtonTextLight}>{t.common?.cancel || "Hủy"}</Text>
+              </TouchableOpacity>
+              <TouchableOpacity 
+                style={[styles.modalButton, isDark ? styles.deleteButtonDark : styles.deleteButtonLight]} 
+                onPress={confirmModalConfig.onConfirm}
+              >
+                <Text style={isDark ? styles.deleteButtonTextDark : styles.deleteButtonTextLight}>{confirmModalConfig.confirmText}</Text>
               </TouchableOpacity>
             </View>
           </View>

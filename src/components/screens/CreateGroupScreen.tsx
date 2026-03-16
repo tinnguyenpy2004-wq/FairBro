@@ -7,6 +7,7 @@ import { Colors } from '@/constants/Colors';
 import { useColorScheme } from "nativewind";
 import { useAuthStore } from '@/services/store/auth.store';
 import { useLanguageStore } from '@/services/store/language.store';
+import { hasProfanity } from '@/utils/profanityFilter';
 
 export default function CreateGroupScreen() {
   const { colorScheme } = useColorScheme();
@@ -19,6 +20,15 @@ export default function CreateGroupScreen() {
   const vm = useCreateGroupViewModel();
 
   const onSubmit = async () => {
+    if (hasProfanity(vm.form.name)) {
+      Toast.show({
+        type: 'error',
+        text1: "Lỗi",
+        text2: "Tên nhóm chứa từ ngữ không phù hợp. Vui lòng sửa lại.",
+      });
+      return;
+    }
+
     try {
       await vm.submit();
       Toast.show({

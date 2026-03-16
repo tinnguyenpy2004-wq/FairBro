@@ -19,6 +19,7 @@ import { Colors } from "@/constants/Colors";
 import { useLanguageStore } from "@/services/store/language.store";
 import { formatCurrency } from "@/utils/formatCurrency";
 import { CustomModal } from "@/components/molecules/CustomModal/CustomModal";
+import { reportUserApi } from "@/services/api/user.api";
 
 const { width } = Dimensions.get('window');
 
@@ -36,6 +37,7 @@ export default function TransactionDetailScreen() {
   const [loading, setLoading] = useState(true);
   const [showMenu, setShowMenu] = useState(false);
   const [deleteModalVisible, setDeleteModalVisible] = useState(false);
+  const [showReportModal, setShowReportModal] = useState(false);
 
   // Use Focus Effect to refresh
   useFocusEffect(
@@ -83,6 +85,31 @@ export default function TransactionDetailScreen() {
       navigation.goBack();
     } catch (err) {
       Toast.show({ type: "error", text1: t.common.error });
+    }
+  };
+
+  const handleReport = () => {
+    setShowMenu(false);
+    // Find who paid for this
+    const payerId = detail?.payer?.id || previewData?.payer_id;
+    if (!payerId) {
+       Toast.show({ type: "error", text1: "Cannot identify user to report." });
+       return;
+    }
+
+    setShowReportModal(true);
+  }
+
+  const confirmReport = async () => {
+    const payerId = detail?.payer?.id || previewData?.payer_id;
+    if (!payerId) return;
+
+    setShowReportModal(false);
+    try {
+       await reportUserApi(payerId, "Inappropriate Transaction Details");
+       Toast.show({ type: "success", text1: "Thành công", text2: "Chúng tôi sẽ xem xét trong 24h tới" });
+    } catch (e) {
+       Toast.show({ type: "error", text1: "Lỗi" });
     }
   };
 
@@ -134,6 +161,10 @@ export default function TransactionDetailScreen() {
                          <TouchableOpacity onPress={handleEdit} style={{ flexDirection: 'row', alignItems: 'center', padding: 12, borderBottomWidth: 1, borderBottomColor: isDark ? colors.border : "#F1F5F9" }}>
                              <Ionicons name="pencil" size={18} color={isDark ? "#fff" : "#333"} style={{ marginRight: 8 }} />
                              <AppText style={{ color: isDark ? "#fff" : "#333" }}>{t.transaction?.edit || "Edit"}</AppText>
+                         </TouchableOpacity>
+                         <TouchableOpacity onPress={handleReport} style={{ flexDirection: 'row', alignItems: 'center', padding: 12, borderBottomWidth: 1, borderBottomColor: isDark ? colors.border : "#F1F5F9" }}>
+                             <Ionicons name="warning-outline" size={18} color="#F59E0B" style={{ marginRight: 8 }} />
+                             <AppText style={{ color: "#F59E0B" }}>{t.group_settings?.report || "Báo cáo"}</AppText>
                          </TouchableOpacity>
                          <TouchableOpacity onPress={handleDelete} style={{ flexDirection: 'row', alignItems: 'center', padding: 12 }}>
                              <Ionicons name="trash" size={18} color="#EF4444" style={{ marginRight: 8 }} />
@@ -261,7 +292,17 @@ export default function TransactionDetailScreen() {
             cancelText={t.settings.cancel || "Hủy"}
             onConfirm={confirmDelete}
             onCancel={() => setDeleteModalVisible(false)}
-            isDestructive={true}
+        />
+
+        <CustomModal
+          visible={showReportModal}
+          title={t.group_settings?.report || "Báo cáo"}
+          message={t.group_settings?.report_desc || "Chi tiêu này chứa nội dung không phù hợp hoặc lăng mạ? Báo cáo sẽ được xử lý trong 24 giờ."}
+          cancelText={t.group_settings?.cancel || "Bỏ qua"}
+          confirmText={t.group_settings?.report || "Báo cáo"}
+          onCancel={() => setShowReportModal(false)}
+          onConfirm={confirmReport}
+          isDestructive={true}
         />
     </View>
   );

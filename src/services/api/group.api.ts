@@ -81,18 +81,20 @@ export const getGroups = async (): Promise<Group[]> => {
   return items;
 };
 
-export const mapGroupMember = (api: ApiGroupMember): GroupMember => ({
-  user: {
-    id: api.user_id,
-    name: api.full_name?.trim() || "Không rõ",
-    avatar_url: api.avatar_url ?? null,
-  },
-  role: api.role,
-  joined_at: api.joined_at,
-  is_guest: api.is_guest,
-  can_delete: api.can_delete,
-  is_active: api.is_active ?? true, // Default to true if somehow undefined
-});
+export const mapGroupMember = (api: ApiGroupMember): GroupMember => {
+  return {
+    user: {
+      id: api.user_id,
+      name: api.full_name?.trim() || "Không rõ",
+      avatar_url: api.avatar_url ?? null,
+    },
+    role: api.role,
+    joined_at: api.joined_at,
+    is_guest: api.is_guest ?? false,
+    can_delete: api.can_delete,
+    is_active: api.is_active ?? true,
+  };
+};
 
 export const getGroupMembersApi = async (
   groupId: string,

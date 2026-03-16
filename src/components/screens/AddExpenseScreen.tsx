@@ -37,6 +37,7 @@ import { getCategoriesApi } from "@/services/api/category";
 import * as ImagePicker from "expo-image-picker";
 import { useColorScheme } from "nativewind";
 import { Colors } from "@/constants/Colors";
+import { hasProfanity } from "@/utils/profanityFilter";
 
 export default function AddExpenseScreen() {
   const navigation = useNavigation<any>();
@@ -276,6 +277,15 @@ export default function AddExpenseScreen() {
   /* ================= CREATE / UPDATE TRANSACTION ================= */
   const handleAddTransaction = async (payload: TransactionPayload) => {
     if (!data?.group?.id) return;
+
+    if (hasProfanity(payload.title)) {
+      Toast.show({
+        type: 'error',
+        text1: "Lỗi",
+        text2: "Nội dung chi tiêu chứa từ ngữ không phù hợp. Vui lòng sửa lại.",
+      });
+      return;
+    }
 
     try {
       let transactionId: string | undefined;
