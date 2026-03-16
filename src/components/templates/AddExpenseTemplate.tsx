@@ -370,7 +370,7 @@ export function AddExpenseTemplate({
   return (
     <KeyboardAvoidingView
       style={{ flex: 1, backgroundColor: bgColor }}
-      behavior={Platform.OS === "ios" ? "padding" : "padding"}
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
       keyboardVerticalOffset={Platform.OS === "ios" ? 100 : 0}
     >
       <ScrollView
@@ -405,16 +405,17 @@ export function AddExpenseTemplate({
         </View>
 
         <View style={styles.categoryRow}>
-          <FlatList
-            data={categories}
+          <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
-            keyExtractor={(item) => item.id}
             contentContainerStyle={{ paddingHorizontal: 4 }}
-            renderItem={({ item }) => {
+            keyboardShouldPersistTaps="handled"
+          >
+            {categories.map((item) => {
               const selected = item.id === categoryId;
               return (
                 <TouchableOpacity
+                  key={item.id}
                   onPress={() => setCategoryId(item.id)}
                   style={[
                     styles.categoryItem,
@@ -433,8 +434,8 @@ export function AddExpenseTemplate({
                   <Text style={styles.categoryIcon}>{item.icon}</Text>
                 </TouchableOpacity>
               );
-            }}
-          />
+            })}
+          </ScrollView>
         </View>
         {categoryId && (
           <Text
@@ -624,7 +625,6 @@ export function AddExpenseTemplate({
             backgroundColor: cardColor,
             borderRadius: 16,
             overflow: "hidden",
-            flex: 1,
             shadowColor: isDark ? "transparent" : "#000",
             shadowOffset: { width: 0, height: 1 },
             shadowOpacity: isDark ? 0 : 0.05,

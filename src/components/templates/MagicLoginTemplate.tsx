@@ -14,6 +14,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useLanguageStore } from "@/services/store/language.store";
 import { useColorScheme } from "nativewind";
 import { GoogleIcon } from "@/components/atoms/Icons/GoogleIcon";
+import * as Linking from 'expo-linking';
 
 type Props = {
   onBack: () => void;
@@ -184,6 +185,27 @@ export function MagicLoginTemplate(props: Props) {
                 disabled={props.guestLoading}
                 textClassName="text-slate-600 dark:text-slate-400 text-sm font-semibold"
               />
+            </View>
+
+            {/* Terms of Service & Privacy Policy */}
+            <View className="mt-8 px-4">
+              <Text className="text-center text-xs text-slate-500 dark:text-slate-400 leading-5">
+                {t?.auth?.tos_agree || "By creating an account or logging in, you agree to our"}{" "}
+                <Text
+                  className="text-blue-500 font-semibold"
+                  onPress={() => Linking.openURL("https://www.notion.so/i-u-kho-n-D-ch-v-c-a-FairBro-Terms-of-Service-32593b6ce95280a4a2c3dfd5d3885d4b")}
+                >
+                   {t?.auth?.tos || "Terms of Service"}
+                </Text>
+                {" "}{t?.auth?.and || "and"}{" "}
+                <Text
+                  className="text-blue-500 font-semibold"
+                  onPress={() => Linking.openURL("https://www.notion.so/Ch-nh-s-ch-Quy-n-ri-ng-t-c-a-FairBro-2fef84b54bfa80029813e93be1488801")}
+                >
+                   {t?.auth?.privacy_policy || "Privacy Policy"}
+                </Text>
+                . {t?.auth?.tos_zero_tolerance || "We have a zero-tolerance policy against objectionable content and abusive users."}
+              </Text>
             </View>
 
             {/* Google Button */}

@@ -4,13 +4,19 @@ import {
   ScrollView, 
   View, 
   TouchableOpacity, 
-  Modal, 
-  TextInput, 
+  Modal,
+  TextInput,
   ActivityIndicator,
+  Alert,
 } from 'react-native';
 import { Text } from '../atoms/Text/Text';
 import { GroupInfo, GroupMember } from '../../services/api/group.api';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { Ionicons } from "@expo/vector-icons";
+import { ColorSchemeName } from "react-native";
+import { Language } from "@/i18n/translations";
+import { GoogleIcon } from "@/components/atoms/Icons/GoogleIcon";
+import * as Linking from 'expo-linking';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useLanguageStore } from '@/services/store/language.store';
 import { useColorScheme } from 'nativewind';
@@ -49,6 +55,10 @@ interface Props {
   isAdding: boolean;
   onToggleAdd: () => void;
   onConfirmAdd: (name: string) => void;
+
+  // UGC
+  onReportMember?: (memberId: string) => void;
+  onBlockMember?: (memberId: string) => void;
 }
 
 export function GroupDetail_SettingsTemplate({ 
@@ -77,7 +87,9 @@ export function GroupDetail_SettingsTemplate({
   onUpdateMemberName,
   isAdding, 
   onConfirmAdd,
-  onToggleAdd
+  onToggleAdd,
+  onReportMember,
+  onBlockMember
 }: Props) {
   const t = useLanguageStore((s) => s.t);
   const { colorScheme } = useColorScheme();
@@ -164,12 +176,29 @@ export function GroupDetail_SettingsTemplate({
               </View>
             </View>
 
-            {/* Delete Action - Chỉ hiện nếu can_delete là true hoặc theo logic của bạn */}
-           {canEdit && member.is_active && member.user.id !== currentUser?.id  && (
-              <TouchableOpacity onPress={() => onDeleteMember(member.user.id)}>
-                <MaterialCommunityIcons name="minus-circle-outline" size={22} color="#ef4444" />
-              </TouchableOpacity>
-            )}
+            {/* Delete, Report, Block Actions */}
+            <View className="flex-row items-center gap-2">
+              {/* Report User */}
+              {member.user.id !== currentUser?.id && onReportMember && (
+                 <TouchableOpacity onPress={() => onReportMember(member.user.id)}>
+                   <MaterialCommunityIcons name="alert-octagon-outline" size={22} color="#f59e0b" />
+                 </TouchableOpacity>
+              )}
+              
+              {/* Block User */}
+              {member.user.id !== currentUser?.id && onBlockMember && (
+                 <TouchableOpacity onPress={() => onBlockMember(member.user.id)}>
+                   <MaterialCommunityIcons name="cancel" size={22} color="#94a3b8" />
+                 </TouchableOpacity>
+              )}
+
+              {/* Delete Member */}
+              {canEdit && member.is_active && member.user.id !== currentUser?.id && (
+                <TouchableOpacity onPress={() => onDeleteMember(member.user.id)}>
+                  <MaterialCommunityIcons name="minus-circle-outline" size={22} color="#ef4444" />
+                </TouchableOpacity>
+              )}
+            </View>
           </View>
         ))}
         {isAdding && (
@@ -259,9 +288,16 @@ export function GroupDetail_SettingsTemplate({
         <MenuRow 
           icon="information-outline" 
           label={t.group_settings.about} 
+          iconColor={menuIconColor}
+          chevronColor={chevronColor}
+        />
+        <MenuRow 
+          icon="file-document-outline" 
+          label={t.settings?.tos || "Terms of Service"} 
           isLast 
           iconColor={menuIconColor}
           chevronColor={chevronColor}
+          onPress={() => Linking.openURL("https://www.notion.so/i-u-kho-n-D-ch-v-c-a-FairBro-Terms-of-Service-32593b6ce95280a4a2c3dfd5d3885d4b")}
         />
       </View>
 
@@ -338,8 +374,11 @@ export function GroupDetail_SettingsTemplate({
 }
 
 // Sub-component cho hàng Menu
-const MenuRow = ({ icon, label, value, isLast, iconColor, chevronColor }: any) => (
-  <TouchableOpacity className={`flex-row justify-between items-center py-4 ${!isLast ? 'border-t-0 border-b border-slate-100 dark:border-slate-700' : ''}`}>
+const MenuRow = ({ icon, label, value, isLast, iconColor, chevronColor, onPress }: any) => (
+  <TouchableOpacity 
+    className={`flex-row justify-between items-center py-4 ${!isLast ? 'border-t-0 border-b border-slate-100 dark:border-slate-700' : ''}`}
+    onPress={onPress}
+  >
     <View className="flex-row items-center">
       <MaterialCommunityIcons name={icon} size={22} color={iconColor} />
       <Text className="ml-3 text-sm font-semibold text-slate-800 dark:text-slate-200">{label}</Text>
