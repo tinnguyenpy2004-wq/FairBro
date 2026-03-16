@@ -47,20 +47,8 @@ export function MagicLoginTemplate(props: Props) {
       >
         <View className="absolute inset-0 bg-white/50 dark:bg-slate-900/50 pointer-events-none" />
 
-        {/* Back Button */}
-        <View className="px-4 py-2">
-          <TouchableOpacity
-            onPress={props.onBack}
-            className="flex-row items-center py-2"
-          >
-            <Ionicons name="chevron-back" size={24} color="#3b82f6" />
-            <Text className="text-blue-500 text-lg ml-1 font-medium">
-              {t.navigation.back}
-            </Text>
-          </TouchableOpacity>
-        </View>
-
         <ScrollView
+          className="flex-1"
           contentContainerStyle={{
             flexGrow: 1,
             justifyContent: "center",
@@ -70,6 +58,19 @@ export function MagicLoginTemplate(props: Props) {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
+          {/* Back Button inside ScrollView to prevent it from being pushed out */}
+          <View className="w-full self-start mb-4 -ml-2">
+            <TouchableOpacity
+              onPress={props.onBack}
+              className="flex-row items-center py-2"
+            >
+              <Ionicons name="chevron-back" size={24} color="#3b82f6" />
+              <Text className="text-blue-500 text-lg ml-1 font-medium">
+                {t.navigation?.back || "Quay lại"}
+              </Text>
+            </TouchableOpacity>
+          </View>
+
           <View className="w-full max-w-md self-center">
             {/* Header */}
             <View className="mb-10">
