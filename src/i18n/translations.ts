@@ -234,7 +234,9 @@ export const translations = {
       login_required: "Yêu cầu đăng nhập",
       delete: "Xóa",
       left_group: "Đã rời đi",
-      report: "Báo cáo"
+      report: "Báo cáo",
+      profanity_group_name: "Tên nhóm chứa từ ngữ không phù hợp. Vui lòng sửa lại.",
+      profanity_expense_title: "Nội dung chi tiêu chứa từ ngữ không phù hợp. Vui lòng sửa lại."
     },
     transaction: {
       edit: "Sửa",
@@ -517,7 +519,9 @@ export const translations = {
       login_required: "Login required",
       delete: "Delete",
       left_group: "Left group",
-      report: "Report"
+      report: "Report",
+      profanity_group_name: "Group name contains inappropriate language. Please revise.",
+      profanity_expense_title: "Expense title contains inappropriate language. Please revise."
     },
     transaction: {
       edit: "Edit",

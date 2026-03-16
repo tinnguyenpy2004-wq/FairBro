@@ -8,7 +8,6 @@ const withCustomGradleProperties = (config) => {
         key: "org.gradle.java.home",
         value: "C:/Program Files/Microsoft/jdk-17.0.12.7-hotspot",
       });
-      y;
     }
     return config;
   });
