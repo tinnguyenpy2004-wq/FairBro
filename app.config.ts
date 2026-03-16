@@ -3,8 +3,8 @@ import "dotenv/config";
 export default {
   expo: {
     name: "FairBro",
-    slug: "fairbro",
-    version: "1.1.1",
+    slug: "FairBro",
+    version: "1.1.0",
     orientation: "portrait",
     icon: "./assets/icon.png",
     scheme: "namapp",
@@ -25,8 +25,8 @@ export default {
       supportsTablet: true,
       bundleIdentifier: "com.amazing.fairbro",
       infoPlist: {
-        LSApplicationQueriesSchemes: ["googlegmail", "message", "mailto"]
-      }
+        LSApplicationQueriesSchemes: ["googlegmail", "message", "mailto"],
+      },
     },
 
     android: {
@@ -56,14 +56,13 @@ export default {
         },
       ],
       "./plugins/withGradleProperties.js",
-      "./plugins/withAndroidCropTheme.js"
     ],
 
     extra: {
       apiBaseUrl: process.env.EXPO_PUBLIC_API_BASE_URL,
       env: process.env.APP_ENV || "development",
       eas: {
-        projectId: "22aef458-64d4-42e1-8aba-75c191c2a22e",
+        projectId: "e239f582-4a7e-4a2e-8185-b09234084e08",
       },
     },
   },

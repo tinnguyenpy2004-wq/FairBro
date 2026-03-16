@@ -281,8 +281,8 @@ export default function AddExpenseScreen() {
     if (hasProfanity(payload.title)) {
       Toast.show({
         type: 'error',
-        text1: "Lỗi",
-        text2: "Nội dung chi tiêu chứa từ ngữ không phù hợp. Vui lòng sửa lại.",
+        text1: t.common?.error || "Lỗi",
+        text2: t.common?.profanity_expense_title || "Nội dung chi tiêu chứa từ ngữ không phù hợp. Vui lòng sửa lại.",
       });
       return;
     }
