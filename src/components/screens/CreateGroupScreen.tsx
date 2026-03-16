@@ -23,8 +23,8 @@ export default function CreateGroupScreen() {
     if (hasProfanity(vm.form.name)) {
       Toast.show({
         type: 'error',
-        text1: "Lỗi",
-        text2: "Tên nhóm chứa từ ngữ không phù hợp. Vui lòng sửa lại.",
+        text1: t.common?.error || "Lỗi",
+        text2: t.common?.profanity_group_name || "Tên nhóm chứa từ ngữ không phù hợp. Vui lòng sửa lại.",
       });
       return;
     }
