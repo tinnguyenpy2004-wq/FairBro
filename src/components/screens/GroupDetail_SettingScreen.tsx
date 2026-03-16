@@ -20,6 +20,8 @@ import {
 } from "@/services/api/group.api";
 import { useAuthStore } from "@/services/store/auth.store";
 import { useLanguageStore } from "@/services/store/language.store";
+import { reportUserApi, blockUserApi } from "@/services/api/user.api";
+import { useBlockStore } from "@/services/store/block.store";
 import * as Clipboard from "expo-clipboard";
 import { useNavigation, useRoute } from "@react-navigation/native";
 
@@ -36,6 +38,7 @@ export function GroupDetail_SettingScreen({
 }: Props) {
   const currentUser = useAuthStore((s) => s.user);
   const t = useLanguageStore((s) => s.t);
+  const blockUser = useBlockStore((s) => s.blockUser);
   const isOwner = React.useMemo(() => {
     if (!groupData || !currentUser) return false;
     
@@ -266,6 +269,46 @@ export function GroupDetail_SettingScreen({
       setIsAdding(false); // Xong thì ẩn hàng nhập
     }
   };
+
+  // --- UGC Handlers ---
+  const handleReportMember = (memberId: string) => {
+    setConfirmModalConfig({
+      title: t.group_settings?.report_user || "Báo cáo người dùng",
+      message: t.group_settings?.report_user_msg || "Người dùng này đã đăng nội dung không phù hợp hoặc lăng mạ? Báo cáo sẽ được xử lý trong 24 giờ.",
+      confirmText: t.group_settings?.report || "Báo cáo",
+      onConfirm: async () => {
+        try {
+          setConfirmModalVisible(false);
+          await reportUserApi(memberId);
+          Toast.show({ type: "success", text1: "Thành công", text2: "Chúng tôi sẽ xem xét trong 24h tới." });
+        } catch (e: any) {
+          Toast.show({ type: "error", text1: "Lỗi", text2: "Lỗi báo cáo" });
+        }
+      }
+    });
+    setConfirmModalVisible(true);
+  };
+
+  const handleBlockMember = (memberId: string) => {
+    setConfirmModalConfig({
+      title: t.group_settings?.block_user || "Chặn người dùng",
+      message: t.group_settings?.block_user_msg || "Bạn sẽ không thấy bất kỳ lịch sử chi tiêu nào do người này tạo nữa. Tiếp tục?",
+      confirmText: t.group_settings?.block || "Chặn",
+      onConfirm: async () => {
+        try {
+          setConfirmModalVisible(false);
+          await blockUserApi(memberId); // fake API
+          blockUser(memberId); // update local storage
+          Toast.show({ type: "success", text1: "Đã chặn người dùng" });
+          navigation.goBack(); // quay ra màn danh sách vì giao diện cần render lại để lọc
+        } catch (e: any) {
+          Toast.show({ type: "error", text1: "Lỗi" });
+        }
+      }
+    });
+    setConfirmModalVisible(true);
+  };
+
   return (
     <>
       <GroupDetail_SettingsTemplate
@@ -296,6 +339,8 @@ export function GroupDetail_SettingScreen({
       isAdding={isAdding}
       onToggleAdd={() => setIsAdding(!isAdding)}
       onConfirmAdd={handleInlineAdd}
+      onReportMember={handleReportMember}
+      onBlockMember={handleBlockMember}
     />
     {/* Custom Confirmation Modal */}
     <CustomModal

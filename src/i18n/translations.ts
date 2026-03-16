@@ -66,6 +66,7 @@ export const translations = {
       upgrade_to_pro_features: "Mở khóa tất cả các tính năng cao cấp",
       unsaved_changes_title: "Chưa lưu",
       unsaved_changes_msg: "Bạn có thay đổi chưa lưu. Bạn có chắc chắn muốn thoát?",
+      tos: "Điều khoản dịch vụ"
     },
     groups: {
       title: "Nhóm của tôi",
@@ -140,6 +141,25 @@ export const translations = {
       regenerate_invite: "Tạo lại link mời",
       cancel: "Hủy",
       save: "Lưu",
+      report_user: "Báo cáo người dùng",
+      report_user_msg: "Người dùng này đã đăng nội dung không phù hợp hoặc lăng mạ? Báo cáo sẽ được xử lý trong 24 giờ.",
+      block_user: "Chặn người dùng",
+      block_user_msg: "Bạn sẽ không thấy bất kỳ lịch sử chi tiêu nào do người này tạo nữa. Tiếp tục?",
+      report_desc: "Chi tiêu này chứa nội dung không phù hợp hoặc lăng mạ? Báo cáo sẽ được xử lý trong 24 giờ.",
+      block: "Chặn",
+      report: "Báo cáo",
+      unblock_user: "Bỏ chặn người dùng",
+      unblock_user_msg: "Bạn sẽ thấy lại các khoản chi tiêu của người này. Tiếp tục?",
+      unblock: "Bỏ chặn",
+      block_success: "Đã chặn người dùng 🎉",
+      unblock_success: "Đã bỏ chặn người dùng ✅",
+      report_success: "Thành công",
+      report_success_msg: "Chúng tôi sẽ xem xét trong 24h tới.",
+      report_error: "Lỗi báo cáo",
+      update_name_success: "Đã cập nhật tên nhóm",
+      delete_member_success: "Đã xóa thành viên",
+      add_member_success: "Đã thêm thành viên",
+      add_member_error: "Lỗi thêm thành viên"
     },
     balance: {
       title: "Số dư",
@@ -214,6 +234,7 @@ export const translations = {
       login_required: "Yêu cầu đăng nhập",
       delete: "Xóa",
       left_group: "Đã rời đi",
+      report: "Báo cáo"
     },
     transaction: {
       edit: "Sửa",
@@ -244,6 +265,11 @@ export const translations = {
       check_email_desc: "Chúng tôi đã gửi link đăng nhập đến \"{email}\".\nVui lòng kiểm tra hộp thư đến và nhấn vào link trong email để đăng nhập.",
       open_mail_app: "Mở ứng dụng Mail",
       resend_email: "Gửi lại email xác nhận",
+      tos_agree: "Bằng cách tiếp tục, bạn đồng ý với ",
+      tos: "Điều khoản dịch vụ",
+      and: " và ",
+      privacy_policy: "Chính sách bảo mật",
+      tos_zero_tolerance: "Chúng tôi không khoan nhượng với nội dung phản cảm hoặc lạm dụng.",
     },
     payment: {
       paid_you: "đã chuyển cho bạn",
@@ -323,6 +349,7 @@ export const translations = {
       upgrade_to_pro_features: "Unlock all premium features",
       unsaved_changes_title: "Unsaved changes",
       unsaved_changes_msg: "You have unsaved changes. Are you sure you want to discard them?",
+      tos: "Terms of Service"
     },
     groups: {
       title: "My Groups",
@@ -397,6 +424,25 @@ export const translations = {
       regenerate_invite: "Regenerate invite link",
       cancel: "Cancel",
       save: "Save",
+      report_user: "Report user",
+      report_user_msg: "Did this user post inappropriate or abusive content? Reports will be reviewed within 24 hours.",
+      block_user: "Block user",
+      block_user_msg: "You will no longer see any expenses created by this user. Continue?",
+      report_desc: "Does this expense contain inappropriate or abusive content? Reports will be reviewed within 24 hours.",
+      block: "Block",
+      report: "Report",
+      unblock_user: "Unblock user",
+      unblock_user_msg: "You will see this user's expenses again. Continue?",
+      unblock: "Unblock",
+      block_success: "User blocked 🎉",
+      unblock_success: "User unblocked ✅",
+      report_success: "Success",
+      report_success_msg: "We will review the report within 24 hours.",
+      report_error: "Report failed",
+      update_name_success: "Group name updated",
+      delete_member_success: "Member removed",
+      add_member_success: "Member added",
+      add_member_error: "Failed to add member"
     },
     balance: {
       title: "Balance",
@@ -471,6 +517,7 @@ export const translations = {
       login_required: "Login required",
       delete: "Delete",
       left_group: "Left group",
+      report: "Report"
     },
     transaction: {
       edit: "Edit",
@@ -501,6 +548,11 @@ export const translations = {
       check_email_desc: "We have sent a login link to \"{email}\".\nPlease check your inbox and click the link to log in.",
       open_mail_app: "Open Mail App",
       resend_email: "Resend confirmation email",
+      tos_agree: "By continuing, you agree to our ",
+      tos: "Terms of Service",
+      and: " and ",
+      privacy_policy: "Privacy Policy",
+      tos_zero_tolerance: "We have no tolerance for objectionable content or abusive users.",
     },
     payment: {
       paid_you: "paid you",
